@@ -1,10 +1,5 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
-// Expose kotlinVersion at rootProject.ext so expo-modules-core can read it
-ext {
-    kotlinVersion = findProperty('android.kotlinVersion') ?: '1.9.25'
-}
-
 buildscript {
     ext {
         buildToolsVersion = findProperty('android.buildToolsVersion') ?: '35.0.0'
@@ -22,7 +17,7 @@ buildscript {
     dependencies {
         classpath('com.android.tools.build:gradle')
         classpath('com.facebook.react:react-native-gradle-plugin')
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}")
+        classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
     }
 }
 

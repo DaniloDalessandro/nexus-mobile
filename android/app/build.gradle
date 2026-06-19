@@ -86,9 +86,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.quizzical.brainbuilder'
+    namespace 'com.nexusai.app'
     defaultConfig {
-        applicationId 'com.quizzical.brainbuilder'
+        applicationId 'com.nexusai.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -39,6 +39,15 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "aa83f641-cdb7-4288-a887-6c3454bd6489"
+      }
+    },
+    "owner": "danilodalessandro08"
   }
 }

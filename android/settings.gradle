@@ -21,7 +21,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   }
 }
 
-rootProject.name = 'Quizzical Brain Builder'
+rootProject.name = 'NexusAI'
 
 dependencyResolutionManagement {
   versionCatalogs {
