@@ -1,0 +1,21 @@
+C:\Users\Danil\OneDrive\Documentos\PROJETOS\mobile-brain-builder\node_modules\@expo\cli\build\src\utils\errors.js:123
+    throw error;
+    ^
+
+Error: ENOENT: no such file or directory, watch 'C:\Users\Danil\OneDrive\Documentos\PROJETOS\mobile-brain-builder\node_modules\react-native-reanimated\android\.cxx\Debug\262194m6\arm64-v8a\CMakeFiles\CMakeTmp\CMakeFiles\cmTC_01b76.dir'
+    at FSWatcher.<computed> (node:internal/fs/watchers:254:19)
+    at Object.watch (node:fs:2549:36)
+    at FallbackWatcher._watchdir (C:\Users\Danil\OneDrive\Documentos\PROJETOS\mobile-brain-builder\node_modules\metro-file-map\src\watchers\FallbackWatcher.js:88:24)
+    at C:\Users\Danil\OneDrive\Documentos\PROJETOS\mobile-brain-builder\node_modules\metro-file-map\src\watchers\FallbackWatcher.js:185:22
+    at Walker.<anonymous> (C:\Users\Danil\OneDrive\Documentos\PROJETOS\mobile-brain-builder\node_modules\metro-file-map\src\watchers\FallbackWatcher.js:322:31)
+    at Walker.emit (node:events:519:28)
+    at C:\Users\Danil\OneDrive\Documentos\PROJETOS\mobile-brain-builder\node_modules\walker\lib\walker.js:69:16
+    at FSReqCallback.oncomplete (node:fs:187:23) {
+  errno: -4058,
+  syscall: 'watch',
+  code: 'ENOENT',
+  path: 'C:\\Users\\Danil\\OneDrive\\Documentos\\PROJETOS\\mobile-brain-builder\\node_modules\\react-native-reanimated\\android\\.cxx\\Debug\\262194m6\\arm64-v8a\\CMakeFiles\\CMakeTmp\\CMakeFiles\\cmTC_01b76.dir',
+  filename: 'C:\\Users\\Danil\\OneDrive\\Documentos\\PROJETOS\\mobile-brain-builder\\node_modules\\react-native-reanimated\\android\\.cxx\\Debug\\262194m6\\arm64-v8a\\CMakeFiles\\CMakeTmp\\CMakeFiles\\cmTC_01b76.dir'
+}
+
+Node.js v22.19.0

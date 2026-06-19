@@ -1,0 +1,128 @@
+import { Stack } from 'expo-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import FlashMessage from 'react-native-flash-message';
+import { useEffect, useMemo } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
+import { useAuthStore } from '@/store/authStore';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import '../global.css';
+
+// Mapeia deep links do scheme nexusai:// para rotas internas
+function handleDeepLink(url: string) {
+  try {
+    const parsed = Linking.parse(url);
+    const { hostname, path, queryParams } = parsed;
+
+    // quizzical://simulados/{id}
+    if (hostname === 'simulados' && path) {
+      const id = path.replace(/^\//, '').replace(/\/$/, '');
+      if (id && /^[a-f0-9-]{20,}$/i.test(id)) {
+        router.push(`/simulados/${id}/informacoes` as any);
+      }
+      return;
+    }
+
+    // quizzical://reset-password?token=xxx
+    if (hostname === 'reset-password') {
+      const token = queryParams?.token;
+      if (token && typeof token === 'string' && token.length > 0 && token.length < 512) {
+        router.push(`/(auth)/reset-password?token=${encodeURIComponent(token)}` as any);
+      }
+      return;
+    }
+
+    // quizzical://convites?code=xxx
+    if (hostname === 'convites') {
+      router.push('/convites' as any);
+      return;
+    }
+
+    // quizzical://ranking/{id}
+    if (hostname === 'ranking' && path) {
+      const id = path.replace(/^\//, '').replace(/\/$/, '');
+      if (id && /^[a-f0-9-]{20,}$/i.test(id)) {
+        router.push(`/simulados/${id}/ranking` as any);
+      }
+      return;
+    }
+  } catch {
+    // URL inválida — ignorar silenciosamente
+  }
+}
+
+function AppProviders({ children }: { children: React.ReactNode }) {
+  const { user } = useAuthStore();
+
+  // Push notifications (só ativa após login)
+  usePushNotifications();
+
+  // Deep links — link inicial (app estava fechada)
+  useEffect(() => {
+    Linking.getInitialURL().then((url) => {
+      if (url) handleDeepLink(url);
+    });
+  }, []);
+
+  // Deep links — app estava em background/foreground
+  useEffect(() => {
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      handleDeepLink(url);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  return <>{children}</>;
+}
+
+export default function RootLayout() {
+  const { loadMe } = useAuthStore();
+  const { isDark } = useColorScheme();
+
+  const queryClient = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            retry: (failureCount, error: any) => {
+              if (error?.status === 401) return false;
+              return failureCount < 2;
+            },
+          },
+        },
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    loadMe();
+  }, [loadMe]);
+
+  return (
+    <GestureHandlerRootView className="flex-1">
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <BottomSheetModalProvider>
+            <AppProviders>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="(auth)" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="simulados" />
+                <Stack.Screen name="convites" />
+              </Stack>
+              <FlashMessage position="top" />
+            </AppProviders>
+          </BottomSheetModalProvider>
+          <StatusBar style={isDark ? 'light' : 'dark'} />
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

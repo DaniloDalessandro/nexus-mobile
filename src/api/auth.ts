@@ -1,0 +1,53 @@
+import { apiRequest } from './client';
+import CookieManager from '@react-native-cookies/cookies';
+import { useAuthStore } from '@/store/authStore';
+import { MeResponse } from '@/types/auth';
+
+export async function login(email: string, password: string) {
+  await apiRequest('/accounts/login/', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+  const me = await apiRequest<MeResponse>('/accounts/me/');
+  const user = { id: me.id, email: me.email, username: me.email };
+  useAuthStore.getState().setAuth(user, me.profile, me.roles);
+  return me;
+}
+
+export async function register(payload: {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+}) {
+  await apiRequest('/accounts/register/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return login(payload.email, payload.password);
+}
+
+export async function forgotPassword(email: string) {
+  return apiRequest('/accounts/forgot-password/', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(token: string, password: string, password_confirm: string) {
+  return apiRequest('/accounts/reset-password/', {
+    method: 'POST',
+    body: JSON.stringify({ token, password, password_confirm }),
+  });
+}
+
+export async function logout() {
+  try {
+    await apiRequest('/accounts/logout/', { method: 'POST' });
+  } finally {
+    try {
+      await CookieManager.clearAll();
+    } catch {}
+    await useAuthStore.getState().clearAuth();
+  }
+}
