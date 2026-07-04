@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
@@ -31,7 +31,7 @@ export default function ConvitesScreen() {
   });
 
   const sendMutation = useMutation({
-    mutationFn: (emails: string[]) => SimuladosAPI.sendInvite(id!, emails),
+    mutationFn: (email: string) => SimuladosAPI.sendInvite(id!, email),
     onSuccess: () => {
       toastSuccess('Convite enviado');
       setEmail('');
@@ -51,7 +51,7 @@ export default function ConvitesScreen() {
 
   const handleSend = () => {
     if (!email.trim()) return;
-    sendMutation.mutate([email.trim()]);
+    sendMutation.mutate(email.trim());
   };
 
   const statusVariant = (status: QuizInvite['status']) => {
@@ -75,7 +75,11 @@ export default function ConvitesScreen() {
   return (
     <View className="flex-1 bg-background">
       <Header title="Convites" />
-      <ScrollView contentContainerClassName="px-4 py-4 gap-4">
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerClassName="px-4 py-4 gap-4" keyboardShouldPersistTaps="handled">
         <Card className="gap-2">
           <Text className="text-base font-semibold text-foreground">Enviar novo convite</Text>
           <Input
@@ -118,14 +122,14 @@ export default function ConvitesScreen() {
                 <Card key={inv.id} className="gap-2">
                   <View className="flex-row items-center justify-between">
                     <Text className="text-foreground font-medium">
-                      {inv.invitee_email}
+                      {inv.email}
                     </Text>
                     <Badge variant={statusVariant(inv.status)}>
                       {statusLabel(inv.status)}
                     </Badge>
                   </View>
                   <Text className="text-xs text-muted-foreground">
-                    Convidado por {inv.inviter_name}
+                    Convidado por {inv.creator_name}
                   </Text>
                   <Text className="text-xs text-muted-foreground">
                     {formatRelative(inv.created_at)}
@@ -147,6 +151,7 @@ export default function ConvitesScreen() {
           )}
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

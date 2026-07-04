@@ -60,13 +60,16 @@ export const ProfileAPI = {
   },
 
   professional: {
-    get: () => apiRequest<ProfessionalProfile>('/accounts/me/professional-profile/'),
+    get: () => apiRequest<ProfessionalProfile>('/accounts/me/professional/'),
     update: (data: Partial<ProfessionalProfile>) =>
-      apiRequest<ProfessionalProfile>('/accounts/me/professional-profile/', {
+      apiRequest<ProfessionalProfile>('/accounts/me/professional/', {
         method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
+    create: (data: Partial<ProfessionalProfile>) =>
+      apiRequest<ProfessionalProfile>('/accounts/me/professional/', {
+        method: 'POST',
         body: JSON.stringify(data),
       }),
   },
 };
-
-

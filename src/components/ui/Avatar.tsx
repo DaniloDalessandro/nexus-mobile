@@ -18,7 +18,9 @@ interface AvatarProps {
 export function Avatar({ url, name, size = 40, className }: AvatarProps) {
   const { colors, isDark } = useColorScheme();
 
-  if (url) {
+  const [imgError, setImgError] = React.useState(false);
+
+  if (url && !imgError) {
     return (
       <Image
         source={{ uri: url }}
@@ -28,6 +30,7 @@ export function Avatar({ url, name, size = 40, className }: AvatarProps) {
         placeholder={{ blurhash: isDark ? BLUR_HASH_DARK : BLUR_HASH_CLOUD }}
         accessibilityLabel={name ? `Avatar de ${name}` : 'Avatar'}
         transition={300}
+        onError={() => setImgError(true)}
       />
     );
   }

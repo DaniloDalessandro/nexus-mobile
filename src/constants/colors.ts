@@ -1,6 +1,6 @@
 export const Colors = {
   light: {
-    primary: '#6366f1',
+    primary: '#4338ca',
     primaryForeground: '#ffffff',
     secondary: '#f1f5f9',
     secondaryForeground: '#0f172a',
@@ -20,7 +20,7 @@ export const Colors = {
     warning: '#f59e0b',
     correct: '#22c55e',
     incorrect: '#ef4444',
-    ring: '#6366f1',
+    ring: '#4338ca',
     header: '#4338ca',
     headerForeground: '#ffffff',
   },

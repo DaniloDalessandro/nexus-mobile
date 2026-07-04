@@ -38,6 +38,7 @@ export function TabBar({ tabs, activeTab, onTabPress, className }: TabBarProps) 
             onPress={() => onTabPress(tab.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             className="flex-1 items-center justify-center py-2 gap-1"
           >
             <View className="relative">

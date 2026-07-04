@@ -16,7 +16,7 @@ import { MyQuiz } from '@/types/quiz';
 import { useAuth } from '@/hooks/useAuth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Filter = 'all' | 'mine' | 'incorporated';
+type Filter = 'all' | 'mine' | 'incorporated' | 'public';
 
 export default function MeusSimuladosScreen() {
   const { isCreator } = useAuth();
@@ -34,7 +34,8 @@ export default function MeusSimuladosScreen() {
     queryFn: async () => {
       const list = await SimuladosAPI.meus();
       let filtered = list;
-      if (filter !== 'all') filtered = filtered.filter((q) => q.origin === filter);
+      if (filter === 'public') filtered = filtered.filter((q) => q.visibility === 'public');
+      else if (filter !== 'all') filtered = filtered.filter((q) => q.origin === filter);
       if (debouncedSearch) {
         const q = debouncedSearch.toLowerCase();
         filtered = filtered.filter(
@@ -61,6 +62,7 @@ export default function MeusSimuladosScreen() {
     { key: 'all', label: 'Todos' },
     { key: 'mine', label: 'Meus' },
     { key: 'incorporated', label: 'Incorporados' },
+    { key: 'public', label: 'Públicos' },
   ];
 
   return (
@@ -68,7 +70,7 @@ export default function MeusSimuladosScreen() {
       {/* Header */}
       <View
         style={{
-          backgroundColor: '#4338ca',
+          backgroundColor: colors.primary,
           paddingTop: insets.top + 16,
           paddingHorizontal: 20,
           paddingBottom: 20,
@@ -131,9 +133,9 @@ export default function MeusSimuladosScreen() {
               paddingHorizontal: 14,
               paddingVertical: 7,
               borderRadius: 20,
-              backgroundColor: filter === f.key ? '#4338ca' : colors.muted,
+              backgroundColor: filter === f.key ? colors.primary : colors.muted,
               borderWidth: 1,
-              borderColor: filter === f.key ? '#4338ca' : colors.border,
+              borderColor: filter === f.key ? colors.primary : colors.border,
             }}
             accessibilityRole="tab"
           >
@@ -183,15 +185,14 @@ export default function MeusSimuladosScreen() {
               onMenuPress={() => openMenu(item)}
             />
           )}
-          estimatedItemSize={160}
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 }}
-          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           refreshControl={
             <RefreshControl
               refreshing={isFetching}
               onRefresh={refetch}
-              colors={['#4338ca']}
-              tintColor="#4338ca"
+              colors={[colors.primary]}
+              tintColor={colors.primary}
             />
           }
         />

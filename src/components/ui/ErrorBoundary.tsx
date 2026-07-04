@@ -61,10 +61,11 @@ function ErrorFallback({
   message: string;
   onRetry: () => void;
 }) {
+  const { colors } = useColorScheme();
   return (
     <View className="flex-1 items-center justify-center px-8 gap-5 bg-background">
-      <View className="w-20 h-20 rounded-full bg-destructive/15 items-center justify-center">
-        <AlertTriangle size={36} color="#ef4444" />
+      <View className="w-20 h-20 rounded-full items-center justify-center" style={{ backgroundColor: `${colors.destructive}15` }}>
+        <AlertTriangle size={36} color={colors.destructive} />
       </View>
       <View className="gap-2 items-center">
         <Text className="text-xl font-bold text-foreground text-center">{title}</Text>
@@ -76,7 +77,7 @@ function ErrorFallback({
         accessibilityLabel="Tentar novamente"
         className="flex-row items-center gap-2 px-6 py-3 rounded-xl bg-primary"
       >
-        <RefreshCw size={18} color="white" />
+        <RefreshCw size={18} color={colors.primaryForeground} />
         <Text className="text-primary-foreground font-semibold">Tentar novamente</Text>
       </Pressable>
     </View>

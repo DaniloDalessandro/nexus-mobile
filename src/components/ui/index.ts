@@ -8,7 +8,6 @@ export { ProgressBar } from './ProgressBar';
 export { Switch } from './Switch';
 export { Select } from './Select';
 export type { SelectOption } from './Select';
-export { Checkbox } from './Checkbox';
 export { Separator } from './Separator';
 export { EmptyState } from './EmptyState';
 export { BottomSheet, BottomSheetModalProvider } from './BottomSheet';

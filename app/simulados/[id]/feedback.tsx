@@ -18,6 +18,7 @@ import { ChatSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ParticipationAPI } from '@/api/participation';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '@/utils/cn';
 
 interface ChatMsg {
@@ -28,6 +29,7 @@ interface ChatMsg {
 export default function FeedbackScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useColorScheme();
+  const insets = useSafeAreaInsets();
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState('');
   const scrollRef = useRef<ScrollView>(null);
@@ -53,9 +55,10 @@ export default function FeedbackScreen() {
   }, [performance]);
 
   const sendMutation = useMutation({
-    mutationFn: (msg: string) => ParticipationAPI.feedback(id!, msg),
+    mutationFn: (msg: string) =>
+      ParticipationAPI.feedback(id!, msg, messages.slice(-12)),
     onSuccess: (res) => {
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.reply }]);
+      setMessages((prev) => [...prev, { role: 'assistant', content: res.response }]);
     },
     onError: (err: any) => {
       setMessages((prev) => [
@@ -105,7 +108,7 @@ export default function FeedbackScreen() {
     <View className="flex-1 bg-background">
       <Header title="Análise de Desempenho" />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
       >
         <ScrollView
@@ -167,7 +170,7 @@ export default function FeedbackScreen() {
           )}
         </ScrollView>
 
-        <View className="flex-row items-center gap-2 p-3 border-t border-border bg-card">
+        <View style={{ paddingBottom: insets.bottom > 0 ? insets.bottom : 8 }} className="flex-row items-center gap-2 p-3 border-t border-border bg-card">
           <TextInput
             value={input}
             onChangeText={setInput}

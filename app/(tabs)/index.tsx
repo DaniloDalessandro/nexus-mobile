@@ -1,7 +1,8 @@
-import { View, Text, Pressable, ScrollView, RefreshControl } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Pressable, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Users, Trophy, Plus, Compass, ChevronRight, TrendingUp, AlertTriangle } from 'lucide-react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { BookOpen, Users, Trophy, Plus, Compass, ChevronRight, AlertTriangle, Brain } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { SimuladosAPI } from '@/api/simulados';
@@ -9,10 +10,12 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { HomeSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { formatNumber, formatPercent } from '@/utils/format';
-import { formatDate } from '@/utils/date';
+import { formatNumber } from '@/utils/format';
 import { MyQuiz } from '@/types/quiz';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CreateQuizWithAiSheet } from '@/components/quiz/CreateQuizWithAiSheet';
+import { QuizCard } from '@/components/quiz/QuizCard';
+import { QuizActionsSheet } from '@/components/quiz/QuizActionsSheet';
 
 function KPICard({
   title,
@@ -31,42 +34,42 @@ function KPICard({
 }) {
   const { colors } = useColorScheme();
   const color = accent ?? colors.primary;
-  const displayValue = format === 'score' 
-    ? `${Math.round(value ?? 0)}%` 
+  const displayValue = format === 'score'
+    ? `${Math.round(value ?? 0)}%`
     : formatNumber(value ?? 0);
   return (
     <View
       style={{
         flex: 1,
-        minWidth: '44%',
         backgroundColor: colors.card,
         borderRadius: 16,
-        padding: 16,
+        padding: 14,
         borderWidth: 1,
         borderColor: colors.border,
-        gap: 8,
+        gap: 6,
+        alignItems: 'center',
       }}
     >
       <View
         style={{
-          width: 38,
-          height: 38,
+          width: 36,
+          height: 36,
           borderRadius: 10,
           backgroundColor: `${color}18`,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Icon size={19} color={color} />
+        <Icon size={18} color={color} />
       </View>
       {loading ? (
-        <Skeleton className="h-7 w-16" />
+        <Skeleton className="h-6 w-12" />
       ) : (
-        <Text style={{ fontSize: 26, fontWeight: '800', color: colors.foreground }}>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: colors.foreground }}>
           {displayValue}
         </Text>
       )}
-      <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: '500' }}>
+      <Text style={{ fontSize: 11, color: colors.mutedForeground, fontWeight: '500', textAlign: 'center' }}>
         {title}
       </Text>
     </View>
@@ -77,6 +80,10 @@ export default function DashboardScreen() {
   const { profile, isCreator } = useAuth();
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
+  const [aiVisible, setAiVisible] = useState(false);
+  const [menuQuiz, setMenuQuiz] = useState<MyQuiz | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['stats'],
@@ -110,7 +117,7 @@ export default function DashboardScreen() {
       {/* Header */}
       <View
         style={{
-          backgroundColor: '#4338ca',
+          backgroundColor: colors.primary,
           paddingTop: insets.top + 20,
           paddingHorizontal: 20,
           paddingBottom: 60,
@@ -155,28 +162,27 @@ export default function DashboardScreen() {
         ) : (
           <>
             {/* KPI Grid */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
               <KPICard
                 title="Simulados"
                 value={stats?.total_quizzes}
                 icon={BookOpen}
                 loading={statsLoading}
-                accent="#6366f1"
+                accent={colors.primary}
               />
               <KPICard
-                title="Participações"
-                value={stats?.total_participations}
+                title="Participantes"
+                value={stats?.active_participants}
                 icon={Users}
                 loading={statsLoading}
                 accent="#8b5cf6"
               />
               <KPICard
-                title="Score médio"
-                value={stats?.avg_score ? Math.round(stats.avg_score * 100) / 100 : null}
+                title="Ativos"
+                value={stats?.active_quizzes}
                 icon={Trophy}
                 loading={statsLoading}
                 accent="#f59e0b"
-                format="score"
               />
             </View>
 
@@ -195,86 +201,121 @@ export default function DashboardScreen() {
               </Text>
 
               {isCreator && (
-                <Pressable
-                  onPress={() => router.push('/simulados/criar')}
-                  style={({ pressed }) => ({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 14,
-                    backgroundColor: '#4338ca',
-                    borderRadius: 16,
-                    padding: 16,
-                    opacity: pressed ? 0.9 : 1,
-                    shadowColor: '#4338ca',
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.35,
-                    shadowRadius: 8,
-                    elevation: 6,
-                  })}
-                  accessibilityRole="button"
-                  accessibilityLabel="Criar Simulado"
-                >
-                  <View
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  {/* Criar Simulado */}
+                  <TouchableOpacity
+                    onPress={() => router.push('/simulados/criar')}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel="Criar Simulado"
                     style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 12,
-                      backgroundColor: 'rgba(255,255,255,0.2)',
+                      flex: 1,
+                      flexDirection: 'row',
                       alignItems: 'center',
-                      justifyContent: 'center',
+                      gap: 10,
+                      backgroundColor: colors.primary,
+                      borderRadius: 16,
+                      padding: 16,
                     }}
                   >
-                    <Plus size={22} color="white" />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 15, fontWeight: '700', color: 'white' }}>
-                      Criar Simulado
-                    </Text>
-                    <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
-                      Configure questões, prazo e acesso
-                    </Text>
-                  </View>
-                  <ChevronRight size={18} color="rgba(255,255,255,0.7)" />
-                </Pressable>
+                    <View
+                      style={{
+                        width: 40, height: 40, borderRadius: 11,
+                        backgroundColor: 'rgba(255,255,255,0.2)',
+                        alignItems: 'center', justifyContent: 'center',
+                      }}
+                    >
+                      <Plus size={20} color="white" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: '700', color: 'white' }}>Criar</Text>
+                      <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* Criar com IA */}
+                  <TouchableOpacity
+                    onPress={() => setAiVisible(true)}
+                    activeOpacity={0.88}
+                    accessibilityRole="button"
+                    accessibilityLabel="Criar Simulado com IA"
+                    style={{
+                      flex: 1,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      backgroundColor: '#7c3aed',
+                      borderRadius: 16,
+                      padding: 16,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 40, height: 40, borderRadius: 11,
+                        backgroundColor: 'rgba(255,255,255,0.2)',
+                        alignItems: 'center', justifyContent: 'center',
+                      }}
+                    >
+                      <Brain size={20} color="white" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: '700', color: 'white' }}>Criar IA</Text>
+                      <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
               )}
 
               <Pressable
                 onPress={() => router.push('/(tabs)/disponiveis')}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 14,
-                  backgroundColor: colors.card,
-                  borderRadius: 16,
-                  padding: 16,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  opacity: pressed ? 0.85 : 1,
-                })}
                 accessibilityRole="button"
-                accessibilityLabel="Descobrir"
+                accessibilityLabel="Descobrir Simulados"
+                style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
               >
                 <View
                   style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 12,
-                    backgroundColor: `${colors.primary}15`,
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    borderRadius: 20,
+                    backgroundColor: '#3730a3',
+                    overflow: 'hidden',
                   }}
                 >
-                  <Compass size={22} color={colors.primary} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, gap: 16 }}>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
+                        Descobrir Simulados
+                      </Text>
+                      <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
+                        Explore concursos públicos disponíveis na plataforma
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        width: 58,
+                        height: 58,
+                        borderRadius: 18,
+                        backgroundColor: 'rgba(255,255,255,0.14)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Compass size={28} color="white" />
+                    </View>
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      paddingHorizontal: 20,
+                      paddingBottom: 16,
+                    }}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
+                      Explorar agora
+                    </Text>
+                    <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>
-                    Descobrir Simulados
-                  </Text>
-                  <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 1 }}>
-                    Explore simulados públicos disponíveis
-                  </Text>
-                </View>
-                <ChevronRight size={18} color={colors.mutedForeground} />
               </Pressable>
 
             </View>
@@ -321,68 +362,32 @@ export default function DashboardScreen() {
                   }
                 />
               ) : (
-                <View style={{ gap: 10 }}>
-                  {recentes.map((quiz: MyQuiz) => (
-                    <Pressable
-                      key={quiz.id}
-                      onPress={() => router.push(`/simulados/${quiz.id}/informacoes`)}
-                      style={({ pressed }) => ({
-                        backgroundColor: colors.card,
-                        borderRadius: 16,
-                        padding: 16,
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                        opacity: pressed ? 0.85 : 1,
-                        borderLeftWidth: quiz.nature_color ? 4 : 1,
-                        borderLeftColor: quiz.nature_color ?? colors.border,
-                        gap: 4,
-                      })}
-                      accessibilityRole="link"
-                    >
-                      <Text
-                        style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}
-                        numberOfLines={1}
-                      >
-                        {quiz.title}
-                      </Text>
-                      <Text
-                        style={{ fontSize: 13, color: colors.mutedForeground }}
-                        numberOfLines={1}
-                      >
-                        {quiz.cargo}{quiz.orgao ? ` · ${quiz.orgao}` : ''}
-                      </Text>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          marginTop: 4,
-                        }}
-                      >
-                        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                          {formatDate(quiz.created_at)}
-                        </Text>
-                        {quiz.my_last_participation ? (
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                            <TrendingUp size={13} color={colors.success} />
-                            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.success }}>
-                              {formatPercent(quiz.my_last_participation.percentage)}
-                            </Text>
-                          </View>
-                        ) : (
-                          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                            {quiz.disciplines?.length ?? 0} disciplinas
-                          </Text>
-                        )}
-                      </View>
-                    </Pressable>
-                  ))}
-                </View>
+                <>
+                  <View style={{ gap: 10 }}>
+                    {recentes.map((quiz: MyQuiz) => (
+                      <QuizCard
+                        key={quiz.id}
+                        quiz={quiz}
+                        compact
+                        onPress={() => router.push(`/simulados/${quiz.id}/informacoes`)}
+                        onMenuPress={() => { setMenuQuiz(quiz); setMenuOpen(true); }}
+                      />
+                    ))}
+                  </View>
+                </>
               )}
             </View>
           </>
         )}
       </View>
+
+      <QuizActionsSheet
+        quiz={menuQuiz}
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onMutate={() => queryClient.invalidateQueries({ queryKey: ['meus-simulados'] })}
+      />
+      <CreateQuizWithAiSheet visible={aiVisible} onClose={() => setAiVisible(false)} />
     </ScrollView>
   );
 }

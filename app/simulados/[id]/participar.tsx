@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,12 @@ import {
   Alert,
   BackHandler,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Image as ExpoImage } from 'expo-image';
-import { ChevronLeft, ChevronRight, Check, X, Clock } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Check, X, Clock, BookOpen } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -42,14 +43,9 @@ export default function ParticiparScreen() {
 
   const startMutation = useMutation({
     mutationFn: () => ParticipationAPI.start(id!),
-    onSuccess: async (p) => {
-      setParticipationId(p.id);
-      try {
-        const q = await ParticipationAPI.questions(id!, p.id);
-        setQuestions(q.questions);
-      } catch (err: any) {
-        toastError('Erro ao carregar questões', err.message);
-      }
+    onSuccess: (data) => {
+      setParticipationId(data.participation_id);
+      setQuestions(data.questions);
     },
     onError: (err: any) => toastError('Erro ao iniciar', err.message),
   });
@@ -68,12 +64,11 @@ export default function ParticiparScreen() {
   useEffect(() => {
     if (timeRemaining === null || !participationId) return;
     if (timeRemaining <= 0) {
-      handleFinish();
+      handleFinishRef.current();
       return;
     }
     const t = setTimeout(() => setTimeRemaining((s) => (s !== null ? s - 1 : null)), 1000);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeRemaining, participationId]);
 
   useEffect(() => {
@@ -108,13 +103,16 @@ export default function ParticiparScreen() {
       const result = await ParticipationAPI.finish(id!, participationId);
       toastSuccess('Prova finalizada', `${result.percentage.toFixed(0)}% de acerto`);
       router.replace({
-        pathname: `/simulados/${id}/gabarito/${result.id}` as any,
+        pathname: `/simulados/${id}/gabarito/${participationId}` as any,
       } as any);
     } catch (err: any) {
       toastError('Erro ao finalizar', err.message);
       setFinishing(false);
     }
   };
+
+  const handleFinishRef = useRef(handleFinish);
+  handleFinishRef.current = handleFinish;
 
   const handleFinishPress = () => {
     const total = questions.length;
@@ -133,8 +131,23 @@ export default function ParticiparScreen() {
     return (
       <View className="flex-1 bg-background">
         <Header title="Participando" showBack={false} />
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-muted-foreground">Carregando questões...</Text>
+        <View className="flex-1 items-center justify-center gap-4">
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 22,
+              backgroundColor: `${colors.primary}18`,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <BookOpen size={32} color={colors.primary} />
+          </View>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text className="text-muted-foreground text-base font-medium">
+            {startMutation.isError ? 'Erro ao carregar questões.' : 'Carregando questões...'}
+          </Text>
         </View>
       </View>
     );
@@ -185,7 +198,7 @@ export default function ParticiparScreen() {
               accessibilityRole="button"
               accessibilityLabel="Finalizar prova"
             >
-              <Text style={{ color: '#4338ca', fontWeight: '700', fontSize: 13 }}>
+              <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 13 }}>
                 Finalizar
               </Text>
             </Pressable>

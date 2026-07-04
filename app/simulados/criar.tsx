@@ -1,29 +1,40 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, TouchableOpacity, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Plus, X } from 'lucide-react-native';
+import { Plus, X, Brain, Globe, Lock } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Select';
-import { Badge } from '@/components/ui/Badge';
 import { SimuladosAPI } from '@/api/simulados';
 import { CatalogAPI } from '@/api/catalog';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { QuizCreatePayload } from '@/types/quiz';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
+import { CreateQuizWithAiSheet } from '@/components/quiz/CreateQuizWithAiSheet';
 
 export default function CriarSimuladoScreen() {
   const { colors } = useColorScheme();
   const [disciplines, setDisciplines] = useState<{ discipline_id: string; discipline_name: string; question_count: number }[]>([]);
   const [selectedDiscipline, setSelectedDiscipline] = useState('');
   const [questionCount, setQuestionCount] = useState('10');
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+  const [aiVisible, setAiVisible] = useState(false);
 
-  const { control, handleSubmit, watch, setValue, formState: { errors } } = useForm({
-    defaultValues: { title: '', description: '', nature: '', banca: '', cargo: '', orgao: '' },
+  const { control, handleSubmit, formState: { errors } } = useForm({
+    defaultValues: {
+      title: '',
+      description: '',
+      nature: '',
+      banca: '',
+      cargo: '',
+      orgao: '',
+      time_limit_minutes: '',
+      allowed_attempts: '',
+    },
   });
 
   const { data: natures } = useQuery({ queryKey: ['natures'], queryFn: () => CatalogAPI.natures() });
@@ -45,28 +56,31 @@ export default function CriarSimuladoScreen() {
 
   const createMutation = useMutation({
     mutationFn: (data: QuizCreatePayload) => SimuladosAPI.create(data),
-    onSuccess: (quiz) => { toastSuccess('Criado!'); router.replace(`/simulados/${quiz.id}/informacoes` as any); },
-    onError: (err: any) => toastError('Erro', err.message),
+    onSuccess: (quiz) => {
+      toastSuccess('Simulado criado!');
+      router.replace(`/simulados/${quiz.id}/informacoes` as any);
+    },
+    onError: (err: any) => toastError('Erro ao criar', err.message),
   });
 
   const onSubmit = (data: any) => {
-    if (!data.title?.trim()) { toastError('Título obrigatório'); return; }
-    if (!data.nature) { toastError('Selecione a natureza'); return; }
-    if (disciplines.length === 0) { toastError('Adicione ao menos uma disciplina'); return; }
+    if (!data.title?.trim()) { toastError('Campo obrigatório', 'Informe o título'); return; }
+    if (!data.nature) { toastError('Campo obrigatório', 'Selecione a natureza'); return; }
+    if (disciplines.length === 0) { toastError('Campo obrigatório', 'Adicione ao menos uma disciplina'); return; }
 
     createMutation.mutate({
-      title: data.title,
-      description: data.description || undefined,
+      title: data.title.trim(),
+      description: data.description?.trim() || undefined,
       nature: data.nature,
       banca: data.banca || undefined,
-      cargo: data.cargo || 'Não informado',
-      orgao: data.orgao || undefined,
-      visibility: 'public',
+      cargo: data.cargo?.trim() || 'Não informado',
+      orgao: data.orgao?.trim() || undefined,
+      visibility,
       is_indeterminate: true,
       start_date: null,
       end_date: null,
-      time_limit_minutes: null,
-      allowed_attempts: null,
+      time_limit_minutes: data.time_limit_minutes ? Number(data.time_limit_minutes) : null,
+      allowed_attempts: data.allowed_attempts ? Number(data.allowed_attempts) : null,
       scoring_mode: 'standard',
       disciplines,
       localities: [],
@@ -76,78 +90,293 @@ export default function CriarSimuladoScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Header title="Criar Simulado" />
-      <ScrollView
+
+      <KeyboardAvoidingView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }}
-        keyboardShouldPersistTaps="handled"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Card style={{ gap: 14 }}>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>Informações básicas</Text>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+        {/* AI Banner */}
+        <TouchableOpacity
+          onPress={() => setAiVisible(true)}
+          activeOpacity={0.85}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+            backgroundColor: '#7c3aed',
+            borderRadius: 16,
+            padding: 16,
+            marginBottom: 16,
+          }}
+        >
+          <View style={{
+            width: 44, height: 44, borderRadius: 12,
+            backgroundColor: 'rgba(255,255,255,0.2)',
+            alignItems: 'center', justifyContent: 'center',
+          }}>
+            <Brain size={22} color="white" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: 'white' }}>Criar com IA</Text>
+            <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
+              Faça upload do edital PDF e deixe a IA trabalhar
+            </Text>
+          </View>
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.2)',
+            borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5,
+          }}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: 'white' }}>Usar</Text>
+          </View>
+        </TouchableOpacity>
 
-          <Controller control={control} name="title" rules={{ required: true }}
+        {/* Identificação */}
+        <Card style={{ gap: 14, marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+            Identificação
+          </Text>
+
+          <Controller
+            control={control}
+            name="title"
+            rules={{ required: 'Informe o título' }}
             render={({ field }) => (
-              <Input label="Título *" placeholder="Ex: Simulado TRT 2025" value={field.value} onChangeText={field.onChange} error={errors.title?.message} />
+              <Input
+                label="Título *"
+                placeholder="Ex: Simulado TRT 2025 — Analista"
+                value={field.value}
+                onChangeText={field.onChange}
+                error={errors.title?.message}
+              />
             )}
           />
 
-          <Controller control={control} name="cargo"
-            render={({ field }) => (
-              <Input label="Cargo" placeholder="Ex: Analista Judiciário" value={field.value} onChangeText={field.onChange} />
-            )}
-          />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Controller
+                control={control}
+                name="cargo"
+                render={({ field }) => (
+                  <Input label="Cargo" placeholder="Ex: Analista" value={field.value} onChangeText={field.onChange} />
+                )}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Controller
+                control={control}
+                name="orgao"
+                render={({ field }) => (
+                  <Input label="Órgão" placeholder="Ex: TRT-2" value={field.value} onChangeText={field.onChange} />
+                )}
+              />
+            </View>
+          </View>
 
-          <Controller control={control} name="description"
+          <Controller
+            control={control}
+            name="description"
             render={({ field }) => (
-              <Input label="Descrição" placeholder="Breve descrição do simulado" value={field.value} onChangeText={field.onChange} multiline />
-            )}
-          />
-
-          <Controller control={control} name="nature"
-            render={({ field }) => (
-              <Select label="Natureza *" options={natureOptions} value={field.value} onChange={field.onChange} placeholder="Selecione" error={errors.nature?.message} />
-            )}
-          />
-
-          <Controller control={control} name="banca"
-            render={({ field }) => (
-              <Select label="Banca" options={bancaOptions} value={field.value} onChange={field.onChange} placeholder="Opcional" />
+              <Input
+                label="Descrição"
+                placeholder="Breve descrição do simulado (opcional)"
+                value={field.value}
+                onChangeText={field.onChange}
+                multiline
+                numberOfLines={3}
+              />
             )}
           />
         </Card>
 
-        <Card style={{ gap: 14 }}>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>Disciplinas e questões</Text>
+        {/* Classificação */}
+        <Card style={{ gap: 14, marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+            Classificação
+          </Text>
+
+          <Controller
+            control={control}
+            name="nature"
+            render={({ field }) => (
+              <Select
+                label="Natureza *"
+                options={natureOptions}
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="Selecione a natureza"
+                error={errors.nature?.message}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="banca"
+            render={({ field }) => (
+              <Select
+                label="Banca"
+                options={bancaOptions}
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="Selecione a banca (opcional)"
+              />
+            )}
+          />
+        </Card>
+
+        {/* Configurações */}
+        <Card style={{ gap: 14, marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+            Configurações
+          </Text>
+
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Controller
+                control={control}
+                name="time_limit_minutes"
+                render={({ field }) => (
+                  <Input
+                    label="Tempo (min)"
+                    placeholder="Sem limite"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    keyboardType="numeric"
+                  />
+                )}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Controller
+                control={control}
+                name="allowed_attempts"
+                render={({ field }) => (
+                  <Input
+                    label="Tentativas"
+                    placeholder="Ilimitadas"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    keyboardType="numeric"
+                  />
+                )}
+              />
+            </View>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: colors.foreground }}>Visibilidade</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity
+                onPress={() => setVisibility('public')}
+                activeOpacity={0.8}
+                style={{
+                  flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+                  gap: 6, padding: 12, borderRadius: 12, borderWidth: 2,
+                  borderColor: visibility === 'public' ? colors.primary : colors.border,
+                  backgroundColor: visibility === 'public' ? `${colors.primary}10` : colors.background,
+                }}
+              >
+                <Globe size={15} color={visibility === 'public' ? colors.primary : colors.mutedForeground} />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: visibility === 'public' ? colors.primary : colors.mutedForeground }}>
+                  Público
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setVisibility('private')}
+                activeOpacity={0.8}
+                style={{
+                  flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+                  gap: 6, padding: 12, borderRadius: 12, borderWidth: 2,
+                  borderColor: visibility === 'private' ? colors.primary : colors.border,
+                  backgroundColor: visibility === 'private' ? `${colors.primary}10` : colors.background,
+                }}
+              >
+                <Lock size={15} color={visibility === 'private' ? colors.primary : colors.mutedForeground} />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: visibility === 'private' ? colors.primary : colors.mutedForeground }}>
+                  Privado
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Card>
+
+        {/* Disciplinas */}
+        <Card style={{ gap: 14, marginBottom: 20 }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+            Disciplinas e Questões *
+          </Text>
 
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
             <View style={{ flex: 1 }}>
-              <Select options={disciplineOptions} value={selectedDiscipline} onChange={setSelectedDiscipline} placeholder="Disciplina" />
+              <Select
+                label="Disciplina"
+                options={disciplineOptions}
+                value={selectedDiscipline}
+                onChange={setSelectedDiscipline}
+                placeholder="Selecione..."
+              />
             </View>
-            <View style={{ width: 70 }}>
-              <Input label="Qtd" value={questionCount} onChangeText={setQuestionCount} keyboardType="numeric" />
+            <View style={{ width: 68 }}>
+              <Input label="Qtd." value={questionCount} onChangeText={setQuestionCount} keyboardType="numeric" />
             </View>
-            <Pressable
+            <TouchableOpacity
               onPress={addDiscipline}
-              style={{ backgroundColor: colors.primary, borderRadius: 10, width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 2 }}
-              accessibilityRole="button" accessibilityLabel="Adicionar disciplina"
+              activeOpacity={0.8}
+              style={{
+                backgroundColor: colors.primary, borderRadius: 12, width: 44, height: 44,
+                alignItems: 'center', justifyContent: 'center', marginBottom: 2,
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Adicionar disciplina"
             >
               <Plus size={20} color="white" />
-            </Pressable>
+            </TouchableOpacity>
           </View>
 
           {disciplines.length > 0 ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {disciplines.map((d) => (
-                <View key={d.discipline_id} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.muted, borderRadius: 20, paddingLeft: 12, paddingRight: 6, paddingVertical: 6, gap: 6 }}>
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: colors.foreground }}>{d.discipline_name}</Text>
-                  <Badge variant="secondary">{String(d.question_count)}</Badge>
-                  <Pressable onPress={() => setDisciplines((prev) => prev.filter((x) => x.discipline_id !== d.discipline_id))} hitSlop={8} accessibilityLabel={`Remover ${d.discipline_name}`}>
-                    <X size={14} color={colors.mutedForeground} />
+            <View style={{ gap: 8 }}>
+              {disciplines.map((d, idx) => (
+                <View
+                  key={d.discipline_id}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center',
+                    backgroundColor: colors.muted, borderRadius: 12,
+                    paddingHorizontal: 14, paddingVertical: 10, gap: 10,
+                  }}
+                >
+                  <View style={{
+                    width: 28, height: 28, borderRadius: 8, backgroundColor: colors.primary,
+                    alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: 'white' }}>{d.question_count}</Text>
+                  </View>
+                  <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.foreground }}>
+                    {d.discipline_name}
+                  </Text>
+                  <Pressable
+                    onPress={() => setDisciplines((prev) => prev.filter((_, i) => i !== idx))}
+                    hitSlop={10}
+                    accessibilityLabel={`Remover ${d.discipline_name}`}
+                  >
+                    <X size={16} color={colors.mutedForeground} />
                   </Pressable>
                 </View>
               ))}
+              <Text style={{ fontSize: 12, color: colors.mutedForeground, textAlign: 'right' }}>
+                Total: {disciplines.reduce((s, d) => s + d.question_count, 0)} questões
+              </Text>
             </View>
           ) : (
-            <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center', paddingVertical: 12 }}>Adicione ao menos uma disciplina</Text>
+            <View style={{ alignItems: 'center', paddingVertical: 16, gap: 4 }}>
+              <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Nenhuma disciplina adicionada</Text>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Selecione acima e clique no +</Text>
+            </View>
           )}
         </Card>
 
@@ -155,6 +384,9 @@ export default function CriarSimuladoScreen() {
           Criar Simulado
         </Button>
       </ScrollView>
+      </KeyboardAvoidingView>
+
+      <CreateQuizWithAiSheet visible={aiVisible} onClose={() => setAiVisible(false)} />
     </View>
   );
 }

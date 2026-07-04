@@ -11,6 +11,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import '../global.css';
 
 // Mapeia deep links do scheme nexusai:// para rotas internas
@@ -109,16 +110,18 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <BottomSheetModalProvider>
-            <AppProviders>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="simulados" />
-                <Stack.Screen name="convites" />
-              </Stack>
-              <FlashMessage position="top" />
-            </AppProviders>
+            <ErrorBoundary>
+              <AppProviders>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="(auth)" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="simulados" />
+                  <Stack.Screen name="convites" />
+                </Stack>
+                <FlashMessage position="top" />
+              </AppProviders>
+            </ErrorBoundary>
           </BottomSheetModalProvider>
           <StatusBar style={isDark ? 'light' : 'dark'} />
         </QueryClientProvider>

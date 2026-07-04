@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #6366f1;
+  --color-primary: #4338ca;
   --color-primary-foreground: #ffffff;
   --color-secondary: #f1f5f9;
   --color-secondary-foreground: #0f172a;
@@ -24,7 +24,7 @@
   --color-warning: #f59e0b;
   --color-correct: #22c55e;
   --color-incorrect: #ef4444;
-  --color-ring: #6366f1;
+  --color-ring: #4338ca;
   --color-header: #4338ca;
   --color-header-foreground: #ffffff;
 }

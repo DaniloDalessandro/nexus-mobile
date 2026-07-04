@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, Pressable, Modal, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Pressable, Modal, Alert, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -38,30 +38,34 @@ interface FormValues {
 }
 
 const proficiencyOptions = [
-  { label: 'Básico', value: 'basic' },
-  { label: 'Intermediário', value: 'intermediate' },
-  { label: 'Avançado', value: 'advanced' },
-  { label: 'Fluente', value: 'fluent' },
+  { label: 'Básico', value: 'basico' },
+  { label: 'Intermediário', value: 'intermediario' },
+  { label: 'Avançado', value: 'avancado' },
+  { label: 'Fluente', value: 'fluente' },
+  { label: 'Nativo', value: 'nativo' },
 ];
 
 const academicLevelOptions = [
   { label: 'Ensino Médio', value: 'ensino_medio' },
+  { label: 'Técnico', value: 'tecnico' },
+  { label: 'Certificação', value: 'certificacao' },
   { label: 'Graduação', value: 'graduacao' },
-  { label: 'Pós-Graduação', value: 'pos_graduacao' },
+  { label: 'Especialização', value: 'especializacao' },
   { label: 'Mestrado', value: 'mestrado' },
   { label: 'Doutorado', value: 'doutorado' },
 ];
 
 const academicStatusOptions = [
-  { label: 'Em andamento', value: 'in_progress' },
-  { label: 'Concluído', value: 'completed' },
-  { label: 'Trancado', value: 'locked' },
+  { label: 'Em andamento', value: 'em_andamento' },
+  { label: 'Concluído', value: 'concluido' },
+  { label: 'Trancado', value: 'trancado' },
+  { label: 'Abandonado', value: 'abandonado' },
 ];
 
 const modalityOptions = [
-  { label: 'Presencial', value: 'in_person' },
-  { label: 'EAD', value: 'online' },
-  { label: 'Semipresencial', value: 'hybrid' },
+  { label: 'Presencial', value: 'presencial' },
+  { label: 'EAD', value: 'ead' },
+  { label: 'Semipresencial', value: 'semipresencial' },
 ];
 
 function SectionHeader({
@@ -108,8 +112,8 @@ export default function EditarPerfilScreen() {
   const [acInstitution, setAcInstitution] = useState('');
   const [acStartDate, setAcStartDate] = useState('');
   const [acEndDate, setAcEndDate] = useState('');
-  const [acStatus, setAcStatus] = useState<'in_progress' | 'completed' | 'locked'>('in_progress');
-  const [acModality, setAcModality] = useState<'in_person' | 'online' | 'hybrid'>('in_person');
+  const [acStatus, setAcStatus] = useState<'em_andamento' | 'concluido' | 'trancado' | 'abandonado'>('em_andamento');
+  const [acModality, setAcModality] = useState<'presencial' | 'semipresencial' | 'ead'>('presencial');
 
   // Certification modal
   const [certModal, setCertModal] = useState(false);
@@ -240,8 +244,8 @@ export default function EditarPerfilScreen() {
   });
 
   const [profArea, setProfArea] = useState(professional?.main_area ?? '');
-  const [profRole, setProfRole] = useState(professional?.current_role ?? '');
-  const [profYears, setProfYears] = useState(professional?.years_of_experience?.toString() ?? '');
+  const [profRole, setProfRole] = useState(professional?.current_position ?? '');
+  const [profYears, setProfYears] = useState(professional?.years_experience?.toString() ?? '');
   const [profSpec, setProfSpec] = useState(professional?.specialization_area ?? '');
 
   const onSubmit = (data: FormValues) => updateMutation.mutate(data);
@@ -261,17 +265,17 @@ export default function EditarPerfilScreen() {
   const openAcademicModal = (item?: AcademicFormation) => {
     setEditingAcademic(item ?? null);
     setAcLevel(item?.level ?? 'graduacao');
-    setAcCourse(item?.course ?? '');
+    setAcCourse(item?.course_name ?? '');
     setAcInstitution(item?.institution ?? '');
     setAcStartDate(item?.start_date ?? '');
     setAcEndDate(item?.end_date ?? '');
-    setAcStatus(item?.status ?? 'in_progress');
-    setAcModality(item?.modality ?? 'in_person');
+    setAcStatus(item?.status ?? 'em_andamento');
+    setAcModality(item?.modality ?? 'presencial');
     setAcademicModal(true);
   };
 
   const saveAcademic = () => {
-    const d = { level: acLevel, course: acCourse, institution: acInstitution, start_date: acStartDate, end_date: acEndDate || null, status: acStatus, modality: acModality };
+    const d = { level: acLevel, course_name: acCourse, institution: acInstitution, start_date: acStartDate, end_date: acEndDate || null, status: acStatus, modality: acModality };
     if (editingAcademic) updateAcademic.mutate({ id: editingAcademic.id, d });
     else createAcademic.mutate(d);
   };
@@ -279,14 +283,14 @@ export default function EditarPerfilScreen() {
   const openCertModal = (item?: Certification) => {
     setEditingCert(item ?? null);
     setCertName(item?.name ?? '');
-    setCertIssuer(item?.issuer ?? '');
-    setCertObtained(item?.obtained_at ?? '');
-    setCertExpires(item?.expires_at ?? '');
+    setCertIssuer(item?.issuing_institution ?? '');
+    setCertObtained(item?.obtained_date ?? '');
+    setCertExpires(item?.expiry_date ?? '');
     setCertModal(true);
   };
 
   const saveCert = () => {
-    const d = { name: certName, issuer: certIssuer, obtained_at: certObtained, expires_at: certExpires || null };
+    const d = { name: certName, issuing_institution: certIssuer, obtained_date: certObtained, expiry_date: certExpires || null };
     if (editingCert) updateCert.mutate({ id: editingCert.id, d });
     else createCert.mutate(d);
   };
@@ -294,14 +298,14 @@ export default function EditarPerfilScreen() {
   const openLangModal = (item?: Language) => {
     setEditingLang(item ?? null);
     setLangName(item?.language ?? '');
-    setLangReading(item?.reading ?? 'basic');
-    setLangWriting(item?.writing ?? 'basic');
-    setLangSpeaking(item?.speaking ?? 'basic');
+    setLangReading(item?.reading_level ?? 'basico');
+    setLangWriting(item?.writing_level ?? 'basico');
+    setLangSpeaking(item?.speaking_level ?? 'basico');
     setLangModal(true);
   };
 
   const saveLang = () => {
-    const d = { language: langName, reading: langReading as any, writing: langWriting as any, speaking: langSpeaking as any };
+    const d = { language: langName, reading_level: langReading as any, writing_level: langWriting as any, speaking_level: langSpeaking as any };
     if (editingLang) updateLang.mutate({ id: editingLang.id, d });
     else createLang.mutate(d);
   };
@@ -319,10 +323,14 @@ export default function EditarPerfilScreen() {
   return (
     <View className="flex-1 bg-background">
       <Header title="Editar Perfil" />
-      <ScrollView
-        contentContainerClassName="px-4 py-4 gap-4 pb-12"
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        <ScrollView
+          contentContainerClassName="px-4 py-4 gap-4 pb-12"
+          keyboardShouldPersistTaps="handled"
+        >
         {/* Avatar */}
         <Pressable
           onPress={pickAvatar}
@@ -442,7 +450,7 @@ export default function EditarPerfilScreen() {
                   {(academic as AcademicFormation[]).map((item) => (
                     <View key={item.id} className="flex-row items-start gap-2 p-3 rounded-lg bg-muted">
                       <View className="flex-1">
-                        <Text className="text-sm font-semibold text-foreground">{item.course}</Text>
+                        <Text className="text-sm font-semibold text-foreground">{item.course_name}</Text>
                         <Text className="text-xs text-muted-foreground">{item.institution}</Text>
                         <Text className="text-xs text-muted-foreground capitalize">{item.level} · {item.status}</Text>
                       </View>
@@ -486,8 +494,8 @@ export default function EditarPerfilScreen() {
                     <View key={item.id} className="flex-row items-start gap-2 p-3 rounded-lg bg-muted">
                       <View className="flex-1">
                         <Text className="text-sm font-semibold text-foreground">{item.name}</Text>
-                        <Text className="text-xs text-muted-foreground">{item.issuer}</Text>
-                        <Text className="text-xs text-muted-foreground">{item.obtained_at}</Text>
+                        <Text className="text-xs text-muted-foreground">{item.issuing_institution}</Text>
+                        <Text className="text-xs text-muted-foreground">{item.obtained_date}</Text>
                       </View>
                       <Pressable onPress={() => openCertModal(item)} accessibilityRole="button" accessibilityLabel="Editar certificação" className="p-1">
                         <Pencil size={16} color={colors.primary} />
@@ -530,7 +538,7 @@ export default function EditarPerfilScreen() {
                       <View className="flex-1">
                         <Text className="text-sm font-semibold text-foreground">{item.language}</Text>
                         <Text className="text-xs text-muted-foreground">
-                          Leitura: {item.reading} · Escrita: {item.writing} · Fala: {item.speaking}
+                          Leitura: {item.reading_level} · Escrita: {item.writing_level} · Fala: {item.speaking_level}
                         </Text>
                       </View>
                       <Pressable onPress={() => openLangModal(item)} accessibilityRole="button" accessibilityLabel="Editar idioma" className="p-1">
@@ -573,8 +581,8 @@ export default function EditarPerfilScreen() {
                 onPress={() =>
                   updateProfessional.mutate({
                     main_area: profArea || undefined,
-                    current_role: profRole || undefined,
-                    years_of_experience: profYears ? Number(profYears) : undefined,
+                    current_position: profRole || undefined,
+                    years_experience: profYears ? Number(profYears) : undefined,
                     specialization_area: profSpec || undefined,
                   })
                 }
@@ -586,6 +594,7 @@ export default function EditarPerfilScreen() {
           )}
         </Card>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Modal: Formação Acadêmica */}
       <Modal visible={academicModal} animationType="slide" transparent presentationStyle="formSheet">

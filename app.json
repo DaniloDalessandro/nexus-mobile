@@ -35,7 +35,9 @@
           "icon": "./assets/images/icon.png"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

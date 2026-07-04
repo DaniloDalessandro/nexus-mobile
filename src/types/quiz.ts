@@ -81,9 +81,8 @@ export type QuizPatchPayload = Partial<QuizCreatePayload> & {
 
 export interface QuizStats {
   total_quizzes: number;
-  total_participations: number;
-  total_questions: number;
-  avg_score: number;
+  active_quizzes: number;
+  active_participants: number;
 }
 
 export interface RankingEntry {
@@ -94,17 +93,66 @@ export interface RankingEntry {
   score: number;
   total_points: number;
   percentage: number;
-  duration_seconds: number;
-  finished_at: string;
+  correct_count: number;
+  wrong_count: number;
+  unanswered_count: number;
+  time_seconds: number;
+  status: string;
+  is_me: boolean;
+  tiebreak_applied: string | null;
+  completed_at: string | null;
+}
+
+export interface RankingResponse {
+  quiz: {
+    id: string;
+    title: string;
+    description: string | null;
+    nature_name: string | null;
+    nature_color: string | null;
+    banca_name: string | null;
+    banca_sigla: string | null;
+    question_count: number;
+    total_participants: number;
+    completed_count: number;
+    in_progress_count: number;
+    start_date: string | null;
+    end_date: string | null;
+    is_indeterminate: boolean;
+    status: string;
+    is_active: boolean;
+    cargo: string;
+    tiebreak_criteria: string[];
+    tiebreak_labels: string[];
+    immediate_vacancies: number;
+    reserve_vacancies: number;
+  };
+  ranking: RankingEntry[];
+  my_position: number | null;
 }
 
 export interface QuizInvite {
   id: string;
+  email: string;
+  token: string;
+  status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired';
+  created_at: string;
+  accepted_at: string | null;
+  expires_at: string | null;
   quiz_id: string;
   quiz_title: string;
-  inviter_name: string;
-  invitee_email: string;
-  status: 'pending' | 'accepted' | 'declined' | 'revoked';
-  created_at: string;
-  responded_at: string | null;
+  quiz_description: string | null;
+  quiz_cargo: string | null;
+  quiz_visibility: 'public' | 'private' | null;
+  quiz_time_limit: number | null;
+  quiz_allowed_attempts: number | null;
+  quiz_start_date: string | null;
+  quiz_end_date: string | null;
+  quiz_tiebreak_criteria: string[];
+  quiz_nature_name: string | null;
+  quiz_banca_name: string | null;
+  quiz_banca_sigla: string | null;
+  quiz_question_count: number | null;
+  creator_name: string | null;
+  creator_email: string | null;
 }

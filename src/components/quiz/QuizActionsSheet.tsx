@@ -10,6 +10,7 @@ import {
   Trash2,
   Play,
   XCircle,
+  Brain,
 } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -119,6 +120,15 @@ export function QuizActionsSheet({ quiz, visible, onClose, onMutate }: Props) {
             label="Ver ranking"
             onPress={() => goTo(`/simulados/${quiz.id}/ranking`)}
           />
+
+          {quiz.my_last_participation && (
+            <Action
+              icon={Brain}
+              label="Análise de Desempenho com IA"
+              color="#7c3aed"
+              onPress={() => goTo(`/simulados/${quiz.id}/feedback`)}
+            />
+          )}
 
           {isOwner && (
             <>

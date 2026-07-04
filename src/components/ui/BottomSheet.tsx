@@ -46,9 +46,9 @@ export const BottomSheet = forwardRef<BottomSheetModal, BottomSheetProps>(
           {(title || onClose) && (
             <View className="flex-row items-center justify-between mb-3">
               {title ? (
-                <Text className="text-lg font-semibold text-foreground">{title}</Text>
+                <Text className="text-lg font-semibold text-foreground flex-1 mr-2" numberOfLines={2}>{title}</Text>
               ) : (
-                <View />
+                <View className="flex-1" />
               )}
               {onClose && (
                 <Pressable

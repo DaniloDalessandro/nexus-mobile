@@ -5,6 +5,12 @@ export interface Option {
   order_index: number;
 }
 
+export interface QuestionTag {
+  id: string;
+  name: string;
+  color: string;
+}
+
 export interface Question {
   id: string;
   text: string;
@@ -12,15 +18,20 @@ export interface Question {
   type: 'multiple_choice' | 'true_false';
   is_active: boolean;
   points: number;
-  nature: string | null;
+  order_index: number;
+  nature_id: string | null;
   nature_name: string | null;
-  discipline: string | null;
+  discipline_id: string | null;
   discipline_name: string | null;
-  banca: string | null;
+  discipline_slug: string | null;
+  banca_id: string | null;
   banca_name: string | null;
-  tags: string[];
+  tags: QuestionTag[];
   options: Option[];
   created_at: string;
+  updated_at: string;
+  created_by_name: string | null;
+  updated_by_name: string | null;
 }
 
 export interface QuestionPlay {
@@ -28,7 +39,11 @@ export interface QuestionPlay {
   text: string;
   image: string | null;
   type: 'multiple_choice' | 'true_false';
+  points: number;
+  order_index: number;
   options: { id: string; text: string; order_index: number }[];
+  banca_name: string | null;
+  banca_sigla: string | null;
 }
 
 export interface QuestionCreate {
@@ -39,5 +54,6 @@ export interface QuestionCreate {
   banca?: string;
   tags?: string[];
   is_active: boolean;
-  options: { text: string; is_correct: boolean }[];
+  order_index?: number;
+  options: { text: string; is_correct: boolean; order_index?: number }[];
 }

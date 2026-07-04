@@ -60,12 +60,21 @@ export default function ConvitesScreen() {
             key={f.key}
             onPress={() => setFilter(f.key)}
             accessibilityRole="tab"
-            className={`px-3 py-1.5 rounded-full ${filter === f.key ? 'bg-primary' : 'bg-muted'}`}
+            accessibilityState={{ selected: filter === f.key }}
+            style={({ pressed }) => ({
+              paddingHorizontal: 14,
+              paddingVertical: 7,
+              borderRadius: 20,
+              backgroundColor: filter === f.key ? colors.primary : colors.muted,
+              opacity: pressed ? 0.8 : 1,
+            })}
           >
             <Text
-              className={`text-sm font-semibold ${
-                filter === f.key ? 'text-primary-foreground' : 'text-muted-foreground'
-              }`}
+              style={{
+                fontSize: 13,
+                fontWeight: '600',
+                color: filter === f.key ? colors.primaryForeground : colors.mutedForeground,
+              }}
             >
               {f.label}
             </Text>
@@ -92,55 +101,58 @@ export default function ConvitesScreen() {
         <FlashList
           data={filtered}
           keyExtractor={(item: QuizInvite) => item.id}
-          estimatedItemSize={120}
           contentContainerClassName="px-4 pb-6 gap-3"
           refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}
           renderItem={({ item }: { item: QuizInvite }) => (
             <Card className="gap-2">
               <Text className="text-base font-semibold text-foreground">{item.quiz_title}</Text>
               <Text className="text-sm text-muted-foreground">
-                Convidado por {item.inviter_name}
+                Convidado por {item.creator_name}
               </Text>
               <Text className="text-xs text-muted-foreground">
                 {formatRelative(item.created_at)}
               </Text>
               {item.status === 'pending' ? (
                 <View className="flex-row gap-2 mt-1">
-                  <Button
-                    size="sm"
-                    onPress={() =>
-                      respondMutation.mutate({
-                        quizId: item.quiz_id,
-                        inviteId: item.id,
-                        action: 'accept',
-                      })
-                    }
-                    loading={respondMutation.isPending}
-                    accessibilityLabel="Aceitar convite"
-                  >
-                    <View className="flex-row items-center gap-1">
-                      <Check size={14} color={colors.primaryForeground} />
-                      <Text className="text-primary-foreground font-semibold">Aceitar</Text>
-                    </View>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onPress={() =>
-                      respondMutation.mutate({
-                        quizId: item.quiz_id,
-                        inviteId: item.id,
-                        action: 'decline',
-                      })
-                    }
-                    loading={respondMutation.isPending}
-                    accessibilityLabel="Recusar convite"
-                  >
-                    <View className="flex-row items-center gap-1">
-                      <X size={14} color={colors.destructive} />
-                      <Text className="text-destructive font-semibold">Recusar</Text>
-                    </View>
-                  </Button>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      size="sm"
+                      onPress={() =>
+                        respondMutation.mutate({
+                          quizId: item.quiz_id,
+                          inviteId: item.id,
+                          action: 'accept',
+                        })
+                      }
+                      loading={respondMutation.isPending}
+                      accessibilityLabel="Aceitar convite"
+                    >
+                      <View className="flex-row items-center justify-center gap-1">
+                        <Check size={14} color={colors.primaryForeground} />
+                        <Text className="text-primary-foreground font-semibold">Aceitar</Text>
+                      </View>
+                    </Button>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onPress={() =>
+                        respondMutation.mutate({
+                          quizId: item.quiz_id,
+                          inviteId: item.id,
+                          action: 'decline',
+                        })
+                      }
+                      loading={respondMutation.isPending}
+                      accessibilityLabel="Recusar convite"
+                    >
+                      <View className="flex-row items-center justify-center gap-1">
+                        <X size={14} color={colors.destructive} />
+                        <Text className="text-destructive font-semibold">Recusar</Text>
+                      </View>
+                    </Button>
+                  </View>
                 </View>
               ) : (
                 <Badge variant={item.status === 'accepted' ? 'success' : 'destructive'}>

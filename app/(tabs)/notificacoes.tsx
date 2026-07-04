@@ -51,7 +51,7 @@ export default function NotificacoesScreen() {
       {/* Header */}
       <View
         style={{
-          backgroundColor: '#4338ca',
+          backgroundColor: colors.primary,
           paddingTop: insets.top + 16,
           paddingHorizontal: 20,
           paddingBottom: 20,
@@ -68,28 +68,30 @@ export default function NotificacoesScreen() {
               </Text>
             )}
           </View>
-          {unreadCount > 0 && (
-            <Pressable
-              onPress={markAllRead}
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                backgroundColor: 'rgba(255,255,255,0.18)',
-                borderRadius: 20,
-                paddingHorizontal: 14,
-                paddingVertical: 10,
-                opacity: pressed ? 0.8 : 1,
-              })}
-              accessibilityRole="button"
-              accessibilityLabel="Marcar todas como lidas"
-            >
-              <CheckCheck size={15} color="white" />
-              <Text style={{ color: 'white', fontSize: 12, fontWeight: '600' }}>
-                Marcar todas
-              </Text>
-            </Pressable>
-          )}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {unreadCount > 0 && (
+              <Pressable
+                onPress={markAllRead}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  backgroundColor: 'rgba(255,255,255,0.18)',
+                  borderRadius: 20,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  opacity: pressed ? 0.8 : 1,
+                })}
+                accessibilityRole="button"
+                accessibilityLabel="Marcar todas como lidas"
+              >
+                <CheckCheck size={15} color="white" />
+                <Text style={{ color: 'white', fontSize: 12, fontWeight: '600' }}>
+                  Marcar todas
+                </Text>
+              </Pressable>
+            )}
+          </View>
         </View>
       </View>
 
@@ -133,15 +135,14 @@ export default function NotificacoesScreen() {
               </Pressable>
             </View>
           )}
-          estimatedItemSize={90}
           contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 24 }}
           ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
           refreshControl={
             <RefreshControl
               refreshing={isLoading}
               onRefresh={loadNotifications}
-              colors={['#4338ca']}
-              tintColor="#4338ca"
+              colors={[colors.primary]}
+              tintColor={colors.primary}
             />
           }
         />

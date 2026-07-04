@@ -1,4 +1,5 @@
-import { View, Text, ScrollView } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
@@ -38,21 +39,38 @@ export default function EditarSimuladoScreen() {
     enabled: !!id,
   });
 
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
-    values: quiz
-      ? {
-          title: quiz.title,
-          description: quiz.description ?? '',
-          visibility: quiz.visibility,
-          is_indeterminate: quiz.is_indeterminate,
-          start_date: quiz.start_date ?? '',
-          end_date: quiz.end_date ?? '',
-          time_limit_minutes: quiz.time_limit_minutes?.toString() ?? '',
-          allowed_attempts: quiz.allowed_attempts?.toString() ?? '',
-          is_active: quiz.is_active,
-        }
-      : undefined,
+  const { control, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<FormValues>({
+    defaultValues: {
+      title: '',
+      description: '',
+      visibility: 'public',
+      is_indeterminate: true,
+      start_date: '',
+      end_date: '',
+      time_limit_minutes: '',
+      allowed_attempts: '',
+      is_active: true,
+    },
   });
+
+  const dataLoaded = useRef(false);
+
+  useEffect(() => {
+    if (quiz && !dataLoaded.current) {
+      reset({
+        title: quiz.title,
+        description: quiz.description ?? '',
+        visibility: quiz.visibility,
+        is_indeterminate: quiz.is_indeterminate,
+        start_date: quiz.start_date ?? '',
+        end_date: quiz.end_date ?? '',
+        time_limit_minutes: quiz.time_limit_minutes?.toString() ?? '',
+        allowed_attempts: quiz.allowed_attempts?.toString() ?? '',
+        is_active: quiz.is_active,
+      });
+      dataLoaded.current = true;
+    }
+  }, [quiz, reset]);
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<FormValues>) => {
@@ -120,11 +138,15 @@ export default function EditarSimuladoScreen() {
   return (
     <View className="flex-1 bg-background">
       <Header title="Editar Simulado" />
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="px-4 py-4 gap-4 pb-24"
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="px-4 py-4 gap-4 pb-24"
+          keyboardShouldPersistTaps="handled"
+        >
         <Card className="gap-3">
           <Text className="text-base font-semibold text-foreground">Geral</Text>
           <Separator />
@@ -233,6 +255,7 @@ export default function EditarSimuladoScreen() {
           </Button>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

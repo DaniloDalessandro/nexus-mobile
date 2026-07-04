@@ -1,10 +1,11 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Home, BookOpen, Globe, Bell, User } from 'lucide-react-native';
+import { Home, BookOpen, Mail, Bell, User } from 'lucide-react-native';
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useNotifications } from '@/hooks/useNotifications';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 export default function TabsLayout() {
   const { user, isLoading } = useAuthStore();
@@ -22,10 +23,11 @@ export default function TabsLayout() {
   if (!user) return <Redirect href="/(auth)/login" />;
 
   return (
+    <ErrorBoundary>
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#4338ca',
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
           backgroundColor: colors.card,
@@ -56,17 +58,17 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="disponiveis"
+        options={{
+          title: 'Convites',
+          tabBarIcon: ({ color, size }) => <Mail color={color} size={22} />,
+        }}
+      />
+      <Tabs.Screen
         name="simulados"
         options={{
           title: 'Simulados',
           tabBarIcon: ({ color, size }) => <BookOpen color={color} size={22} />,
-        }}
-      />
-      <Tabs.Screen
-        name="disponiveis"
-        options={{
-          title: 'Descobrir',
-          tabBarIcon: ({ color, size }) => <Globe color={color} size={22} />,
         }}
       />
       <Tabs.Screen
@@ -82,7 +84,7 @@ export default function TabsLayout() {
                     position: 'absolute',
                     top: -4,
                     right: -6,
-                    backgroundColor: '#ef4444',
+                    backgroundColor: colors.destructive,
                     borderRadius: 8,
                     minWidth: 16,
                     height: 16,
@@ -110,5 +112,6 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+    </ErrorBoundary>
   );
 }

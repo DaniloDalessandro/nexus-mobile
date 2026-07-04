@@ -1,5 +1,5 @@
 import { apiRequest } from './client';
-import { MyQuiz, QuizCreatePayload, QuizPatchPayload, QuizStats, RankingEntry, QuizInvite } from '@/types/quiz';
+import { MyQuiz, QuizCreatePayload, QuizPatchPayload, QuizStats, RankingResponse, QuizInvite } from '@/types/quiz';
 
 export const SimuladosAPI = {
   list: () => apiRequest<MyQuiz[]>('/simulados/'),
@@ -25,23 +25,32 @@ export const SimuladosAPI = {
     apiRequest<void>(`/simulados/${id}/incorporar/`, { method: 'POST' }),
   removeIncorporated: (id: string) =>
     apiRequest<void>(`/simulados/${id}/remover-incorporado/`, { method: 'DELETE' }),
-  ranking: (id: string) => apiRequest<RankingEntry[]>(`/simulados/${id}/ranking/`),
-  og: (id: string) => apiRequest<{ title: string; description: string; image: string | null }>(`/simulados/${id}/og/`),
+  ranking: (id: string) => apiRequest<RankingResponse>(`/simulados/${id}/ranking/`),
+  og: (id: string) =>
+    apiRequest<{
+      title: string;
+      description: string;
+      question_count: number;
+      nature_name: string | null;
+      banca_name: string | null;
+      banca_sigla: string | null;
+      cargo: string;
+    }>(`/simulados/${id}/og/`),
   validate: (data: Partial<QuizCreatePayload>) =>
-    apiRequest<{ valid: boolean; availability: { discipline_id: string; available: number; requested: number }[] }>(
+    apiRequest<{ valid: boolean; disciplines: { discipline_id: string; discipline: string; available: number; required: number; ok: boolean }[] }>(
       '/simulados/validate/',
       { method: 'POST', body: JSON.stringify(data) },
     ),
   invites: (id: string) => apiRequest<QuizInvite[]>(`/simulados/${id}/invites/`),
-  sendInvite: (id: string, emails: string[]) =>
+  sendInvite: (id: string, email: string) =>
     apiRequest<QuizInvite>(`/simulados/${id}/invites/`, {
       method: 'POST',
-      body: JSON.stringify({ emails }),
+      body: JSON.stringify({ email }),
     }),
   revokeInvite: (id: string, inviteId: string) =>
     apiRequest<void>(`/simulados/${id}/invites/${inviteId}/`, { method: 'DELETE' }),
   respondInvite: (id: string, inviteId: string, action: 'accept' | 'decline') =>
-    apiRequest<void>(`/simulados/${id}/invites/${inviteId}/respond/`, {
+    apiRequest<QuizInvite>(`/simulados/${id}/invites/${inviteId}/respond/`, {
       method: 'POST',
       body: JSON.stringify({ action }),
     }),

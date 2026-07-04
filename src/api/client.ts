@@ -1,5 +1,6 @@
 import CookieManager from '@react-native-cookies/cookies';
 import { Platform } from 'react-native';
+import { router } from 'expo-router';
 
 const ENV_URL = process.env.EXPO_PUBLIC_API_URL;
 const BASE_URL =
@@ -8,6 +9,7 @@ const BASE_URL =
 const API_HOST = BASE_URL.replace(/\/api$/, '');
 
 let initialized = false;
+let isRefreshing = false;
 
 async function ensureCookieManager() {
   if (initialized) return;
@@ -15,6 +17,39 @@ async function ensureCookieManager() {
     await CookieManager.setFromResponse(API_HOST, '');
   } catch {}
   initialized = true;
+}
+
+async function tryRefreshToken(): Promise<boolean> {
+  if (isRefreshing) return false;
+  isRefreshing = true;
+  try {
+    const cookies = await CookieManager.get(API_HOST).catch(() => ({} as Record<string, any>));
+    const cookieHeader = Object.entries(cookies)
+      .map(([k, v]: [string, any]) => `${k}=${v.value}`)
+      .join('; ');
+    const response = await fetch(`${BASE_URL}/accounts/token/refresh/`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        Cookie: cookieHeader,
+      },
+    });
+    if (response.ok) {
+      const setCookieHeader = response.headers.get('set-cookie');
+      if (setCookieHeader) {
+        try { await CookieManager.setFromResponse(API_HOST, setCookieHeader); } catch {}
+      }
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  } finally {
+    isRefreshing = false;
+  }
 }
 
 export class ApiError extends Error {
@@ -71,6 +106,16 @@ export async function apiRequest<T>(
     try {
       await CookieManager.setFromResponse(API_HOST, setCookieHeader);
     } catch {}
+  }
+
+  if (response.status === 401 && !path.includes('token/refresh') && !path.includes('login')) {
+    const refreshed = await tryRefreshToken();
+    if (refreshed) {
+      return apiRequest<T>(path, options);
+    }
+    await CookieManager.clearAll().catch(() => {});
+    router.replace('/(auth)/login');
+    throw new ApiError(401, 'Sessão expirada. Faça login novamente.');
   }
 
   if (!response.ok) {

@@ -83,7 +83,7 @@ export default function ForgotPasswordScreen() {
 
         <Link href="/(auth)/login" asChild>
           <Pressable className="flex-row items-center justify-center mt-6 gap-1" accessibilityRole="link">
-            <ArrowLeft size={18} color="#6366f1" />
+            <ArrowLeft size={18} color="#4338ca" />
             <Text className="text-primary font-semibold">Voltar para login</Text>
           </Pressable>
         </Link>

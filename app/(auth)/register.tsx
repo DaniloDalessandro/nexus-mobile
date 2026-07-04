@@ -5,9 +5,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  StatusBar,
   Dimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,12 +30,12 @@ import Svg, { Circle } from 'react-native-svg';
 import type { z } from 'zod';
 
 const { width: W } = Dimensions.get('window');
-const INDIGO = '#4338ca';
 
 type FormData = z.infer<typeof registerSchema>;
 
 export default function RegisterScreen() {
   const { colors } = useColorScheme();
+  const insets = useSafeAreaInsets();
 
   const headerOpacity = useSharedValue(0);
   const formY = useSharedValue(60);
@@ -76,8 +76,8 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: INDIGO }}>
-      <StatusBar barStyle="light-content" backgroundColor={INDIGO} />
+    <View style={{ flex: 1, backgroundColor: colors.primary }}>
+      {/* StatusBar handled globally by _layout.tsx */}
 
       <View
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
@@ -91,13 +91,13 @@ export default function RegisterScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {/* Header */}
         <Animated.View
           style={[
             {
-              paddingTop: 56,
+              paddingTop: insets.top + 16,
               paddingHorizontal: 24,
               paddingBottom: 24,
               flexDirection: 'row',
@@ -252,13 +252,13 @@ export default function RegisterScreen() {
               onPress={handleSubmit(onSubmit)}
               disabled={isSubmitting}
               style={({ pressed }) => ({
-                backgroundColor: pressed ? '#3730a3' : INDIGO,
+                backgroundColor: pressed ? '#3730a3' : colors.primary,
                 borderRadius: 14,
                 paddingVertical: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
                 opacity: isSubmitting ? 0.8 : 1,
-                shadowColor: INDIGO,
+                shadowColor: colors.primary,
                 shadowOffset: { width: 0, height: 5 },
                 shadowOpacity: 0.4,
                 shadowRadius: 10,
@@ -290,7 +290,7 @@ export default function RegisterScreen() {
               </Text>
               <Link href="/(auth)/login" asChild>
                 <Pressable accessibilityRole="link">
-                  <Text style={{ color: '#6366f1', fontWeight: '700', fontSize: 14 }}>
+                  <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>
                     Entrar
                   </Text>
                 </Pressable>

@@ -1,398 +1,252 @@
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, Pressable, TouchableOpacity, Switch } from 'react-native';
 import { router } from 'expo-router';
+import { useState, ReactNode } from 'react';
 import {
   Pencil,
-  Settings,
   LogOut,
-  Shield,
-  Award,
-  Briefcase,
-  Languages,
-  Mail,
-  Phone,
-  MapPin,
+  Bell,
+  Lock,
   ChevronRight,
-  User,
-  CheckCircle,
-  XCircle,
+  Palette,
 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useThemeStore, ThemeMode } from '@/store/themeStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { ProfileSkeleton } from '@/components/ui/Skeletons';
 import { logout } from '@/api/auth';
+import { getApiHost } from '@/api/client';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ThemeColors } from '@/constants/colors';
+
+/* ─── SettingsItem ─────────────────────────────────────────────────────────── */
+function SettingsItem({
+  icon,
+  title,
+  description,
+  right,
+  onPress,
+  hasBorder,
+  colors,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  right: ReactNode;
+  onPress?: () => void;
+  hasBorder?: boolean;
+  colors: ThemeColors;
+}) {
+  const base = {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderBottomWidth: hasBorder ? 1 : 0,
+    borderBottomColor: colors.border,
+    backgroundColor: 'transparent' as const,
+  };
+
+  const iconBox = {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.muted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  };
+
+  const rowContent = (
+    <View style={base}>
+      <View style={iconBox}>{icon}</View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>{title}</Text>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>{description}</Text>
+      </View>
+      {right}
+    </View>
+  );
+
+  if (onPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={({ pressed }) => ({ backgroundColor: pressed ? colors.muted : 'transparent' })}
+      >
+        {rowContent}
+      </Pressable>
+    );
+  }
+
+  return rowContent;
+}
+/* ─────────────────────────────────────────────────────────────────────────── */
 
 export default function PerfilScreen() {
-  const { user, profile, roles, isAdmin, isCreator } = useAuth();
-  const { colors, isDark } = useColorScheme();
+  const { user, profile, isAdmin, isCreator } = useAuth();
+  const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const { mode: themeMode, setMode: setThemeMode } = useThemeStore();
+
+  const themeModeLabel: Record<ThemeMode, string> = {
+    light: 'Claro',
+    dark: 'Escuro',
+    system: 'Sistema',
+  };
+
+  const cycleTheme = () => {
+    const next: Record<ThemeMode, ThemeMode> = { light: 'dark', dark: 'system', system: 'light' };
+    setThemeMode(next[themeMode]);
+  };
 
   const handleLogout = async () => {
     await logout();
     router.replace('/(auth)/login');
   };
 
-  const InfoRow = ({
-    icon: Icon,
-    label,
-    value,
-    color,
-  }: {
-    icon: React.ElementType;
-    label: string;
-    value?: string | null;
-    color?: string;
-  }) => (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 11,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.border,
-      }}
-    >
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          backgroundColor: color ? `${color}18` : `${colors.primary}18`,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon size={16} color={color ?? colors.primary} />
-      </View>
-      <Text style={{ fontSize: 14, color: colors.mutedForeground, flex: 1 }}>{label}</Text>
-      <Text style={{ fontSize: 14, color: colors.foreground, fontWeight: '500' }}>
-        {value || '—'}
-      </Text>
-    </View>
-  );
+  const avatarUrl = profile?.avatar_url
+    ? (profile.avatar_url.startsWith('http') ? profile.avatar_url : `${getApiHost()}${profile.avatar_url}`)
+    : null;
 
-  const BoolRow = ({
-    icon: Icon,
-    label,
-    value,
-  }: {
-    icon: React.ElementType;
-    label: string;
-    value: boolean;
-  }) => (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 11,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.border,
-      }}
-    >
-      <View
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          backgroundColor: `${colors.mutedForeground}12`,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon size={16} color={colors.mutedForeground} />
-      </View>
-      <Text style={{ fontSize: 14, color: colors.mutedForeground, flex: 1 }}>{label}</Text>
-      {value ? (
-        <CheckCircle size={18} color={colors.success} />
-      ) : (
-        <XCircle size={18} color={colors.mutedForeground} />
-      )}
-    </View>
-  );
-
-  const ActionCard = ({
-    icon: Icon,
-    label,
-    sublabel,
-    onPress,
-    color,
-  }: {
-    icon: React.ElementType;
-    label: string;
-    sublabel?: string;
-    onPress: () => void;
-    color?: string;
-  }) => (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        backgroundColor: colors.card,
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: colors.border,
-        opacity: pressed ? 0.8 : 1,
-      })}
-      accessibilityRole="button"
-    >
-      <View
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 12,
-          backgroundColor: color ? `${color}18` : `${colors.primary}18`,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Icon size={22} color={color ?? colors.primary} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, fontWeight: '600', color: color ?? colors.foreground }}>
-          {label}
-        </Text>
-        {sublabel && (
-          <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 1 }}>
-            {sublabel}
-          </Text>
-        )}
-      </View>
-      <ChevronRight size={18} color={colors.mutedForeground} />
-    </Pressable>
-  );
-
-  const location =
-    profile?.city || profile?.state
-      ? [profile.city, profile.state].filter(Boolean).join(', ')
-      : null;
-
-  if (!profile) {
-    return <ProfileSkeleton />;
-  }
+  if (!profile) return <ProfileSkeleton />;
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* Header banner */}
+      {/* Header */}
       <View
         style={{
-          backgroundColor: '#4338ca',
+          backgroundColor: colors.primary,
           paddingTop: insets.top + 16,
-          paddingBottom: 56,
-          paddingHorizontal: 24,
+          paddingBottom: 72,
+          paddingHorizontal: 20,
           alignItems: 'center',
         }}
       >
-        <Text
-          style={{ fontSize: 18, fontWeight: '700', color: 'white', marginBottom: 4 }}
-        >
-          Meu Perfil
-        </Text>
+        <Text style={{ fontSize: 20, fontWeight: '800', color: 'white' }}>Meu Perfil</Text>
       </View>
 
-      {/* Avatar + info card */}
-      <View style={{ paddingHorizontal: 20, marginTop: -44 }}>
+      {/* Avatar card */}
+      <View style={{ paddingHorizontal: 20, marginTop: -52, gap: 16 }}>
         <View
           style={{
             backgroundColor: colors.card,
             borderRadius: 20,
-            padding: 20,
+            paddingHorizontal: 20,
+            paddingTop: 24,
+            paddingBottom: 20,
             borderWidth: 1,
             borderColor: colors.border,
+            elevation: 6,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.1,
             shadowRadius: 12,
-            elevation: 8,
             alignItems: 'center',
-            gap: 10,
+            gap: 14,
           }}
         >
-          <Avatar url={profile?.avatar_url} name={profile?.full_name} size={88} />
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <Text
-              style={{ fontSize: 20, fontWeight: '700', color: colors.foreground }}
-            >
+          <Avatar url={avatarUrl} name={profile?.full_name} size={84} />
+          <View style={{ alignItems: 'center', gap: 3 }}>
+            <Text style={{ fontSize: 19, fontWeight: '800', color: colors.foreground }}>
               {profile?.full_name || '—'}
             </Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-              {user?.email || '—'}
-            </Text>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{user?.email || '—'}</Text>
           </View>
-          <View
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}
-          >
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
             {isAdmin && <Badge variant="default">Admin</Badge>}
             {isCreator && !isAdmin && <Badge variant="secondary">Criador</Badge>}
             <Badge variant="outline">Participante</Badge>
           </View>
 
-          {/* Action buttons */}
-          <View
-            style={{ flexDirection: 'row', gap: 10, marginTop: 4, width: '100%' }}
-          >
-            <Pressable
-              onPress={() => router.push('/(tabs)/perfil/editar')}
-              style={({ pressed }) => ({
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                backgroundColor: '#4338ca',
-                borderRadius: 10,
-                paddingVertical: 13,
-                opacity: pressed ? 0.85 : 1,
-              })}
-              accessibilityRole="button"
-              accessibilityLabel="Editar perfil"
-            >
-              <Pencil size={15} color="white" />
-              <Text style={{ color: 'white', fontWeight: '600', fontSize: 14 }}>Editar</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push('/(tabs)/perfil/configuracoes')}
-              style={({ pressed }) => ({
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                backgroundColor: colors.secondary,
-                borderRadius: 10,
-                paddingVertical: 13,
-                borderWidth: 1,
-                borderColor: colors.border,
-                opacity: pressed ? 0.85 : 1,
-              })}
-              accessibilityRole="button"
-              accessibilityLabel="Configurações"
-            >
-              <Settings size={15} color={colors.foreground} />
-              <Text
-                style={{ color: colors.foreground, fontWeight: '600', fontSize: 14 }}
-              >
-                Ajustes
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-
-      {/* Dados pessoais */}
-      <View style={{ paddingHorizontal: 20, marginTop: 20, gap: 4 }}>
-        <Text
-          style={{
-            fontSize: 12,
-            fontWeight: '700',
-            color: colors.mutedForeground,
-            letterSpacing: 1,
-            textTransform: 'uppercase',
-            marginBottom: 6,
-            marginLeft: 4,
-          }}
-        >
-          Dados Pessoais
-        </Text>
-        <View
-          style={{
-            backgroundColor: colors.card,
-            borderRadius: 16,
-            padding: 16,
-            borderWidth: 1,
-            borderColor: colors.border,
-          }}
-        >
-          <InfoRow icon={Mail} label="E-mail" value={user?.email} />
-          <InfoRow icon={Phone} label="Telefone" value={profile?.phone} />
-          <InfoRow icon={MapPin} label="Localização" value={location} />
-          <InfoRow
-            icon={Award}
-            label="Escolaridade"
-            value={profile?.education_level_display || profile?.education_level}
-          />
-          <InfoRow
-            icon={User}
-            label="Raça/Cor"
-            value={profile?.raca_cor_display || profile?.raca_cor}
-          />
-          <BoolRow icon={Shield} label="Mesário" value={profile?.is_mesario ?? false} />
-          <BoolRow icon={Shield} label="Jurado" value={profile?.is_jurado ?? false} />
-          <BoolRow icon={Shield} label="Militar" value={profile?.is_military ?? false} />
-          <View style={{ borderBottomWidth: 0 }}>
-            <BoolRow icon={Shield} label="PCD" value={profile?.pcd ?? false} />
-          </View>
-        </View>
-      </View>
-
-      {/* Quick actions */}
-      <View style={{ paddingHorizontal: 20, marginTop: 20, gap: 4 }}>
-        <Text
-          style={{
-            fontSize: 12,
-            fontWeight: '700',
-            color: colors.mutedForeground,
-            letterSpacing: 1,
-            textTransform: 'uppercase',
-            marginBottom: 6,
-            marginLeft: 4,
-          }}
-        >
-          Formação & Competências
-        </Text>
-        <ActionCard
-          icon={Briefcase}
-          label="Formações Acadêmicas"
-          sublabel="Graduações, pós-graduações e mais"
-          onPress={() => router.push('/(tabs)/perfil/editar')}
-        />
-        <View style={{ marginTop: 8 }}>
-          <ActionCard
-            icon={Languages}
-            label="Idiomas"
-            sublabel="Línguas que você fala"
+          {/* Editar perfil */}
+          <TouchableOpacity
             onPress={() => router.push('/(tabs)/perfil/editar')}
+            activeOpacity={0.8}
+            style={{
+              width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+              gap: 7, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12,
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Editar perfil"
+          >
+            <Pencil size={15} color="white" />
+            <Text style={{ color: 'white', fontWeight: '700', fontSize: 14 }}>Editar perfil</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Opções */}
+        <View style={{
+          backgroundColor: colors.card,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: colors.border,
+          overflow: 'hidden',
+        }}>
+          <SettingsItem
+            icon={<Bell size={20} color={colors.mutedForeground} />}
+            title="Notificações"
+            description="Avisos de novos simulados"
+            right={
+              <Switch
+                value={notificationsEnabled}
+                onValueChange={setNotificationsEnabled}
+                trackColor={{ false: colors.muted, true: colors.primary }}
+                thumbColor="white"
+              />
+            }
+            hasBorder
+            colors={colors}
+          />
+          <SettingsItem
+            icon={<Lock size={20} color={colors.mutedForeground} />}
+            title="Trocar senha"
+            description="Alterar senha da conta"
+            right={<ChevronRight size={20} color={colors.mutedForeground} />}
+            onPress={() => router.push('/(tabs)/perfil/trocar-senha')}
+            hasBorder
+            colors={colors}
+          />
+          <SettingsItem
+            icon={<Palette size={20} color={colors.mutedForeground} />}
+            title="Tema"
+            description={themeModeLabel[themeMode]}
+            right={<ChevronRight size={20} color={colors.mutedForeground} />}
+            onPress={cycleTheme}
+            colors={colors}
           />
         </View>
-      </View>
 
-      {/* Logout */}
-      <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
-        <Pressable
+        {/* Sair */}
+        <TouchableOpacity
           onPress={handleLogout}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            backgroundColor: `${colors.destructive}15`,
-            borderRadius: 14,
-            paddingVertical: 15,
-            borderWidth: 1,
-            borderColor: `${colors.destructive}30`,
-            opacity: pressed ? 0.8 : 1,
-          })}
+          activeOpacity={0.8}
+          style={{
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            gap: 8, borderRadius: 14, paddingVertical: 15,
+            borderWidth: 1.5, borderColor: `${colors.destructive}40`,
+            backgroundColor: `${colors.destructive}12`,
+            marginTop: 4,
+          }}
           accessibilityRole="button"
           accessibilityLabel="Sair da conta"
         >
           <LogOut size={18} color={colors.destructive} />
-          <Text
-            style={{ color: colors.destructive, fontWeight: '700', fontSize: 15 }}
-          >
+          <Text style={{ color: colors.destructive, fontWeight: '700', fontSize: 15 }}>
             Sair da conta
           </Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
     </ScrollView>
   );
 }
+
