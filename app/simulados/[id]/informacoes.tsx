@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import {
   BookOpen,
   BarChart2,
   Brain,
+  BookMarked,
 } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
@@ -28,12 +30,14 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDate } from '@/utils/date';
 import { formatPercent } from '@/utils/format';
+import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
 
 export default function InformacoesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useColorScheme();
   const { isCreator, user } = useAuth();
   const insets = useSafeAreaInsets();
+  const [planSheetOpen, setPlanSheetOpen] = useState(false);
 
   const { data: quiz, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ['quiz', id],
@@ -359,6 +363,17 @@ export default function InformacoesScreen() {
               </Button>
             )}
 
+            <Button
+              variant="outline"
+              onPress={() => setPlanSheetOpen(true)}
+              accessibilityLabel="Plano de Estudos"
+            >
+              <View className="flex-row items-center gap-2">
+                <BookMarked size={18} color="#0891b2" />
+                <Text style={{ color: '#0891b2', fontWeight: '700' }}>Plano de Estudos</Text>
+              </View>
+            </Button>
+
             {isOwner && isCreator && (
               <Button
                 variant="secondary"
@@ -371,6 +386,19 @@ export default function InformacoesScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <GeneratePlanSheet
+        visible={planSheetOpen}
+        onClose={() => setPlanSheetOpen(false)}
+        quizId={quiz.id}
+        quizTitle={quiz.title}
+        quizCargo={quiz.cargo}
+        quizOrgao={quiz.orgao}
+        quizDisciplineNames={quiz.disciplines?.map((d) => d.discipline_name)}
+        quizBancaName={quiz.banca_name ?? undefined}
+        quizBancaSigla={quiz.banca_sigla ?? undefined}
+        quizNatureName={quiz.nature_name ?? undefined}
+      />
 
       {/* Sticky primary CTA */}
       <View

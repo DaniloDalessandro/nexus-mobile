@@ -118,6 +118,7 @@ export default function RootLayout() {
                   <Stack.Screen name="(tabs)" />
                   <Stack.Screen name="simulados" />
                   <Stack.Screen name="convites" />
+                  <Stack.Screen name="plano-estudos" />
                 </Stack>
                 <FlashMessage position="top" />
               </AppProviders>
