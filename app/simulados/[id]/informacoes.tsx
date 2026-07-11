@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +17,10 @@ import {
   BookOpen,
   BarChart2,
   Brain,
+  BookMarked,
 } from 'lucide-react-native';
+
+const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -34,6 +39,7 @@ export default function InformacoesScreen() {
   const { colors } = useColorScheme();
   const { isCreator, user } = useAuth();
   const insets = useSafeAreaInsets();
+  const [planSheetOpen, setPlanSheetOpen] = useState(false);
 
   const { data: quiz, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ['quiz', id],
@@ -120,13 +126,16 @@ export default function InformacoesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero section */}
-        <View
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0.16, y: 1 }}
+          end={{ x: 0.84, y: 0 }}
           style={{
-            backgroundColor: accentColor,
             paddingHorizontal: 20,
             paddingTop: 20,
             paddingBottom: 28,
             gap: 10,
+            overflow: 'hidden',
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
@@ -196,7 +205,7 @@ export default function InformacoesScreen() {
               Criado por {quiz.creator_name}
             </Text>
           )}
-        </View>
+        </LinearGradient>
 
         <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 14 }}>
           {/* KPI grid */}
@@ -350,7 +359,7 @@ export default function InformacoesScreen() {
               <Button
                 onPress={() => router.push(`/simulados/${quiz.id}/feedback` as any)}
                 accessibilityLabel="Análise de Desempenho com IA"
-                style={{ backgroundColor: '#7c3aed' }}
+                style={{ backgroundColor: 'hsl(272, 62%, 44%)' }}
               >
                 <View className="flex-row items-center gap-2">
                   <Brain size={18} color="white" />

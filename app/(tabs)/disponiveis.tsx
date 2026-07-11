@@ -1,14 +1,11 @@
 import { useState } from 'react';
-import { View, Text, Pressable, RefreshControl } from 'react-native';
+import { View, Text, Pressable, RefreshControl, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FlashList } from '@shopify/flash-list';
-import { Check, X, Mail } from 'lucide-react-native';
+import { Check, X, Mail, Search } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SimuladosAPI } from '@/api/simulados';
-import { Input } from '@/components/ui/Input';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuizListSkeleton } from '@/components/ui/Skeletons';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -18,6 +15,10 @@ import { formatRelative } from '@/utils/date';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Filter = 'pending' | 'accepted' | 'declined';
+
+// gradient-brand-deep (header): 160deg purple → pink
+const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
 
 export default function ConvitesTabScreen() {
   const { colors } = useColorScheme();
@@ -60,32 +61,71 @@ export default function ConvitesTabScreen() {
     { key: 'declined', label: 'Recusados' },
   ];
 
+  const emptyText =
+    filter === 'pending'
+      ? 'Você não tem convites pendentes.'
+      : filter === 'accepted'
+      ? 'Nenhum convite aceito ainda.'
+      : 'Nenhum convite recusado.';
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* Header */}
-      <View
+      {/* Header com gradiente deep + busca */}
+      <LinearGradient
+        colors={GRAD_DEEP}
+        start={{ x: 0.16, y: 1 }}
+        end={{ x: 0.84, y: 0 }}
         style={{
-          backgroundColor: colors.primary,
-          paddingTop: insets.top + 16,
+          paddingTop: insets.top + 12,
           paddingHorizontal: 20,
           paddingBottom: 20,
         }}
       >
-        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', marginBottom: 16 }}>
+        <Text
+          style={{
+            fontSize: 22,
+            fontWeight: '800',
+            color: '#fff',
+            letterSpacing: -0.2,
+            marginBottom: 16,
+          }}
+        >
           Convites
         </Text>
-        <Input
-          placeholder="Buscar por simulado..."
-          value={search}
-          onChangeText={setSearch}
+        <View
           style={{
-            backgroundColor: 'rgba(255,255,255,0.15)',
-            borderColor: 'rgba(255,255,255,0.25)',
-            color: 'white',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            backgroundColor: colors.card,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.5)',
+            borderRadius: 12,
+            paddingHorizontal: 14,
+            height: 46,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.18,
+            shadowRadius: 16,
+            elevation: 4,
           }}
-          placeholderTextColor="rgba(255,255,255,0.6)"
-        />
-      </View>
+        >
+          <Search size={17} color={colors.mutedForeground} strokeWidth={2} />
+          <TextInput
+            placeholder="Buscar por simulado..."
+            placeholderTextColor={colors.mutedForeground}
+            value={search}
+            onChangeText={setSearch}
+            style={{
+              flex: 1,
+              color: colors.foreground,
+              fontSize: 14,
+              padding: 0,
+              margin: 0,
+            }}
+          />
+        </View>
+      </LinearGradient>
 
       {/* Filter tabs */}
       <View
@@ -115,16 +155,16 @@ export default function ConvitesTabScreen() {
                 paddingHorizontal: 14,
                 paddingVertical: 7,
                 borderRadius: 20,
-                backgroundColor: active ? colors.primary : colors.muted,
+                backgroundColor: active ? '#6b38f2' : colors.muted,
                 borderWidth: 1,
-                borderColor: active ? colors.primary : colors.border,
+                borderColor: active ? '#6b38f2' : colors.border,
               }}
             >
               <Text
                 style={{
                   fontSize: 13,
                   fontWeight: '600',
-                  color: active ? 'white' : colors.mutedForeground,
+                  color: active ? '#fff' : colors.mutedForeground,
                 }}
               >
                 {f.label}
@@ -132,20 +172,20 @@ export default function ConvitesTabScreen() {
               {count > 0 && (
                 <View
                   style={{
-                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.border,
-                    borderRadius: 10,
                     minWidth: 18,
                     height: 18,
+                    paddingHorizontal: 4,
+                    borderRadius: 10,
+                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.border,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    paddingHorizontal: 4,
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 10,
                       fontWeight: '700',
-                      color: active ? 'white' : colors.mutedForeground,
+                      color: active ? '#fff' : colors.mutedForeground,
                     }}
                   >
                     {count}
@@ -167,39 +207,70 @@ export default function ConvitesTabScreen() {
           onAction={() => refetch()}
         />
       ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<Mail size={48} color={colors.mutedForeground} />}
-          title="Nenhum convite"
-          description={
-            filter === 'pending'
-              ? 'Você não tem convites pendentes.'
-              : filter === 'accepted'
-              ? 'Nenhum convite aceito ainda.'
-              : 'Nenhum convite recusado.'
-          }
-        />
+        <View
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            gap: 14,
+          }}
+        >
+          <View
+            style={{
+              width: 80,
+              height: 80,
+              borderRadius: 24,
+              backgroundColor: colors.muted,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Mail size={40} color={colors.mutedForeground} strokeWidth={1.8} />
+          </View>
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground }}>Nenhum convite</Text>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground, marginTop: 6, lineHeight: 20, textAlign: 'center' }}>
+              {emptyText}
+            </Text>
+          </View>
+        </View>
       ) : (
         <FlashList
           data={filtered}
           keyExtractor={(item: QuizInvite) => item.id}
-          estimatedItemSize={140}
           refreshControl={
             <RefreshControl
               refreshing={isFetching}
               onRefresh={refetch}
-              colors={[colors.primary]}
-              tintColor={colors.primary}
+              colors={['#6b38f2']}
+              tintColor="#6b38f2"
             />
           }
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
-          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 10 }}
           renderItem={({ item }: { item: QuizInvite }) => (
-            <Card style={{ gap: 6 }}>
+            <View
+              style={{
+                backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 16,
+                padding: 16,
+                shadowColor: '#7a1abf',
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: 0.16,
+                shadowRadius: 16,
+                elevation: 3,
+                gap: 6,
+              }}
+            >
               <Pressable
                 onPress={() => router.push(`/simulados/${item.quiz_id}/informacoes`)}
                 accessibilityRole="button"
               >
-                <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>
+                <Text
+                  style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 20 }}
+                >
                   {item.quiz_title}
                 </Text>
               </Pressable>
@@ -211,45 +282,92 @@ export default function ConvitesTabScreen() {
               </Text>
 
               {item.status === 'pending' ? (
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      size="sm"
-                      onPress={() =>
-                        respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'accept' })
-                      }
-                      loading={respondMutation.isPending}
-                      accessibilityLabel="Aceitar convite"
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+                  <Pressable
+                    onPress={() =>
+                      respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'accept' })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel="Aceitar convite"
+                    disabled={respondMutation.isPending}
+                    style={{ flex: 1 }}
+                  >
+                    <LinearGradient
+                      colors={GRAD_BRAND}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{
+                        height: 40,
+                        borderRadius: 11,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 5,
+                        opacity: respondMutation.isPending ? 0.7 : 1,
+                      }}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <Check size={14} color={colors.primaryForeground} />
-                        <Text style={{ color: colors.primaryForeground, fontWeight: '600' }}>Aceitar</Text>
-                      </View>
-                    </Button>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onPress={() =>
-                        respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'decline' })
-                      }
-                      loading={respondMutation.isPending}
-                      accessibilityLabel="Recusar convite"
-                    >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                        <X size={14} color={colors.destructive} />
-                        <Text style={{ color: colors.destructive, fontWeight: '600' }}>Recusar</Text>
-                      </View>
-                    </Button>
-                  </View>
+                      <Check size={15} color="#fff" strokeWidth={2.4} />
+                      <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Aceitar</Text>
+                    </LinearGradient>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() =>
+                      respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'decline' })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel="Recusar convite"
+                    disabled={respondMutation.isPending}
+                    style={({ pressed }) => ({
+                      flex: 1,
+                      height: 40,
+                      borderRadius: 11,
+                      borderWidth: 1.5,
+                      borderColor: colors.border,
+                      backgroundColor: colors.card,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
+                      opacity: respondMutation.isPending ? 0.7 : pressed ? 0.8 : 1,
+                    })}
+                  >
+                    <X size={15} color={colors.destructive} strokeWidth={2.4} />
+                    <Text style={{ color: colors.destructive, fontSize: 13, fontWeight: '700' }}>Recusar</Text>
+                  </Pressable>
                 </View>
               ) : (
-                <Badge variant={item.status === 'accepted' ? 'success' : 'destructive'}>
-                  {item.status === 'accepted' ? 'Aceito' : 'Recusado'}
-                </Badge>
+                <View
+                  style={{
+                    alignSelf: 'flex-start',
+                    marginTop: 4,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    paddingHorizontal: 11,
+                    paddingVertical: 5,
+                    borderRadius: 99,
+                    backgroundColor:
+                      item.status === 'accepted' ? 'rgba(22,163,74,0.12)' : 'rgba(239,68,68,0.12)',
+                  }}
+                >
+                  {item.status === 'accepted' ? (
+                    <Check size={13} color="#16a34a" strokeWidth={2.6} />
+                  ) : (
+                    <X size={13} color={colors.destructive} strokeWidth={2.6} />
+                  )}
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '700',
+                      color: item.status === 'accepted' ? '#16a34a' : colors.destructive,
+                    }}
+                  >
+                    {item.status === 'accepted' ? 'Aceito' : 'Recusado'}
+                  </Text>
+                </View>
               )}
-            </Card>
+            </View>
           )}
         />
       )}

@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { View, Text, Pressable, RefreshControl } from 'react-native';
+import { View, Text, Pressable, RefreshControl, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FlashList } from '@shopify/flash-list';
-import { Plus, Search, BookOpen, AlertTriangle } from 'lucide-react-native';
+import { Plus, Search, BookOpen, Brain } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SimuladosAPI } from '@/api/simulados';
 import { QuizCard } from '@/components/quiz/QuizCard';
 import { QuizActionsSheet } from '@/components/quiz/QuizActionsSheet';
-import { Input } from '@/components/ui/Input';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuizListSkeleton } from '@/components/ui/Skeletons';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -15,6 +15,10 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { MyQuiz } from '@/types/quiz';
 import { useAuth } from '@/hooks/useAuth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CreateQuizWithAiSheet } from '@/components/quiz/CreateQuizWithAiSheet';
+
+const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
 
 type Filter = 'all' | 'mine' | 'incorporated' | 'public';
 
@@ -26,6 +30,7 @@ export default function MeusSimuladosScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [aiVisible, setAiVisible] = useState(false);
   const [selected, setSelected] = useState<MyQuiz | null>(null);
   const debouncedSearch = useDebounce(search, 300);
 
@@ -67,85 +72,138 @@ export default function MeusSimuladosScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* Header */}
-      <View
+      {/* Header — gradient-brand-deep with Criar buttons + search */}
+      <LinearGradient
+        colors={GRAD_DEEP}
+        start={{ x: 0.16, y: 1 }}
+        end={{ x: 0.84, y: 0 }}
         style={{
-          backgroundColor: colors.primary,
           paddingTop: insets.top + 16,
           paddingHorizontal: 20,
           paddingBottom: 20,
+          overflow: 'hidden',
+          position: 'relative',
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <Text style={{ fontSize: 22, fontWeight: '800', color: 'white' }}>
-            Meus Simulados
-          </Text>
-          {isCreator && (
+        {/* Radial glow */}
+        <View
+          style={{
+            position: 'absolute', top: -30, right: -60,
+            width: '70%', height: '200%',
+            opacity: 0.4,
+            backgroundColor: 'hsl(320, 90%, 62%)',
+            borderRadius: 999,
+            transform: [{ scaleX: 2 }, { scaleY: 1.2 }],
+          }}
+          pointerEvents="none"
+        />
+
+        <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2, marginBottom: 14 }}>
+          Simulados
+        </Text>
+
+        {/* Criar buttons */}
+        {isCreator && (
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
             <Pressable
               onPress={() => router.push('/simulados/criar')}
-              style={({ pressed }) => ({
-                width: 44,
-                height: 44,
-                borderRadius: 13,
-                backgroundColor: 'rgba(255,255,255,0.2)',
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: pressed ? 0.8 : 1,
-              })}
               accessibilityRole="button"
               accessibilityLabel="Criar simulado"
+              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
             >
-              <Plus size={22} color="white" />
+              <LinearGradient
+                colors={GRAD_BRAND}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 9,
+                  borderRadius: 14,
+                  padding: 12,
+                  paddingHorizontal: 14,
+                  shadowColor: 'hsl(290,100%,55%)',
+                  shadowOffset: { width: 0, height: 10 },
+                  shadowOpacity: 0.5,
+                  shadowRadius: 22,
+                  elevation: 6,
+                }}
+              >
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Plus size={18} color="#fff" strokeWidth={2.4} />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar</Text>
+                  <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
+                </View>
+              </LinearGradient>
             </Pressable>
-          )}
-        </View>
 
-        <Input
-          placeholder="Buscar por título, cargo, órgão..."
-          value={search}
-          onChangeText={setSearch}
-          style={{
-            backgroundColor: 'rgba(255,255,255,0.15)',
-            borderColor: 'rgba(255,255,255,0.25)',
-            color: 'white',
-          }}
-          placeholderTextColor="rgba(255,255,255,0.6)"
-        />
-      </View>
+            <Pressable
+              onPress={() => setAiVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Criar simulado com IA"
+              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+            >
+              <View style={{
+                flexDirection: 'row', alignItems: 'center', gap: 9,
+                backgroundColor: 'hsl(272, 62%, 44%)',
+                borderRadius: 14, padding: 12, paddingHorizontal: 14,
+                shadowColor: 'hsl(272, 62%, 44%)',
+                shadowOffset: { width: 0, height: 10 },
+                shadowOpacity: 0.5, shadowRadius: 22, elevation: 6,
+              }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Brain size={18} color="#fff" strokeWidth={2} />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
+                  <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
+                </View>
+              </View>
+            </Pressable>
+          </View>
+        )}
+
+        {/* Search */}
+        <View style={{
+          flexDirection: 'row', alignItems: 'center', gap: 10,
+          backgroundColor: colors.card, borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.5)', borderRadius: 12,
+          paddingHorizontal: 14, height: 46,
+          shadowColor: '#000', shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.18, shadowRadius: 16, elevation: 4,
+        }}>
+          <Search size={17} color={colors.mutedForeground} strokeWidth={2} />
+          <TextInput
+            placeholder="Buscar por título, banca, órgão..."
+            placeholderTextColor={colors.mutedForeground}
+            value={search}
+            onChangeText={setSearch}
+            style={{ flex: 1, color: colors.foreground, fontSize: 14, padding: 0, margin: 0 }}
+          />
+        </View>
+      </LinearGradient>
 
       {/* Filter tabs */}
-      <View
-        style={{
-          flexDirection: 'row',
-          paddingHorizontal: 20,
-          paddingVertical: 12,
-          gap: 8,
-          backgroundColor: colors.card,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-        }}
-      >
+      <View style={{
+        flexDirection: 'row', paddingHorizontal: 20, paddingVertical: 12,
+        gap: 8, backgroundColor: colors.card,
+        borderBottomWidth: 1, borderBottomColor: colors.border,
+      }}>
         {filters.map((f) => (
           <Pressable
             key={f.key}
             onPress={() => setFilter(f.key)}
             style={{
-              paddingHorizontal: 14,
-              paddingVertical: 7,
-              borderRadius: 20,
-              backgroundColor: filter === f.key ? colors.primary : colors.muted,
+              paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20,
+              backgroundColor: filter === f.key ? '#6b38f2' : colors.muted,
               borderWidth: 1,
-              borderColor: filter === f.key ? colors.primary : colors.border,
+              borderColor: filter === f.key ? '#6b38f2' : colors.border,
             }}
             accessibilityRole="tab"
           >
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: '600',
-                color: filter === f.key ? 'white' : colors.mutedForeground,
-              }}
-            >
+            <Text style={{ fontSize: 13, fontWeight: '600', color: filter === f.key ? 'white' : colors.mutedForeground }}>
               {f.label}
             </Text>
           </Pressable>
@@ -156,7 +214,7 @@ export default function MeusSimuladosScreen() {
         <QuizListSkeleton />
       ) : error && !data?.length ? (
         <EmptyState
-          icon={<AlertTriangle size={48} color={colors.mutedForeground} />}
+          icon={<BookOpen size={48} color={colors.mutedForeground} />}
           title="Erro ao carregar"
           description={(error as Error)?.message || 'Ocorreu um erro inesperado.'}
           actionLabel="Tentar novamente"
@@ -166,8 +224,8 @@ export default function MeusSimuladosScreen() {
         <EmptyState
           icon={<BookOpen size={48} color={colors.mutedForeground} />}
           title="Nenhum simulado encontrado"
-          description="Crie seu primeiro simulado ou explore a aba Descobrir."
-          actionLabel={isCreator ? 'Criar simulado' : 'Descobrir'}
+          description="Crie seu primeiro simulado ou explore os convites."
+          actionLabel={isCreator ? 'Criar simulado' : 'Ver convites'}
           onAction={() =>
             isCreator
               ? router.push('/simulados/criar')
@@ -191,8 +249,8 @@ export default function MeusSimuladosScreen() {
             <RefreshControl
               refreshing={isFetching}
               onRefresh={refetch}
-              colors={[colors.primary]}
-              tintColor={colors.primary}
+              colors={['#6b38f2']}
+              tintColor="#6b38f2"
             />
           }
         />
@@ -204,6 +262,7 @@ export default function MeusSimuladosScreen() {
         onClose={() => setSheetOpen(false)}
         onMutate={invalidate}
       />
+      <CreateQuizWithAiSheet visible={aiVisible} onClose={() => setAiVisible(false)} />
     </View>
   );
 }
