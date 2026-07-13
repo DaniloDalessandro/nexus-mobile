@@ -11,7 +11,6 @@ import {
   Calendar,
   FileText,
   MapPin,
-  Settings as SettingsIcon,
   Play,
   ListChecks,
   BookOpen,
@@ -312,21 +311,20 @@ export default function InformacoesScreen() {
             </Card>
           )}
 
-          <Card className="gap-2">
-            <View className="flex-row items-center gap-2">
-              <SettingsIcon size={18} color={colors.primary} />
-              <Text className="text-base font-semibold text-foreground">Configurações</Text>
-            </View>
-            <Separator />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 }}>
-              <Text style={{ color: colors.mutedForeground }}>Pontuação</Text>
-              <Text style={{ color: colors.foreground, fontWeight: '600' }}>
-                {quiz.scoring_mode === 'negative' ? 'Com penalidade' : 'Padrão'}
-              </Text>
-            </View>
-          </Card>
-
           <View className="gap-2">
+            <Button
+              variant="outline"
+              onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
+              accessibilityLabel="Participar do simulado"
+            >
+              <View className="flex-row items-center gap-2">
+                <Play size={18} color={colors.primary} />
+                <Text className="text-primary font-semibold">
+                  {pct !== null ? 'Tentar novamente' : 'Participar'}
+                </Text>
+              </View>
+            </Button>
+
             <Button
               variant="outline"
               onPress={() => router.push(`/simulados/${quiz.id}/ranking`)}
@@ -381,39 +379,6 @@ export default function InformacoesScreen() {
         </View>
       </ScrollView>
 
-      {/* Sticky primary CTA */}
-      <View
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          paddingHorizontal: 16,
-          paddingTop: 12,
-          paddingBottom: insets.bottom + 12,
-          backgroundColor: colors.card,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
-          elevation: 5,
-        }}
-      >
-        <Button
-          onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
-          size="lg"
-          accessibilityLabel="Participar do simulado"
-        >
-          <View className="flex-row items-center gap-2">
-            <Play size={18} color={colors.primaryForeground} />
-            <Text className="text-primary-foreground font-bold text-base">
-              {pct !== null ? 'Tentar novamente' : 'Participar'}
-            </Text>
-          </View>
-        </Button>
-      </View>
     </View>
   );
 }
