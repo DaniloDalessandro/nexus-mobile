@@ -11,7 +11,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Image as ExpoImage } from 'expo-image';
-import { X, Clock, BookOpen } from 'lucide-react-native';
+import { X, Clock, BookOpen, ChevronLeft } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ParticipationAPI } from '@/api/participation';
 import { SimuladosAPI } from '@/api/simulados';
@@ -424,7 +424,8 @@ export default function ParticiparScreen() {
             opacity: currentIndex === 0 ? 0.4 : pressed ? 0.8 : 1,
           })}
         >
-          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>← Anterior</Text>
+          <ChevronLeft size={16} color={colors.foreground} strokeWidth={2.5} />
+          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>Anterior</Text>
         </Pressable>
 
         {currentIndex === total - 1 ? (

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
 
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
@@ -33,7 +34,7 @@ export function Header({ title, showBack = true, rightAction, transparent }: Hea
               opacity: pressed ? 0.7 : 1,
             })}
           >
-            <Text style={{ color: colors.foreground, fontSize: 18 }}>←</Text>
+            <ChevronLeft size={22} color={colors.foreground} strokeWidth={2.5} />
           </Pressable>
         )}
         <Text style={{ flex: 1, fontSize: 17, fontWeight: '700', color: colors.foreground }} numberOfLines={1}>
@@ -71,7 +72,7 @@ export function Header({ title, showBack = true, rightAction, transparent }: Hea
             opacity: pressed ? 0.7 : 1, flexShrink: 0,
           })}
         >
-          <Text style={{ color: '#fff', fontSize: 18 }}>←</Text>
+          <ChevronLeft size={22} color="#fff" strokeWidth={2.5} />
         </Pressable>
       )}
       <Text style={{ flex: 1, fontSize: 18, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }} numberOfLines={1}>

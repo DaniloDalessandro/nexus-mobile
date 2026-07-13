@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { Send, Brain, Sparkles } from 'lucide-react-native';
+import { Send, Brain, Sparkles, ChevronLeft } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChatSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -95,7 +95,7 @@ export default function FeedbackScreen() {
           style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable onPress={() => router.back()} style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 18 }}>←</Text>
+              <ChevronLeft size={22} color="#fff" strokeWidth={2.5} />
             </Pressable>
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Análise de Desempenho</Text>
           </View>
@@ -112,7 +112,7 @@ export default function FeedbackScreen() {
           style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable onPress={() => router.back()} style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 18 }}>←</Text>
+              <ChevronLeft size={22} color="#fff" strokeWidth={2.5} />
             </Pressable>
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Análise de Desempenho</Text>
           </View>

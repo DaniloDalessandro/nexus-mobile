@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Trophy, Users } from 'lucide-react-native';
+import { Trophy, Users, ChevronLeft } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Avatar } from '@/components/ui/Avatar';
 import { RankingSkeleton } from '@/components/ui/Skeletons';
@@ -39,7 +39,7 @@ export default function RankingScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable onPress={() => router.back()}
               style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 18 }}>←</Text>
+              <ChevronLeft size={22} color="#fff" strokeWidth={2.5} />
             </Pressable>
             <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>Ranking</Text>
           </View>
@@ -57,7 +57,7 @@ export default function RankingScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable onPress={() => router.back()}
               style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 18 }}>←</Text>
+              <ChevronLeft size={22} color="#fff" strokeWidth={2.5} />
             </Pressable>
             <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>Ranking</Text>
           </View>
