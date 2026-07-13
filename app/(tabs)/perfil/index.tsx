@@ -1,6 +1,9 @@
 import { View, Text, ScrollView, Pressable, TouchableOpacity, Switch } from 'react-native';
 import { router } from 'expo-router';
 import { useState, ReactNode } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 import {
   Pencil,
   LogOut,
@@ -123,17 +126,19 @@ export default function PerfilScreen() {
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <View
+      <LinearGradient
+        colors={GRAD_DEEP}
+        start={{ x: 0.16, y: 1 }}
+        end={{ x: 0.84, y: 0 }}
         style={{
-          backgroundColor: colors.primary,
           paddingTop: insets.top + 16,
           paddingBottom: 72,
           paddingHorizontal: 20,
           alignItems: 'center',
         }}
       >
-        <Text style={{ fontSize: 20, fontWeight: '800', color: 'white' }}>Meu Perfil</Text>
-      </View>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>Meu Perfil</Text>
+      </LinearGradient>
 
       {/* Avatar card */}
       <View style={{ paddingHorizontal: 20, marginTop: -52, gap: 16 }}>

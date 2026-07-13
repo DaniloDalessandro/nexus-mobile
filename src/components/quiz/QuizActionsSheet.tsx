@@ -125,7 +125,7 @@ export function QuizActionsSheet({ quiz, visible, onClose, onMutate }: Props) {
             <Action
               icon={Brain}
               label="Análise de Desempenho com IA"
-              color="#7c3aed"
+              color="hsl(272, 62%, 44%)"
               onPress={() => goTo(`/simulados/${quiz.id}/feedback`)}
             />
           )}

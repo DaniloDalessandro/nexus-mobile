@@ -1,61 +1,143 @@
-import { View, Text, Pressable } from 'react-native';
+import React from 'react';
+import { View, Text, Pressable, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { cn } from '@/utils/cn';
-import React from 'react';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
-interface TabItem {
-  key: string;
-  title: string;
-  icon: React.ReactNode;
-  badge?: number | string;
-}
+const BRAND = '#6b38f2';
+const INACTIVE = '#64748b';
 
-interface TabBarProps {
-  tabs: TabItem[];
-  activeTab: string;
-  onTabPress: (key: string) => void;
-  className?: string;
-}
+type TabOptions = {
+  title?: string;
+  tabBarLabel?: string | ((props: { focused: boolean; color: string; position: 'below-icon' | 'beside-icon' }) => React.ReactNode);
+  tabBarIcon?: (props: { focused: boolean; color: string; size: number }) => React.ReactNode;
+  tabBarBadge?: string | number | false | null | undefined;
+  tabBarAccessibilityLabel?: string;
+};
 
-export function TabBar({ tabs, activeTab, onTabPress, className }: TabBarProps) {
+const FALLBACK_LABELS: Record<string, string> = {
+  index: 'Início',
+  disponiveis: 'Convites',
+  simulados: 'Simulados',
+  notificacoes: 'Avisos',
+  perfil: 'Perfil',
+};
+
+export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
 
+  const paddingBottom = Math.max(insets.bottom, 26);
+
   return (
     <View
-      style={{ paddingBottom: insets.bottom || 8 }}
-      className={cn(
-        'flex-row items-center px-2 pt-2 border-t border-border',
-        className,
-      )}
+      style={{
+        backgroundColor: colors.card,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        paddingHorizontal: 8,
+        paddingTop: 8,
+        paddingBottom,
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        alignItems: 'flex-start',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: -2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 8,
+        elevation: 8,
+      }}
     >
-      {tabs.map((tab) => {
-        const isActive = tab.key === activeTab;
+      {state.routes.map((route, index) => {
+        const isFocused = state.index === index;
+        const options = descriptors[route.key].options as unknown as TabOptions;
+        const color = isFocused ? BRAND : INACTIVE;
+        const label =
+          (typeof options.tabBarLabel === 'string' ? options.tabBarLabel : undefined) ??
+          options.title ??
+          FALLBACK_LABELS[route.name] ??
+          route.name;
+        const badge = options.tabBarBadge;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name as never);
+          }
+        };
+
+        const onLongPress = () => {
+          navigation.emit({ type: 'tabLongPress', target: route.key });
+        };
+
+        const showBadge = badge !== null && badge !== undefined && badge !== false && badge !== '';
+
         return (
           <Pressable
-            key={tab.key}
-            onPress={() => onTabPress(tab.key)}
+            key={route.key}
+            onPress={onPress}
+            onLongPress={onLongPress}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-            className="flex-1 items-center justify-center py-2 gap-1"
+            accessibilityState={{ selected: isFocused }}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+            android_ripple={{ color: Platform.select({ android: colors.muted, default: 'transparent' }) }}
+            style={{
+              flex: 1,
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2,
+              paddingVertical: 6,
+              paddingHorizontal: 4,
+              position: 'relative',
+            }}
           >
-            <View className="relative">
-              {tab.icon}
-              {tab.badge != null && (
-                <View className="absolute -top-1 -right-3 min-w-[18px] h-[18px] rounded-full bg-destructive items-center justify-center px-1">
-                  <Text className="text-[10px] font-bold text-white">
-                    {typeof tab.badge === 'number' && tab.badge > 99 ? '99+' : tab.badge}
+            <View style={{ position: 'relative', alignItems: 'center', justifyContent: 'center' }}>
+              {options.tabBarIcon
+                ? options.tabBarIcon({ focused: isFocused, color, size: 22 })
+                : null}
+              {showBadge ? (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -2,
+                    right: -6,
+                    minWidth: 16,
+                    height: 16,
+                    paddingHorizontal: 3,
+                    borderRadius: 8,
+                    backgroundColor: colors.destructive,
+                    borderWidth: 1.5,
+                    borderColor: colors.card,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: '#fff',
+                      fontSize: 9,
+                      fontWeight: '700',
+                      lineHeight: 12,
+                      includeFontPadding: false,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {typeof badge === 'number' && badge > 99 ? '99+' : badge}
                   </Text>
                 </View>
-              )}
+              ) : null}
             </View>
+
             <Text
-              style={{ color: isActive ? colors.primary : colors.mutedForeground }}
-              className={cn('text-xs', isActive && 'font-semibold')}
+              style={{ fontSize: 10, fontWeight: '600', color, includeFontPadding: false }}
+              numberOfLines={1}
             >
-              {tab.title}
+              {label}
             </Text>
           </Pressable>
         );

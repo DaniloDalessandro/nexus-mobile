@@ -198,7 +198,7 @@ export default function GabaritoScreen() {
               gap: 8,
               borderRadius: 12,
               paddingVertical: 13,
-              backgroundColor: '#7c3aed',
+              backgroundColor: 'hsl(272, 62%, 44%)',
               opacity: pressed ? 0.82 : 1,
             })}
             accessibilityRole="button"
