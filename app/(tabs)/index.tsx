@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Users, Trophy, Brain, BookMarked, ChevronRight } from 'lucide-react-native';
+import { BookOpen, Users, Trophy, Brain, ChevronRight } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -270,10 +270,10 @@ export default function DashboardScreen() {
 
           {/* Plano de estudos card */}
           <TouchableOpacity
-            onPress={() => router.push('/(tabs)/disponiveis')}
+            onPress={() => router.push('/plano-estudos')}
             activeOpacity={0.92}
             accessibilityRole="button"
-            accessibilityLabel="Ver Convites"
+            accessibilityLabel="Gerar Plano de Estudos"
           >
             <View
               style={{
@@ -282,7 +282,7 @@ export default function DashboardScreen() {
               }}
             >
               <LinearGradient
-                colors={['hsl(255, 55%, 28%)', 'hsl(268, 52%, 34%)']}
+                colors={['hsl(221, 83%, 38%)', 'hsl(197, 90%, 40%)']}
                 start={{ x: 0, y: 1 }}
                 end={{ x: 1, y: 0.5 }}
                 style={{ padding: 0 }}
@@ -290,19 +290,19 @@ export default function DashboardScreen() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, gap: 16 }}>
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
-                      Ver Convites
+                      Plano de Estudos
                     </Text>
                     <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
-                      Simulados que você foi convidado para participar
+                      Analise um edital e crie um plano personalizado com IA
                     </Text>
                   </View>
                   <View style={{ width: 58, height: 58, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
-                    <BookMarked size={28} color="white" />
+                    <Brain size={28} color="white" />
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 20, paddingBottom: 16 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
-                    Ver convites
+                    Gerar plano
                   </Text>
                   <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
                 </View>

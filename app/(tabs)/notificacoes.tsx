@@ -151,11 +151,12 @@ export default function NotificacoesScreen() {
         <FlashList
           data={notifications}
           keyExtractor={(item: AppNotification) => item.id}
+          ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item }: { item: AppNotification }) => (
             <Swipeable
               ref={(ref) => { swipeableRefs.current[item.id] = ref; }}
               renderRightActions={renderRightActions}
-              rightThreshold={-110}
+              rightThreshold={60}
               overshootRight={false}
               onSwipeableOpen={() => {
                 deleteNotification(item.id);
@@ -164,7 +165,7 @@ export default function NotificacoesScreen() {
               <NotificationItem notification={item} onPress={handlePress} />
             </Swipeable>
           )}
-          contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 12, gap: 8 }}
+          contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 12 }}
           refreshControl={
             <RefreshControl
               refreshing={isLoading}

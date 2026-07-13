@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, Pressable, RefreshControl, TextInput } from 'react-native';
+import { View, Text, Pressable, RefreshControl, TextInput, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FlashList } from '@shopify/flash-list';
@@ -207,14 +207,16 @@ export default function ConvitesTabScreen() {
           onAction={() => refetch()}
         />
       ) : filtered.length === 0 ? (
-        <View
-          style={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 24,
-            gap: 14,
-          }}
+        <ScrollView
+          contentContainerStyle={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 14 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching}
+              onRefresh={refetch}
+              colors={['#6b38f2']}
+              tintColor="#6b38f2"
+            />
+          }
         >
           <View
             style={{
@@ -234,11 +236,12 @@ export default function ConvitesTabScreen() {
               {emptyText}
             </Text>
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <FlashList
           data={filtered}
           keyExtractor={(item: QuizInvite) => item.id}
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
           refreshControl={
             <RefreshControl
               refreshing={isFetching}
@@ -247,7 +250,7 @@ export default function ConvitesTabScreen() {
               tintColor="#6b38f2"
             />
           }
-          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, gap: 10 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16 }}
           renderItem={({ item }: { item: QuizInvite }) => (
             <View
               style={{
@@ -283,58 +286,60 @@ export default function ConvitesTabScreen() {
 
               {item.status === 'pending' ? (
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-                  <Pressable
-                    onPress={() =>
-                      respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'accept' })
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel="Aceitar convite"
-                    disabled={respondMutation.isPending}
-                    style={{ flex: 1 }}
-                  >
-                    <LinearGradient
-                      colors={GRAD_BRAND}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={{
+                  <View style={{ flex: 1 }}>
+                    <Pressable
+                      onPress={() =>
+                        respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'accept' })
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel="Aceitar convite"
+                      disabled={respondMutation.isPending}
+                    >
+                      <LinearGradient
+                        colors={GRAD_BRAND}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={{
+                          height: 40,
+                          borderRadius: 11,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 5,
+                          opacity: respondMutation.isPending ? 0.7 : 1,
+                        }}
+                      >
+                        <Check size={15} color="#fff" strokeWidth={2.4} />
+                        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Aceitar</Text>
+                      </LinearGradient>
+                    </Pressable>
+                  </View>
+
+                  <View style={{ flex: 1 }}>
+                    <Pressable
+                      onPress={() =>
+                        respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'decline' })
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel="Recusar convite"
+                      disabled={respondMutation.isPending}
+                      style={({ pressed }) => ({
                         height: 40,
                         borderRadius: 11,
+                        borderWidth: 1.5,
+                        borderColor: colors.border,
+                        backgroundColor: colors.card,
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: 5,
-                        opacity: respondMutation.isPending ? 0.7 : 1,
-                      }}
+                        opacity: respondMutation.isPending ? 0.7 : pressed ? 0.8 : 1,
+                      })}
                     >
-                      <Check size={15} color="#fff" strokeWidth={2.4} />
-                      <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Aceitar</Text>
-                    </LinearGradient>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() =>
-                      respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'decline' })
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel="Recusar convite"
-                    disabled={respondMutation.isPending}
-                    style={({ pressed }) => ({
-                      flex: 1,
-                      height: 40,
-                      borderRadius: 11,
-                      borderWidth: 1.5,
-                      borderColor: colors.border,
-                      backgroundColor: colors.card,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 5,
-                      opacity: respondMutation.isPending ? 0.7 : pressed ? 0.8 : 1,
-                    })}
-                  >
-                    <X size={15} color={colors.destructive} strokeWidth={2.4} />
-                    <Text style={{ color: colors.destructive, fontSize: 13, fontWeight: '700' }}>Recusar</Text>
-                  </Pressable>
+                      <X size={15} color={colors.destructive} strokeWidth={2.4} />
+                      <Text style={{ color: colors.destructive, fontSize: 13, fontWeight: '700' }}>Recusar</Text>
+                    </Pressable>
+                  </View>
                 </View>
               ) : (
                 <View
