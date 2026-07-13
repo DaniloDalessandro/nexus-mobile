@@ -34,25 +34,39 @@ export default function MeusSimuladosScreen() {
   const [selected, setSelected] = useState<MyQuiz | null>(null);
   const debouncedSearch = useDebounce(search, 300);
 
-  const { data, isLoading, isFetching, refetch, error } = useQuery({
-    queryKey: ['meus-simulados', debouncedSearch, filter],
-    queryFn: async () => {
-      const list = await SimuladosAPI.meus();
-      let filtered = list;
-      if (filter === 'public') filtered = filtered.filter((q) => q.visibility === 'public');
-      else if (filter !== 'all') filtered = filtered.filter((q) => q.origin === filter);
-      if (debouncedSearch) {
-        const q = debouncedSearch.toLowerCase();
-        filtered = filtered.filter(
-          (quiz) =>
-            quiz.title.toLowerCase().includes(q) ||
-            quiz.cargo?.toLowerCase().includes(q) ||
-            quiz.orgao?.toLowerCase().includes(q),
-        );
-      }
-      return filtered;
-    },
+  const { data: allData, isLoading: allLoading, isFetching: allFetching, refetch: refetchAll, error: allError } = useQuery({
+    queryKey: ['simulados-list'],
+    queryFn: () => SimuladosAPI.list(),
   });
+
+  const { data: meusData, isLoading: meusLoading, isFetching: meusFetching, refetch: refetchMeus } = useQuery({
+    queryKey: ['meus-simulados'],
+    queryFn: () => SimuladosAPI.meus(),
+  });
+
+  const isLoading = allLoading || meusLoading;
+  const isFetching = allFetching || meusFetching;
+  const error = allError;
+  const refetch = () => { refetchAll(); refetchMeus(); };
+
+  const data = (() => {
+    let base: MyQuiz[] = [];
+    if (filter === 'mine') base = (meusData ?? []).filter((q) => q.origin === 'mine');
+    else if (filter === 'incorporated') base = (meusData ?? []).filter((q) => q.origin === 'incorporated');
+    else if (filter === 'public') base = (allData ?? []).filter((q) => q.visibility === 'public');
+    else base = allData ?? [];
+
+    if (debouncedSearch) {
+      const q = debouncedSearch.toLowerCase();
+      base = base.filter(
+        (quiz) =>
+          quiz.title.toLowerCase().includes(q) ||
+          quiz.cargo?.toLowerCase().includes(q) ||
+          quiz.orgao?.toLowerCase().includes(q),
+      );
+    }
+    return base;
+  })();
 
   const openMenu = (quiz: MyQuiz) => {
     setSelected(quiz);
@@ -60,6 +74,7 @@ export default function MeusSimuladosScreen() {
   };
 
   const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['simulados-list'] });
     queryClient.invalidateQueries({ queryKey: ['meus-simulados'] });
   };
 
