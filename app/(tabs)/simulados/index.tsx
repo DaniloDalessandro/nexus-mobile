@@ -104,7 +104,7 @@ export default function MeusSimuladosScreen() {
 
         {/* Criar buttons */}
         {isCreator && (
-          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14, height: 76 }}>
             <Pressable
               onPress={() => router.push('/simulados/criar')}
               accessibilityRole="button"
@@ -116,11 +116,12 @@ export default function MeusSimuladosScreen() {
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
+                  flex: 1,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 10,
                   borderRadius: 16,
-                  padding: 16,
+                  paddingHorizontal: 16,
                   shadowColor: 'hsl(290, 100%, 55%)',
                   shadowOffset: { width: 0, height: 12 },
                   shadowOpacity: 0.4,
@@ -145,9 +146,10 @@ export default function MeusSimuladosScreen() {
               style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
             >
               <View style={{
+                flex: 1,
                 flexDirection: 'row', alignItems: 'center', gap: 10,
                 backgroundColor: 'hsl(272, 62%, 44%)',
-                borderRadius: 16, padding: 16,
+                borderRadius: 16, paddingHorizontal: 16,
                 shadowColor: 'hsl(272, 62%, 44%)',
                 shadowOffset: { width: 0, height: 12 },
                 shadowOpacity: 0.4, shadowRadius: 24, elevation: 6,
