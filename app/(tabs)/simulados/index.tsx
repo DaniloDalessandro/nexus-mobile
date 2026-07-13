@@ -104,12 +104,12 @@ export default function MeusSimuladosScreen() {
 
         {/* Criar buttons */}
         {isCreator && (
-          <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
             <Pressable
               onPress={() => router.push('/simulados/criar')}
               accessibilityRole="button"
               accessibilityLabel="Criar simulado"
-              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
             >
               <LinearGradient
                 colors={GRAD_BRAND}
@@ -118,23 +118,22 @@ export default function MeusSimuladosScreen() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 12,
+                  gap: 10,
                   borderRadius: 16,
                   padding: 16,
-                  paddingHorizontal: 18,
-                  shadowColor: 'hsl(290,100%,55%)',
-                  shadowOffset: { width: 0, height: 10 },
-                  shadowOpacity: 0.5,
-                  shadowRadius: 22,
+                  shadowColor: 'hsl(290, 100%, 55%)',
+                  shadowOffset: { width: 0, height: 12 },
+                  shadowOpacity: 0.4,
+                  shadowRadius: 24,
                   elevation: 6,
                 }}
               >
-                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Plus size={22} color="#fff" strokeWidth={2.4} />
+                <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Plus size={20} color="#fff" strokeWidth={2.4} />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>Criar</Text>
-                  <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#fff' }}>Criar</Text>
+                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
                 </View>
               </LinearGradient>
             </Pressable>
@@ -143,22 +142,22 @@ export default function MeusSimuladosScreen() {
               onPress={() => setAiVisible(true)}
               accessibilityRole="button"
               accessibilityLabel="Criar simulado com IA"
-              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
             >
               <View style={{
-                flexDirection: 'row', alignItems: 'center', gap: 12,
+                flexDirection: 'row', alignItems: 'center', gap: 10,
                 backgroundColor: 'hsl(272, 62%, 44%)',
-                borderRadius: 16, padding: 16, paddingHorizontal: 18,
+                borderRadius: 16, padding: 16,
                 shadowColor: 'hsl(272, 62%, 44%)',
-                shadowOffset: { width: 0, height: 10 },
-                shadowOpacity: 0.5, shadowRadius: 22, elevation: 6,
+                shadowOffset: { width: 0, height: 12 },
+                shadowOpacity: 0.4, shadowRadius: 24, elevation: 6,
               }}>
-                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Brain size={22} color="#fff" strokeWidth={2} />
+                <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Brain size={20} color="#fff" strokeWidth={2} />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
-                  <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
+                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
                 </View>
               </View>
             </Pressable>
