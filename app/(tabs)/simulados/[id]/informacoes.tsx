@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
@@ -9,13 +11,15 @@ import {
   Calendar,
   FileText,
   MapPin,
-  Settings as SettingsIcon,
   Play,
   ListChecks,
   BookOpen,
   BarChart2,
   Brain,
+  BookMarked,
 } from 'lucide-react-native';
+
+const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -34,6 +38,7 @@ export default function InformacoesScreen() {
   const { colors } = useColorScheme();
   const { isCreator, user } = useAuth();
   const insets = useSafeAreaInsets();
+  const [planSheetOpen, setPlanSheetOpen] = useState(false);
 
   const { data: quiz, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ['quiz', id],
@@ -120,13 +125,16 @@ export default function InformacoesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero section */}
-        <View
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0.16, y: 1 }}
+          end={{ x: 0.84, y: 0 }}
           style={{
-            backgroundColor: accentColor,
             paddingHorizontal: 20,
             paddingTop: 20,
             paddingBottom: 28,
             gap: 10,
+            overflow: 'hidden',
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
@@ -196,7 +204,7 @@ export default function InformacoesScreen() {
               Criado por {quiz.creator_name}
             </Text>
           )}
-        </View>
+        </LinearGradient>
 
         <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 14 }}>
           {/* KPI grid */}
@@ -303,21 +311,20 @@ export default function InformacoesScreen() {
             </Card>
           )}
 
-          <Card className="gap-2">
-            <View className="flex-row items-center gap-2">
-              <SettingsIcon size={18} color={colors.primary} />
-              <Text className="text-base font-semibold text-foreground">Configurações</Text>
-            </View>
-            <Separator />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 }}>
-              <Text style={{ color: colors.mutedForeground }}>Pontuação</Text>
-              <Text style={{ color: colors.foreground, fontWeight: '600' }}>
-                {quiz.scoring_mode === 'negative' ? 'Com penalidade' : 'Padrão'}
-              </Text>
-            </View>
-          </Card>
-
           <View className="gap-2">
+            <Button
+              variant="outline"
+              onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
+              accessibilityLabel="Participar do simulado"
+            >
+              <View className="flex-row items-center gap-2">
+                <Play size={18} color={colors.primary} />
+                <Text className="text-primary font-semibold">
+                  {pct !== null ? 'Tentar novamente' : 'Participar'}
+                </Text>
+              </View>
+            </Button>
+
             <Button
               variant="outline"
               onPress={() => router.push(`/simulados/${quiz.id}/ranking`)}
@@ -350,7 +357,7 @@ export default function InformacoesScreen() {
               <Button
                 onPress={() => router.push(`/simulados/${quiz.id}/feedback` as any)}
                 accessibilityLabel="Análise de Desempenho com IA"
-                style={{ backgroundColor: '#7c3aed' }}
+                style={{ backgroundColor: 'hsl(272, 62%, 44%)' }}
               >
                 <View className="flex-row items-center gap-2">
                   <Brain size={18} color="white" />
@@ -372,39 +379,6 @@ export default function InformacoesScreen() {
         </View>
       </ScrollView>
 
-      {/* Sticky primary CTA */}
-      <View
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          paddingHorizontal: 16,
-          paddingTop: 12,
-          paddingBottom: insets.bottom + 12,
-          backgroundColor: colors.card,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
-          elevation: 5,
-        }}
-      >
-        <Button
-          onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
-          size="lg"
-          accessibilityLabel="Participar do simulado"
-        >
-          <View className="flex-row items-center gap-2">
-            <Play size={18} color={colors.primaryForeground} />
-            <Text className="text-primary-foreground font-bold text-base">
-              {pct !== null ? 'Tentar novamente' : 'Participar'}
-            </Text>
-          </View>
-        </Button>
-      </View>
     </View>
   );
 }

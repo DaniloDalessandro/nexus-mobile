@@ -109,7 +109,7 @@ export default function CriarSimuladoScreen() {
             flexDirection: 'row',
             alignItems: 'center',
             gap: 14,
-            backgroundColor: '#7c3aed',
+            backgroundColor: 'hsl(272, 62%, 44%)',
             borderRadius: 16,
             padding: 16,
             marginBottom: 16,

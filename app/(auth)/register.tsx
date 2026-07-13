@@ -11,7 +11,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Brain, ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { register } from '@/api/auth';
@@ -24,10 +25,10 @@ import Animated, {
   withTiming,
   withSpring,
   withDelay,
-  Easing,
 } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
 import type { z } from 'zod';
+
+const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 
 const { width: W } = Dimensions.get('window');
 
@@ -76,61 +77,53 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.primary }}>
-      {/* StatusBar handled globally by _layout.tsx */}
-
-      <View
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-        pointerEvents="none"
-      >
-        <Svg width={W} height="100%" style={{ position: 'absolute', top: 0, left: 0 }}>
-          <Circle cx={W * 0.9} cy={-30} r={180} fill="rgba(99,102,241,0.4)" />
-          <Circle cx={W * 0.1} cy={120} r={130} fill="rgba(139,92,246,0.25)" />
-        </Svg>
-      </View>
-
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {/* Header */}
-        <Animated.View
-          style={[
-            {
+        <Animated.View style={headerStyle}>
+          <LinearGradient
+            colors={GRAD_DEEP}
+            start={{ x: 0.16, y: 1 }}
+            end={{ x: 0.84, y: 0 }}
+            style={{
               paddingTop: insets.top + 16,
-              paddingHorizontal: 24,
-              paddingBottom: 24,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 16,
-            },
-            headerStyle,
-          ]}
-        >
-          <Link href="/(auth)/login" asChild>
-            <Pressable
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: 'rgba(255,255,255,0.18)',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Voltar"
-            >
-              <ArrowLeft size={20} color="white" />
-            </Pressable>
-          </Link>
-          <View>
-            <Text style={{ fontSize: 22, fontWeight: '700', color: 'white' }}>
-              Criar conta
-            </Text>
-            <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>
-              Junte-se ao Quizzical
-            </Text>
-          </View>
+              paddingHorizontal: 18,
+              paddingBottom: 20,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Link href="/(auth)/login" asChild>
+                <Pressable
+                  style={({ pressed }) => ({
+                    width: 38,
+                    height: 38,
+                    borderRadius: 11,
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.22)',
+                    backgroundColor: 'rgba(255,255,255,0.12)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: pressed ? 0.7 : 1,
+                  })}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar"
+                >
+                  <ArrowLeft size={18} color="white" />
+                </Pressable>
+              </Link>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
+                  Criar conta
+                </Text>
+                <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
+                  Junte-se ao NexusAI
+                </Text>
+              </View>
+            </View>
+          </LinearGradient>
         </Animated.View>
 
         {/* Form card */}
@@ -252,29 +245,27 @@ export default function RegisterScreen() {
               onPress={handleSubmit(onSubmit)}
               disabled={isSubmitting}
               style={({ pressed }) => ({
-                backgroundColor: pressed ? '#3730a3' : colors.primary,
                 borderRadius: 14,
-                paddingVertical: 16,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: isSubmitting ? 0.8 : 1,
-                shadowColor: colors.primary,
-                shadowOffset: { width: 0, height: 5 },
-                shadowOpacity: 0.4,
-                shadowRadius: 10,
-                elevation: 8,
+                overflow: 'hidden',
+                opacity: isSubmitting || pressed ? 0.82 : 1,
                 marginTop: 4,
               })}
             >
-              {isSubmitting ? (
+              <LinearGradient
+                colors={['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  paddingVertical: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 14,
+                }}
+              >
                 <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>
-                  Criando conta...
+                  {isSubmitting ? 'Criando conta...' : 'Criar conta'}
                 </Text>
-              ) : (
-                <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>
-                  Criar conta
-                </Text>
-              )}
+              </LinearGradient>
             </Pressable>
 
             <View

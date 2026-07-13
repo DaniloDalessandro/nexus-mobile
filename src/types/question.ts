@@ -44,6 +44,7 @@ export interface QuestionPlay {
   options: { id: string; text: string; order_index: number }[];
   banca_name: string | null;
   banca_sigla: string | null;
+  discipline_name?: string | null;
 }
 
 export interface QuestionCreate {
