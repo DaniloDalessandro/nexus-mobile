@@ -52,49 +52,6 @@ const EDUCATION_LEVELS = [
   { value: 'pos_doutorado',      label: 'Pós-Doutorado' },
 ];
 
-type SectionDef = { key: string; label: string; levelValue: string };
-const LEVEL_SECTIONS: Record<string, SectionDef[]> = {
-  fund_incompleto: [], fund_completo: [], medio_incompleto: [], medio_completo: [],
-  medio_tecnico:      [{ key: 'tecnico', label: 'Curso Técnico',            levelValue: 'medio_tecnico' }],
-  profissionalizante: [{ key: 'prof',    label: 'Curso Profissionalizante',  levelValue: 'profissionalizante' }],
-  tecnologo:          [{ key: 'grad',    label: 'Tecnólogo',                levelValue: 'tecnologo' }],
-  graduacao_bach:     [{ key: 'grad',    label: 'Graduação',                levelValue: 'graduacao_bach' }],
-  graduacao_lic:      [{ key: 'grad',    label: 'Graduação',                levelValue: 'graduacao_lic' }],
-  segunda_graduacao:  [
-    { key: 'grad',  label: 'Primeira Graduação', levelValue: 'graduacao_bach' },
-    { key: 'grad2', label: 'Segunda Graduação',  levelValue: 'segunda_graduacao' },
-  ],
-  mba: [
-    { key: 'grad', label: 'Graduação', levelValue: 'graduacao_bach' },
-    { key: 'mba',  label: 'MBA',       levelValue: 'mba' },
-  ],
-  especializacao: [
-    { key: 'grad', label: 'Graduação',      levelValue: 'graduacao_bach' },
-    { key: 'esp',  label: 'Especialização', levelValue: 'especializacao' },
-  ],
-  residencia: [
-    { key: 'grad', label: 'Graduação',  levelValue: 'graduacao_bach' },
-    { key: 'res',  label: 'Residência', levelValue: 'residencia' },
-  ],
-  mestrado: [
-    { key: 'grad',     label: 'Graduação',                  levelValue: 'graduacao_bach' },
-    { key: 'esp',      label: 'Especialização / Pós-Grad.', levelValue: 'especializacao' },
-    { key: 'mestrado', label: 'Mestrado',                   levelValue: 'mestrado' },
-  ],
-  doutorado: [
-    { key: 'grad',      label: 'Graduação',                  levelValue: 'graduacao_bach' },
-    { key: 'esp',       label: 'Especialização / Pós-Grad.', levelValue: 'especializacao' },
-    { key: 'mestrado',  label: 'Mestrado',                   levelValue: 'mestrado' },
-    { key: 'doutorado', label: 'Doutorado',                  levelValue: 'doutorado' },
-  ],
-  pos_doutorado: [
-    { key: 'grad',          label: 'Graduação',                  levelValue: 'graduacao_bach' },
-    { key: 'esp',           label: 'Especialização / Pós-Grad.', levelValue: 'especializacao' },
-    { key: 'mestrado',      label: 'Mestrado',                   levelValue: 'mestrado' },
-    { key: 'doutorado',     label: 'Doutorado',                  levelValue: 'doutorado' },
-    { key: 'pos_doutorado', label: 'Pós-Doutorado',              levelValue: 'pos_doutorado' },
-  ],
-};
 
 const POPULAR_LANGUAGES = [
   'Inglês', 'Espanhol', 'Francês', 'Alemão', 'Italiano',
@@ -196,25 +153,23 @@ export default function RegisterScreen() {
       .finally(() => setLoadingCities(false));
   }, [selectedState]);
 
+  // Shared helper
+  const uid = () => Math.random().toString(36).slice(2);
+
   // Step 2 — Formação Acadêmica
-  const [educationLevel, setEducationLevel] = useState('');
-  const [formations, setFormations]         = useState<Record<string, string>>({}); // key → course_name
+  type FormationEntry = { id: string; level: string; course_name: string };
+  const [formations, setFormations] = useState<FormationEntry[]>([]);
 
-  const handleLevelChange = (level: string) => {
-    setEducationLevel(level);
-    setValue('education_level', level);
-    const sections = LEVEL_SECTIONS[level] ?? [];
-    const newFormations: Record<string, string> = {};
-    sections.forEach((sec) => { newFormations[sec.key] = formations[sec.key] ?? ''; });
-    setFormations(newFormations);
-  };
-
-  const academicSections = LEVEL_SECTIONS[educationLevel] ?? [];
+  const addFormation = () =>
+    setFormations((p) => [...p, { id: uid(), level: watch('education_level') || '', course_name: '' }]);
+  const removeFormation = (id: string) =>
+    setFormations((p) => p.filter((f) => f.id !== id));
+  const updateFormation = (id: string, field: 'level' | 'course_name', value: string) =>
+    setFormations((p) => p.map((f) => f.id === id ? { ...f, [field]: value } : f));
 
   // Step 3 — Certificações & Idiomas
   type CertEntry  = { id: string; name: string };
   type LangEntry  = { id: string; language: string };
-  const uid = () => Math.random().toString(36).slice(2);
   const [certs, setCerts]   = useState<CertEntry[]>([]);
   const [langs, setLangs]   = useState<LangEntry[]>([]);
 
@@ -244,11 +199,11 @@ export default function RegisterScreen() {
       const phoneClean = data.phone?.replace(/\D/g, '') || undefined;
       const birthISO   = data.birth_date ? parseDateToISO(data.birth_date) : undefined;
 
-      const academic_formations = academicSections
-        .filter((sec) => formations[sec.key]?.trim())
-        .map((sec, i) => ({
-          level: sec.levelValue,
-          course_name: formations[sec.key].trim(),
+      const academic_formations = formations
+        .filter((f) => f.course_name.trim())
+        .map((f, i) => ({
+          level: f.level,
+          course_name: f.course_name.trim(),
           order: i,
           institution: '',
           status: 'em_andamento' as const,
@@ -312,9 +267,6 @@ export default function RegisterScreen() {
             </Pressable>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>Criar conta</Text>
-              <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
-                Etapas 2, 3 e 4 são opcionais
-              </Text>
             </View>
           </View>
         </LinearGradient>
@@ -322,39 +274,39 @@ export default function RegisterScreen() {
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Animated.View style={[{ flex: 1, backgroundColor: colors.card, elevation: 8 }, formStyle]}>
+          {/* Step indicator — fixo, fora do scroll */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 10, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            {STEPS.map((s, i) => {
+              const n = i + 1;
+              const done = step > n;
+              const active = step === n;
+              const isLast = i === STEPS.length - 1;
+              return (
+                <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', flex: isLast ? 0 : 1 }}>
+                  <View style={{ alignItems: 'center', gap: 3 }}>
+                    <View style={{
+                      width: 28, height: 28, borderRadius: 14,
+                      alignItems: 'center', justifyContent: 'center',
+                      backgroundColor: done || active ? '#4338ca' : colors.border,
+                    }}>
+                      {done
+                        ? <Check size={13} color="white" strokeWidth={2.5} />
+                        : <Text style={{ fontSize: 12, fontWeight: '700', color: active ? 'white' : colors.mutedForeground }}>{n}</Text>}
+                    </View>
+                    <Text style={{ fontSize: 9, fontWeight: active || done ? '700' : '400', color: active || done ? colors.primary : colors.mutedForeground }}>
+                      {s.label}
+                    </Text>
+                  </View>
+                  {!isLast && (
+                    <View style={{ flex: 1, height: 2, marginHorizontal: 4, marginBottom: 14, borderRadius: 1, backgroundColor: done ? '#4338ca' : colors.border }} />
+                  )}
+                </View>
+              );
+            })}
+          </View>
+
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40, gap: 14 }}>
-
-            {/* Step indicator */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-              {STEPS.map((s, i) => {
-                const n = i + 1;
-                const done = step > n;
-                const active = step === n;
-                const isLast = i === STEPS.length - 1;
-                return (
-                  <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', flex: isLast ? 0 : 1 }}>
-                    <View style={{ alignItems: 'center', gap: 3 }}>
-                      <View style={{
-                        width: 28, height: 28, borderRadius: 14,
-                        alignItems: 'center', justifyContent: 'center',
-                        backgroundColor: done || active ? '#4338ca' : colors.border,
-                      }}>
-                        {done
-                          ? <Check size={13} color="white" strokeWidth={2.5} />
-                          : <Text style={{ fontSize: 12, fontWeight: '700', color: active ? 'white' : colors.mutedForeground }}>{n}</Text>}
-                      </View>
-                      <Text style={{ fontSize: 9, fontWeight: active || done ? '700' : '400', color: active || done ? colors.primary : colors.mutedForeground }}>
-                        {s.label}
-                      </Text>
-                    </View>
-                    {!isLast && (
-                      <View style={{ flex: 1, height: 2, marginHorizontal: 4, marginBottom: 14, borderRadius: 1, backgroundColor: done ? '#4338ca' : colors.border }} />
-                    )}
-                  </View>
-                );
-              })}
-            </View>
 
             {/* ── STEP 1: Identificação ── */}
             {step === 1 && (
@@ -410,39 +362,39 @@ export default function RegisterScreen() {
               <>
                 <SectionHeader icon={<GraduationCap size={14} color={colors.primary} />}
                   label="Formação Acadêmica"
-                  sub="Selecione o nível mais alto que concluiu ou está cursando"
+                  sub="Nível mais alto concluído ou em andamento"
                   colors={colors} />
 
                 <Controller control={control} name="education_level" render={({ field }) => (
-                  <AppSelect label="Nível de escolaridade" options={EDUCATION_LEVELS} value={educationLevel}
-                    onChange={(v) => { field.onChange(v); handleLevelChange(v); }}
+                  <AppSelect label="Nível de escolaridade" options={EDUCATION_LEVELS} value={field.value}
+                    onChange={field.onChange}
                     placeholder="Selecione seu nível..." />
                 )} />
 
-                {academicSections.length > 0 && (
-                  <>
-                    <Text style={{ fontSize: 12, color: colors.mutedForeground, backgroundColor: colors.muted, borderRadius: 8, padding: 10 }}>
-                      Preencha o nome do curso para cada nível (opcional).
-                    </Text>
-                    {academicSections.map((sec) => (
-                      <View key={sec.key} style={{ backgroundColor: colors.background, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10 }}>
-                        <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.8 }}>
-                          {sec.label}
-                        </Text>
-                        <AppInput label="Curso" placeholder="Ex.: Direito, Medicina..."
-                          value={formations[sec.key] ?? ''}
-                          onChangeText={(v) => setFormations((f) => ({ ...f, [sec.key]: v }))}
-                          autoCapitalize="words" returnKeyType="next" />
-                      </View>
-                    ))}
-                  </>
-                )}
-
-                {educationLevel && academicSections.length === 0 && (
-                  <View style={{ backgroundColor: colors.muted, borderRadius: 12, padding: 20, alignItems: 'center' }}>
-                    <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Nenhum detalhamento necessário para este nível.</Text>
+                {formations.map((f, idx) => (
+                  <View key={f.id} style={{ backgroundColor: colors.background, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+                        Formação {idx + 1}
+                      </Text>
+                      <Pressable onPress={() => removeFormation(f.id)} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, padding: 4 })}>
+                        <Trash2 size={16} color={colors.destructive} />
+                      </Pressable>
+                    </View>
+                    <AppSelect label="Nível" options={EDUCATION_LEVELS} value={f.level}
+                      onChange={(v) => updateFormation(f.id, 'level', v)}
+                      placeholder="Selecione o nível..." />
+                    <AppInput label="Curso *" placeholder="Ex.: Direito, Engenharia Civil..."
+                      value={f.course_name}
+                      onChangeText={(v) => updateFormation(f.id, 'course_name', v)}
+                      autoCapitalize="words" returnKeyType="next" />
                   </View>
-                )}
+                ))}
+
+                <AppButton variant="outline" size="sm" onPress={addFormation}
+                  icon={({ size, color }) => <Plus size={size} color={color} />}>
+                  Adicionar Formação
+                </AppButton>
               </>
             )}
 
@@ -537,8 +489,8 @@ export default function RegisterScreen() {
                 {/* Resumo */}
                 <View style={{ backgroundColor: '#f0fdf4', borderWidth: 1, borderColor: '#bbf7d0', borderRadius: 14, padding: 14, gap: 4 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#16a34a', marginBottom: 4 }}>Pronto para criar sua conta</Text>
-                  <Text style={{ fontSize: 12, color: '#15803d' }}>• Nível: {EDUCATION_LEVELS.find((l) => l.value === educationLevel)?.label || 'Não informado'}</Text>
-                  <Text style={{ fontSize: 12, color: '#15803d' }}>• Formações: {academicSections.filter((s) => formations[s.key]?.trim()).length} registradas</Text>
+                  <Text style={{ fontSize: 12, color: '#15803d' }}>• Nível: {EDUCATION_LEVELS.find((l) => l.value === watch('education_level'))?.label || 'Não informado'}</Text>
+                  <Text style={{ fontSize: 12, color: '#15803d' }}>• Formações: {formations.filter((f) => f.course_name.trim()).length} registradas</Text>
                   <Text style={{ fontSize: 12, color: '#15803d' }}>• Certificações: {certs.filter((c) => c.name).length}</Text>
                   <Text style={{ fontSize: 12, color: '#15803d' }}>• Idiomas: {langs.filter((l) => l.language).length}</Text>
                 </View>
@@ -566,6 +518,15 @@ export default function RegisterScreen() {
                     </Text>
                   </LinearGradient>
                 </Pressable>
+              )}
+              {step > 1 && (
+                <TouchableOpacity onPress={goBack} activeOpacity={0.88} style={{ borderRadius: 14, overflow: 'hidden' }}>
+                  <LinearGradient colors={GRAD_BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                    style={{ paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14 }}>
+                    <ArrowLeft size={18} color="white" strokeWidth={2.5} />
+                    <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>Voltar</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
               )}
             </View>
 
