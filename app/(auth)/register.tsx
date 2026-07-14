@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -5,16 +6,17 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  Dimensions,
+  TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Check, User, MapPin, Smile } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
+import { Switch } from '@/components/ui/Switch';
 import { register } from '@/api/auth';
 import { registerSchema } from '@/utils/validation';
 import { toastError } from '@/components/ui/Toast';
@@ -29,24 +31,81 @@ import Animated, {
 import type { z } from 'zod';
 
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
-
-const { width: W } = Dimensions.get('window');
+const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
 
 type FormData = z.infer<typeof registerSchema>;
+
+const EDUCATION_OPTIONS = [
+  { label: 'Ensino Médio', value: 'ensino_medio' },
+  { label: 'Técnico', value: 'tecnico' },
+  { label: 'Certificação', value: 'certificacao' },
+  { label: 'Graduação', value: 'graduacao' },
+  { label: 'Especialização', value: 'especializacao' },
+  { label: 'Mestrado', value: 'mestrado' },
+  { label: 'Doutorado', value: 'doutorado' },
+];
+
+const RACA_OPTIONS = [
+  { label: 'Não informado', value: 'nao_informado' },
+  { label: 'Branco', value: 'branco' },
+  { label: 'Preto', value: 'preto' },
+  { label: 'Pardo', value: 'pardo' },
+  { label: 'Amarelo', value: 'amarelo' },
+  { label: 'Indígena', value: 'indigena' },
+];
+
+const STATES = [
+  'AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG',
+  'PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO',
+].map((s) => ({ label: s, value: s }));
+
+function maskCPF(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  return d
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+}
+
+function maskPhone(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length <= 10)
+    return d.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+  return d.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+}
+
+function maskDate(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 8);
+  return d
+    .replace(/(\d{2})(\d)/, '$1/$2')
+    .replace(/(\d{2})(\d)/, '$1/$2');
+}
+
+function parseDateToISO(v: string): string | undefined {
+  const parts = v.split('/');
+  if (parts.length === 3 && parts[2].length === 4) {
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+  return undefined;
+}
+
+const STEPS = [
+  { label: 'Conta', icon: User },
+  { label: 'Dados', icon: MapPin },
+  { label: 'Perfil', icon: Smile },
+];
 
 export default function RegisterScreen() {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
+  const [step, setStep] = useState(1);
 
   const headerOpacity = useSharedValue(0);
   const formY = useSharedValue(60);
   const formOpacity = useSharedValue(0);
-
-  // Simple entrance animations
   headerOpacity.value = withTiming(1, { duration: 500 });
   formY.value = withDelay(100, withSpring(0, { damping: 22, stiffness: 120 }));
   formOpacity.value = withDelay(100, withTiming(1, { duration: 400 }));
-
   const headerStyle = useAnimatedStyle(() => ({ opacity: headerOpacity.value }));
   const formStyle = useAnimatedStyle(() => ({
     opacity: formOpacity.value,
@@ -56,23 +115,62 @@ export default function RegisterScreen() {
   const {
     control,
     handleSubmit,
+    trigger,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { first_name: '', last_name: '', email: '', password: '', confirm: '' },
+    defaultValues: {
+      first_name: '', last_name: '', email: '', password: '', confirm: '',
+      cpf: '', phone: '', birth_date: '', state: '', city: '',
+      education_level: '', raca_cor: '',
+      is_mesario: false, is_jurado: false, is_military: false, pcd: false,
+    },
   });
+
+  const step1Fields: (keyof FormData)[] = ['first_name', 'last_name', 'email', 'password', 'confirm'];
+
+  const goNext = async () => {
+    if (step === 1) {
+      const ok = await trigger(step1Fields);
+      if (!ok) return;
+    }
+    setStep((s) => Math.min(s + 1, 3));
+  };
+
+  const goBack = () => {
+    if (step === 1) router.replace('/(auth)/login');
+    else setStep((s) => s - 1);
+  };
 
   const onSubmit = async (data: FormData) => {
     try {
+      const cpfClean = data.cpf?.replace(/\D/g, '') || undefined;
+      const phoneClean = data.phone?.replace(/\D/g, '') || undefined;
+      const birthISO = data.birth_date ? parseDateToISO(data.birth_date) : undefined;
+
       await register({
-        email: data.email,
-        password: data.password,
         first_name: data.first_name,
         last_name: data.last_name,
+        email: data.email,
+        password: data.password,
+        ...(cpfClean && { cpf: cpfClean }),
+        ...(phoneClean && { phone: phoneClean }),
+        ...(birthISO && { birth_date: birthISO }),
+        ...(data.state && { state: data.state }),
+        ...(data.city && { city: data.city }),
+        ...(data.education_level && { education_level: data.education_level }),
+        ...(data.raca_cor && { raca_cor: data.raca_cor }),
+        is_mesario: data.is_mesario ?? false,
+        is_jurado: data.is_jurado ?? false,
+        is_military: data.is_military ?? false,
+        pcd: data.pcd ?? false,
       });
       router.replace('/(tabs)');
     } catch (err: any) {
-      toastError('Erro ao criar conta', 'Não foi possível criar a conta. Verifique os dados e tente novamente.');
+      const msg = err?.message || 'Verifique os dados e tente novamente.';
+      toastError('Erro ao criar conta', msg);
     }
   };
 
@@ -88,205 +186,305 @@ export default function RegisterScreen() {
             colors={GRAD_DEEP}
             start={{ x: 0.16, y: 1 }}
             end={{ x: 0.84, y: 0 }}
-            style={{
-              paddingTop: insets.top + 16,
-              paddingHorizontal: 18,
-              paddingBottom: 20,
-            }}
+            style={{ paddingTop: insets.top + 14, paddingHorizontal: 18, paddingBottom: 20 }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Link href="/(auth)/login" asChild>
-                <Pressable
-                  style={({ pressed }) => ({
-                    width: 38,
-                    height: 38,
-                    borderRadius: 11,
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.22)',
-                    backgroundColor: 'rgba(255,255,255,0.12)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    opacity: pressed ? 0.7 : 1,
-                  })}
-                  accessibilityRole="button"
-                  accessibilityLabel="Voltar"
-                >
-                  <ArrowLeft size={18} color="white" />
-                </Pressable>
-              </Link>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+              <Pressable
+                onPress={goBack}
+                style={({ pressed }) => ({
+                  width: 38, height: 38, borderRadius: 11,
+                  borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  alignItems: 'center', justifyContent: 'center',
+                  opacity: pressed ? 0.7 : 1,
+                })}
+                accessibilityRole="button"
+                accessibilityLabel="Voltar"
+              >
+                <ArrowLeft size={18} color="white" />
+              </Pressable>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
                   Criar conta
                 </Text>
                 <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
-                  Junte-se ao NexusAI
+                  Etapa {step} de {STEPS.length}
                 </Text>
               </View>
+            </View>
+
+            {/* Step indicator */}
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {STEPS.map((s, i) => {
+                const n = i + 1;
+                const done = step > n;
+                const active = step === n;
+                return (
+                  <View key={s.label} style={{ flex: 1, gap: 6 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <View style={{
+                        width: 24, height: 24, borderRadius: 12,
+                        backgroundColor: done ? 'rgba(255,255,255,0.9)' : active ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.1)',
+                        borderWidth: active ? 2 : 0,
+                        borderColor: 'rgba(255,255,255,0.7)',
+                        alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        {done
+                          ? <Check size={13} color="#6b38f2" strokeWidth={2.5} />
+                          : <Text style={{ fontSize: 11, fontWeight: '700', color: active ? '#fff' : 'rgba(255,255,255,0.5)' }}>{n}</Text>
+                        }
+                      </View>
+                      <Text style={{ fontSize: 11, fontWeight: active ? '700' : '500', color: active ? '#fff' : 'rgba(255,255,255,0.55)' }}>
+                        {s.label}
+                      </Text>
+                    </View>
+                    {/* Progress bar */}
+                    <View style={{ height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
+                      <View style={{
+                        height: '100%',
+                        borderRadius: 2,
+                        width: done ? '100%' : active ? '50%' : '0%',
+                        backgroundColor: done ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.6)',
+                      }} />
+                    </View>
+                  </View>
+                );
+              })}
             </View>
           </LinearGradient>
         </Animated.View>
 
         {/* Form card */}
-        <Animated.View
-          style={[
-            {
-              flex: 1,
-              backgroundColor: colors.card,
-              borderTopLeftRadius: 34,
-              borderTopRightRadius: 34,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: -8 },
-              shadowOpacity: 0.15,
-              shadowRadius: 20,
-              elevation: 20,
-            },
-            formStyle,
-          ]}
-        >
+        <Animated.View style={[{ flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -10, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 16 }, formStyle]}>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: 24,
-              paddingTop: 28,
-              paddingBottom: 40,
-              gap: 16,
-            }}
+            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40, gap: 14 }}
           >
-            <Text
-              style={{ fontSize: 20, fontWeight: '600', color: colors.foreground, marginBottom: 4 }}
-            >
-              Seus dados
-            </Text>
-
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <Controller
-                  control={control}
-                  name="first_name"
-                  render={({ field }) => (
-                    <Input
-                      label="Nome"
-                      placeholder="Seu nome"
-                      value={field.value}
-                      onChangeText={field.onChange}
-                      error={errors.first_name?.message}
-                    />
-                  )}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Controller
-                  control={control}
-                  name="last_name"
-                  render={({ field }) => (
-                    <Input
-                      label="Sobrenome"
-                      placeholder="Sobrenome"
-                      value={field.value}
-                      onChangeText={field.onChange}
-                      error={errors.last_name?.message}
-                    />
-                  )}
-                />
-              </View>
-            </View>
-
-            <Controller
-              control={control}
-              name="email"
-              render={({ field }) => (
-                <Input
-                  label="E-mail"
-                  placeholder="seu@email.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  error={errors.email?.message}
-                />
-              )}
-            />
-
-            <Controller
-              control={control}
-              name="password"
-              render={({ field }) => (
-                <Input
-                  label="Senha"
-                  placeholder="Mínimo 8 caracteres"
-                  secureTextEntry
-                  autoComplete="new-password"
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  error={errors.password?.message}
-                />
-              )}
-            />
-
-            <Controller
-              control={control}
-              name="confirm"
-              render={({ field }) => (
-                <Input
-                  label="Confirmar senha"
-                  placeholder="Repita a senha"
-                  secureTextEntry
-                  autoComplete="new-password"
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  error={errors.confirm?.message}
-                />
-              )}
-            />
-
-            <Pressable
-              onPress={handleSubmit(onSubmit)}
-              disabled={isSubmitting}
-              style={({ pressed }) => ({
-                borderRadius: 14,
-                overflow: 'hidden',
-                opacity: isSubmitting || pressed ? 0.82 : 1,
-                marginTop: 4,
-              })}
-            >
-              <LinearGradient
-                colors={['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{
-                  paddingVertical: 16,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 14,
-                }}
-              >
-                <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>
-                  {isSubmitting ? 'Criando conta...' : 'Criar conta'}
+            {/* ── STEP 1: CONTA ── */}
+            {step === 1 && (
+              <>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>
+                  Seus dados de acesso
                 </Text>
-              </LinearGradient>
-            </Pressable>
+                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
+                  Estes campos são obrigatórios para criar sua conta.
+                </Text>
 
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 8,
-              }}
-            >
-              <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>
-                Já tem conta?{' '}
-              </Text>
-              <Link href="/(auth)/login" asChild>
-                <Pressable accessibilityRole="link">
-                  <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>
-                    Entrar
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Controller control={control} name="first_name" render={({ field }) => (
+                      <Input label="Nome" placeholder="Seu nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
+                    )} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Controller control={control} name="last_name" render={({ field }) => (
+                      <Input label="Sobrenome" placeholder="Sobrenome" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
+                    )} />
+                  </View>
+                </View>
+
+                <Controller control={control} name="email" render={({ field }) => (
+                  <Input label="E-mail" placeholder="seu@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={field.value} onChangeText={field.onChange} error={errors.email?.message} returnKeyType="next" />
+                )} />
+
+                <Controller control={control} name="password" render={({ field }) => (
+                  <Input label="Senha" placeholder="Mínimo 8 caracteres" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.password?.message} returnKeyType="next" />
+                )} />
+
+                <Controller control={control} name="confirm" render={({ field }) => (
+                  <Input label="Confirmar senha" placeholder="Repita a senha" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.confirm?.message} returnKeyType="done" />
+                )} />
+              </>
+            )}
+
+            {/* ── STEP 2: DADOS PESSOAIS ── */}
+            {step === 2 && (
+              <>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>
+                  Dados pessoais
+                </Text>
+                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
+                  Opcional — você pode preencher depois no perfil.
+                </Text>
+
+                <Controller control={control} name="cpf" render={({ field }) => (
+                  <Input
+                    label="CPF"
+                    placeholder="000.000.000-00"
+                    keyboardType="numeric"
+                    value={field.value}
+                    onChangeText={(v) => field.onChange(maskCPF(v))}
+                    error={errors.cpf?.message}
+                    returnKeyType="next"
+                  />
+                )} />
+
+                <Controller control={control} name="phone" render={({ field }) => (
+                  <Input
+                    label="Telefone"
+                    placeholder="(00) 00000-0000"
+                    keyboardType="phone-pad"
+                    value={field.value}
+                    onChangeText={(v) => field.onChange(maskPhone(v))}
+                    error={errors.phone?.message}
+                    returnKeyType="next"
+                  />
+                )} />
+
+                <Controller control={control} name="birth_date" render={({ field }) => (
+                  <Input
+                    label="Data de nascimento"
+                    placeholder="DD/MM/AAAA"
+                    keyboardType="numeric"
+                    value={field.value}
+                    onChangeText={(v) => field.onChange(maskDate(v))}
+                    error={errors.birth_date?.message}
+                    returnKeyType="next"
+                  />
+                )} />
+
+                <Controller control={control} name="state" render={({ field }) => (
+                  <Select
+                    label="Estado (UF)"
+                    options={STATES}
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Selecione o estado"
+                    error={errors.state?.message}
+                  />
+                )} />
+
+                <Controller control={control} name="city" render={({ field }) => (
+                  <Input
+                    label="Cidade"
+                    placeholder="Sua cidade"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    error={errors.city?.message}
+                    autoCapitalize="words"
+                    returnKeyType="done"
+                  />
+                )} />
+              </>
+            )}
+
+            {/* ── STEP 3: PERFIL ── */}
+            {step === 3 && (
+              <>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>
+                  Seu perfil
+                </Text>
+                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
+                  Opcional — nos ajuda a personalizar sua experiência.
+                </Text>
+
+                <Controller control={control} name="education_level" render={({ field }) => (
+                  <Select
+                    label="Nível de escolaridade"
+                    options={EDUCATION_OPTIONS}
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Selecione"
+                    error={errors.education_level?.message}
+                  />
+                )} />
+
+                <Controller control={control} name="raca_cor" render={({ field }) => (
+                  <Select
+                    label="Raça / cor"
+                    options={RACA_OPTIONS}
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Selecione"
+                    error={errors.raca_cor?.message}
+                  />
+                )} />
+
+                {/* Toggles */}
+                {([
+                  { name: 'is_mesario' as const, label: 'Sou mesário eleitoral', desc: 'Participa de eleições como mesário' },
+                  { name: 'is_jurado' as const, label: 'Sou jurado', desc: 'Apto a servir como jurado do Tribunal do Júri' },
+                  { name: 'is_military' as const, label: 'Sou militar', desc: 'Membro das Forças Armadas ou Polícia Militar' },
+                  { name: 'pcd' as const, label: 'Pessoa com deficiência (PCD)', desc: 'Tenho direito a vagas reservadas PCD' },
+                ] as const).map((item) => (
+                  <View
+                    key={item.name}
+                    style={{
+                      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+                      gap: 12, backgroundColor: colors.background,
+                      borderWidth: 1, borderColor: colors.border,
+                      borderRadius: 14, padding: 14,
+                    }}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.foreground }}>{item.label}</Text>
+                      <Text style={{ fontSize: 12, color: colors.mutedForeground, lineHeight: 17 }}>{item.desc}</Text>
+                    </View>
+                    <Controller control={control} name={item.name} render={({ field }) => (
+                      <Switch value={!!field.value} onValueChange={field.onChange} />
+                    )} />
+                  </View>
+                ))}
+              </>
+            )}
+
+            {/* CTA buttons */}
+            <View style={{ gap: 10, marginTop: 8 }}>
+              {step < 3 ? (
+                <TouchableOpacity onPress={goNext} activeOpacity={0.88} style={{ borderRadius: 14, overflow: 'hidden' }}>
+                  <LinearGradient
+                    colors={GRAD_BRAND}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14 }}
+                  >
+                    <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>Próximo</Text>
+                    <ArrowRight size={18} color="white" strokeWidth={2.5} />
+                  </LinearGradient>
+                </TouchableOpacity>
+              ) : (
+                <Pressable
+                  onPress={handleSubmit(onSubmit)}
+                  disabled={isSubmitting}
+                  style={({ pressed }) => ({ borderRadius: 14, overflow: 'hidden', opacity: isSubmitting || pressed ? 0.82 : 1 })}
+                >
+                  <LinearGradient
+                    colors={GRAD_BRAND}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14 }}
+                  >
+                    <Check size={18} color="white" strokeWidth={2.5} />
+                    <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>
+                      {isSubmitting ? 'Criando conta...' : 'Criar conta'}
+                    </Text>
+                  </LinearGradient>
+                </Pressable>
+              )}
+
+              {step > 1 && step < 3 && (
+                <Pressable
+                  onPress={() => setStep((s) => s + 1)}
+                  style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}
+                >
+                  <Text style={{ fontSize: 14, color: colors.mutedForeground, fontWeight: '500' }}>
+                    Pular esta etapa
                   </Text>
                 </Pressable>
-              </Link>
+              )}
             </View>
+
+            {step === 1 && (
+              <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 4 }}>
+                <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Já tem conta? </Text>
+                <Link href="/(auth)/login" asChild>
+                  <Pressable accessibilityRole="link">
+                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>Entrar</Text>
+                  </Pressable>
+                </Link>
+              </View>
+            )}
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
