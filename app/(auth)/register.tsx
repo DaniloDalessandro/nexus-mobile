@@ -292,13 +292,6 @@ export default function RegisterScreen() {
             {/* ── STEP 1: CONTA ── */}
             {step === 1 && (
               <>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>
-                  Seus dados de acesso
-                </Text>
-                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
-                  Estes campos são obrigatórios para criar sua conta.
-                </Text>
-
                 <Controller control={control} name="first_name" render={({ field }) => (
                   <Input label="Nome" placeholder="Seu nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
                 )} />
