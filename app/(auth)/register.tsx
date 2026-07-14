@@ -54,7 +54,8 @@ const RACA_OPTIONS = [
   { label: 'Indígena', value: 'indigena' },
 ];
 
-const STATES = [
+// Fallback estático enquanto a API do IBGE carrega
+const STATES_FALLBACK = [
   'AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG',
   'PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO',
 ].map((s) => ({ label: s, value: s }));
@@ -131,6 +132,33 @@ export default function RegisterScreen() {
     },
   });
 
+  const [statesOptions, setStatesOptions] = useState(STATES_FALLBACK);
+  const [citiesOptions, setCitiesOptions] = useState<{ label: string; value: string }[]>([]);
+  const [loadingCities, setLoadingCities] = useState(false);
+  const selectedState = watch('state');
+
+  useEffect(() => {
+    fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome')
+      .then((r) => r.json())
+      .then((data: Array<{ sigla: string; nome: string }>) =>
+        setStatesOptions(data.map((s) => ({ label: `${s.sigla} — ${s.nome}`, value: s.sigla })))
+      )
+      .catch(() => {}); // mantém fallback estático
+  }, []);
+
+  useEffect(() => {
+    if (!selectedState) { setCitiesOptions([]); return; }
+    setValue('city', '');
+    setLoadingCities(true);
+    fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${selectedState}/municipios?orderBy=nome`)
+      .then((r) => r.json())
+      .then((data: Array<{ nome: string }>) =>
+        setCitiesOptions(data.map((c) => ({ label: c.nome, value: c.nome })))
+      )
+      .catch(() => setCitiesOptions([]))
+      .finally(() => setLoadingCities(false));
+  }, [selectedState]);
+
   const step1Fields: (keyof FormData)[] = ['first_name', 'last_name', 'email', 'password', 'confirm'];
 
   const goNext = async () => {
@@ -178,18 +206,14 @@ export default function RegisterScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        {/* Header */}
-        <Animated.View style={headerStyle}>
-          <LinearGradient
-            colors={GRAD_DEEP}
-            start={{ x: 0.16, y: 1 }}
-            end={{ x: 0.84, y: 0 }}
-            style={{ paddingTop: insets.top + 14, paddingHorizontal: 18, paddingBottom: 20 }}
-          >
+      {/* Header fora do KAV para não encolher com o teclado */}
+      <Animated.View style={headerStyle}>
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0.16, y: 1 }}
+          end={{ x: 0.84, y: 0 }}
+          style={{ paddingTop: insets.top + 14, paddingHorizontal: 18, paddingBottom: 20 }}
+        >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
               <Pressable
                 onPress={goBack}
@@ -254,10 +278,15 @@ export default function RegisterScreen() {
               })}
             </View>
           </LinearGradient>
-        </Animated.View>
+      </Animated.View>
 
+      {/* KAV envolve apenas o form card */}
+      <KeyboardAvoidingView
+        style={{ flex: 1, marginTop: -10 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         {/* Form card */}
-        <Animated.View style={[{ flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -10, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 16 }, formStyle]}>
+        <Animated.View style={[{ flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 16 }, formStyle]}>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -273,18 +302,13 @@ export default function RegisterScreen() {
                   Estes campos são obrigatórios para criar sua conta.
                 </Text>
 
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Controller control={control} name="first_name" render={({ field }) => (
-                      <Input label="Nome" placeholder="Nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
-                    )} />
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Controller control={control} name="last_name" render={({ field }) => (
-                      <Input label="Sobrenome" placeholder="Sobrenome" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
-                    )} />
-                  </View>
-                </View>
+                <Controller control={control} name="first_name" render={({ field }) => (
+                  <Input label="Nome" placeholder="Seu nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
+                )} />
+
+                <Controller control={control} name="last_name" render={({ field }) => (
+                  <Input label="Sobrenome" placeholder="Seu sobrenome" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
+                )} />
 
                 <Controller control={control} name="email" render={({ field }) => (
                   <Input label="E-mail" placeholder="seu@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={field.value} onChangeText={field.onChange} error={errors.email?.message} returnKeyType="next" />
@@ -349,7 +373,7 @@ export default function RegisterScreen() {
                 <Controller control={control} name="state" render={({ field }) => (
                   <Select
                     label="Estado (UF)"
-                    options={STATES}
+                    options={statesOptions}
                     value={field.value}
                     onChange={field.onChange}
                     placeholder="Selecione o estado"
@@ -358,14 +382,19 @@ export default function RegisterScreen() {
                 )} />
 
                 <Controller control={control} name="city" render={({ field }) => (
-                  <Input
+                  <Select
                     label="Cidade"
-                    placeholder="Sua cidade"
+                    options={citiesOptions}
                     value={field.value}
-                    onChangeText={field.onChange}
+                    onChange={field.onChange}
+                    placeholder={
+                      loadingCities
+                        ? 'Carregando cidades...'
+                        : selectedState
+                        ? 'Selecione a cidade'
+                        : 'Selecione o estado primeiro'
+                    }
                     error={errors.city?.message}
-                    autoCapitalize="words"
-                    returnKeyType="done"
                   />
                 )} />
               </>
