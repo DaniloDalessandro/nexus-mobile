@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -101,11 +101,13 @@ export default function RegisterScreen() {
   const [step, setStep] = useState(1);
 
   const headerOpacity = useSharedValue(0);
-  const formY = useSharedValue(60);
+  const formY = useSharedValue(40);
   const formOpacity = useSharedValue(0);
-  headerOpacity.value = withTiming(1, { duration: 500 });
-  formY.value = withDelay(100, withSpring(0, { damping: 22, stiffness: 120 }));
-  formOpacity.value = withDelay(100, withTiming(1, { duration: 400 }));
+  useEffect(() => {
+    headerOpacity.value = withTiming(1, { duration: 400 });
+    formY.value = withDelay(80, withSpring(0, { damping: 22, stiffness: 120 }));
+    formOpacity.value = withDelay(80, withTiming(1, { duration: 350 }));
+  }, []);
   const headerStyle = useAnimatedStyle(() => ({ opacity: headerOpacity.value }));
   const formStyle = useAnimatedStyle(() => ({
     opacity: formOpacity.value,
@@ -178,7 +180,7 @@ export default function RegisterScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Header */}
         <Animated.View style={headerStyle}>
@@ -271,13 +273,13 @@ export default function RegisterScreen() {
                   Estes campos são obrigatórios para criar sua conta.
                 </Text>
 
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Controller control={control} name="first_name" render={({ field }) => (
-                      <Input label="Nome" placeholder="Seu nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
+                      <Input label="Nome" placeholder="Nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
                     )} />
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Controller control={control} name="last_name" render={({ field }) => (
                       <Input label="Sobrenome" placeholder="Sobrenome" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
                     )} />
