@@ -1,0 +1,126 @@
+// ─── Mocks de módulos nativos e externos ─────────────────────────────────────
+
+jest.mock('react-native-reanimated', () =>
+  require('react-native-reanimated/mock'),
+);
+
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: 'LinearGradient',
+}));
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  Link: 'Link',
+  useLocalSearchParams: jest.fn(() => ({})),
+}));
+
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: jest.fn(() => ({ top: 0, bottom: 0, left: 0, right: 0 })),
+  SafeAreaProvider: ({ children }) => children,
+}));
+
+jest.mock('@react-native-cookies/cookies', () => ({
+  get: jest.fn(),
+  set: jest.fn(),
+  clearAll: jest.fn(),
+}));
+
+// Mock useColorScheme
+jest.mock('@/hooks/useColorScheme', () => ({
+  useColorScheme: jest.fn(() => ({
+    colors: {
+      primary: '#4338ca',
+      primaryForeground: '#ffffff',
+      background: '#ffffff',
+      foreground: '#0f172a',
+      card: '#ffffff',
+      border: '#e2e8f0',
+      muted: '#f1f5f9',
+      mutedForeground: '#64748b',
+      destructive: '#ef4444',
+      success: '#22c55e',
+    },
+    isDark: false,
+    scheme: 'light',
+  })),
+}));
+
+// Mock react-native-paper com implementações simples
+jest.mock('react-native-paper', () => {
+  const React = require('react');
+  const { View, TextInput: RNTextInput, Text, TouchableOpacity, ActivityIndicator: RNActivity } = require('react-native');
+
+  const MockTextInput = (props) => {
+    const { label, value, onChangeText, error, right, secureTextEntry,
+            placeholder, keyboardType, autoCapitalize, returnKeyType,
+            editable, maxLength, multiline, numberOfLines } = props;
+    return React.createElement(View, { testID: 'paper-text-input' },
+      React.createElement(RNTextInput, {
+        value,
+        onChangeText,
+        secureTextEntry,
+        placeholder,
+        keyboardType,
+        autoCapitalize,
+        returnKeyType,
+        editable,
+        maxLength,
+        multiline,
+        numberOfLines,
+      }),
+      right || null,
+    );
+  };
+
+  MockTextInput.Icon = (props) => {
+    const { icon, onPress } = props;
+    return React.createElement(TouchableOpacity, { onPress, testID: 'icon-' + icon },
+      React.createElement(Text, null, icon),
+    );
+  };
+
+  const MockButton = (props) => {
+    const { children, onPress, disabled, accessibilityLabel } = props;
+    return React.createElement(
+      TouchableOpacity,
+      { onPress: disabled ? undefined : onPress, disabled, testID: 'paper-button', accessibilityLabel },
+      React.createElement(Text, null, typeof children === 'string' ? children : null),
+    );
+  };
+
+  const MockHelperText = (props) => {
+    const { children, type } = props;
+    return React.createElement(Text, { testID: 'helper-' + type }, children);
+  };
+
+  const MockText = (props) => React.createElement(Text, props, props.children);
+
+  return {
+    TextInput: MockTextInput,
+    HelperText: MockHelperText,
+    Button: MockButton,
+    Text: MockText,
+    ActivityIndicator: (props) => React.createElement(RNActivity, props),
+    PaperProvider: ({ children }) => children,
+    Portal: {
+      Host: ({ children }) => children,
+    },
+  };
+});
+
+// Mock react-native-element-dropdown
+jest.mock('react-native-element-dropdown', () => {
+  const React = require('react');
+  const { TouchableOpacity, Text } = require('react-native');
+
+  const MockDropdown = (props) => {
+    const { value, onChange, data, placeholder } = props;
+    return React.createElement(
+      TouchableOpacity,
+      { testID: 'dropdown', onPress: () => onChange && onChange(data?.[0] ?? {}) },
+      React.createElement(Text, null, value || placeholder),
+    );
+  };
+
+  return { Dropdown: MockDropdown };
+});
