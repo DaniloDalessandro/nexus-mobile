@@ -5,10 +5,10 @@ import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, X, Brain, Globe, Lock } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppSelect } from '@/components/ui/AppSelect';
 import { Card } from '@/components/ui/Card';
-import { Select } from '@/components/ui/Select';
 import { SimuladosAPI } from '@/api/simulados';
 import { CatalogAPI } from '@/api/catalog';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -147,7 +147,7 @@ export default function CriarSimuladoScreen() {
             name="title"
             rules={{ required: 'Informe o título' }}
             render={({ field }) => (
-              <Input
+              <AppInput
                 label="Título *"
                 placeholder="Ex: Simulado TRT 2025 — Analista"
                 value={field.value}
@@ -163,7 +163,7 @@ export default function CriarSimuladoScreen() {
                 control={control}
                 name="cargo"
                 render={({ field }) => (
-                  <Input label="Cargo" placeholder="Ex: Analista" value={field.value} onChangeText={field.onChange} />
+                  <AppInput label="Cargo" placeholder="Ex: Analista" value={field.value} onChangeText={field.onChange} />
                 )}
               />
             </View>
@@ -172,7 +172,7 @@ export default function CriarSimuladoScreen() {
                 control={control}
                 name="orgao"
                 render={({ field }) => (
-                  <Input label="Órgão" placeholder="Ex: TRT-2" value={field.value} onChangeText={field.onChange} />
+                  <AppInput label="Órgão" placeholder="Ex: TRT-2" value={field.value} onChangeText={field.onChange} />
                 )}
               />
             </View>
@@ -182,7 +182,7 @@ export default function CriarSimuladoScreen() {
             control={control}
             name="description"
             render={({ field }) => (
-              <Input
+              <AppInput
                 label="Descrição"
                 placeholder="Breve descrição do simulado (opcional)"
                 value={field.value}
@@ -204,7 +204,7 @@ export default function CriarSimuladoScreen() {
             control={control}
             name="nature"
             render={({ field }) => (
-              <Select
+              <AppSelect
                 label="Natureza *"
                 options={natureOptions}
                 value={field.value}
@@ -219,7 +219,7 @@ export default function CriarSimuladoScreen() {
             control={control}
             name="banca"
             render={({ field }) => (
-              <Select
+              <AppSelect
                 label="Banca"
                 options={bancaOptions}
                 value={field.value}
@@ -242,7 +242,7 @@ export default function CriarSimuladoScreen() {
                 control={control}
                 name="time_limit_minutes"
                 render={({ field }) => (
-                  <Input
+                  <AppInput
                     label="Tempo (min)"
                     placeholder="Sem limite"
                     value={field.value}
@@ -257,7 +257,7 @@ export default function CriarSimuladoScreen() {
                 control={control}
                 name="allowed_attempts"
                 render={({ field }) => (
-                  <Input
+                  <AppInput
                     label="Tentativas"
                     placeholder="Ilimitadas"
                     value={field.value}
@@ -314,7 +314,7 @@ export default function CriarSimuladoScreen() {
 
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
             <View style={{ flex: 1 }}>
-              <Select
+              <AppSelect
                 label="Disciplina"
                 options={disciplineOptions}
                 value={selectedDiscipline}
@@ -323,7 +323,7 @@ export default function CriarSimuladoScreen() {
               />
             </View>
             <View style={{ width: 68 }}>
-              <Input label="Qtd." value={questionCount} onChangeText={setQuestionCount} keyboardType="numeric" />
+              <AppInput label="Qtd." value={questionCount} onChangeText={setQuestionCount} keyboardType="numeric" />
             </View>
             <TouchableOpacity
               onPress={addDiscipline}
@@ -380,9 +380,9 @@ export default function CriarSimuladoScreen() {
           )}
         </Card>
 
-        <Button onPress={handleSubmit(onSubmit)} loading={createMutation.isPending} size="lg">
+        <AppButton onPress={handleSubmit(onSubmit)} loading={createMutation.isPending} size="lg">
           Criar Simulado
-        </Button>
+        </AppButton>
       </ScrollView>
       </KeyboardAvoidingView>
 

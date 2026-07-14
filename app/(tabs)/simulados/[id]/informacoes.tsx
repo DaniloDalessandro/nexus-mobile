@@ -23,7 +23,7 @@ const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { AppButton } from '@/components/ui/AppButton';
 import { Separator } from '@/components/ui/Separator';
 import { QuizDetailSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -311,33 +311,27 @@ export default function InformacoesScreen() {
             </Card>
           )}
 
-          <View className="gap-2">
-            <Button
+          <View style={{ gap: 8 }}>
+            <AppButton
               variant="outline"
               onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
               accessibilityLabel="Participar do simulado"
+              icon={({ size, color }) => <Play size={size} color={color} />}
             >
-              <View className="flex-row items-center gap-2">
-                <Play size={18} color={colors.primary} />
-                <Text className="text-primary font-semibold">
-                  {pct !== null ? 'Tentar novamente' : 'Participar'}
-                </Text>
-              </View>
-            </Button>
+              {pct !== null ? 'Tentar novamente' : 'Participar'}
+            </AppButton>
 
-            <Button
+            <AppButton
               variant="outline"
               onPress={() => router.push(`/simulados/${quiz.id}/ranking`)}
               accessibilityLabel="Ver ranking do simulado"
+              icon={({ size, color }) => <Trophy size={size} color={color} />}
             >
-              <View className="flex-row items-center gap-2">
-                <Trophy size={18} color={colors.primary} />
-                <Text className="text-primary font-semibold">Ver Ranking</Text>
-              </View>
-            </Button>
+              Ver Ranking
+            </AppButton>
 
             {quiz.my_last_participation && (
-              <Button
+              <AppButton
                 variant="outline"
                 onPress={() =>
                   router.push(
@@ -345,35 +339,31 @@ export default function InformacoesScreen() {
                   )
                 }
                 accessibilityLabel="Ver gabarito"
+                icon={({ size, color }) => <ListChecks size={size} color={color} />}
               >
-                <View className="flex-row items-center gap-2">
-                  <ListChecks size={18} color={colors.primary} />
-                  <Text className="text-primary font-semibold">Ver Gabarito</Text>
-                </View>
-              </Button>
+                Ver Gabarito
+              </AppButton>
             )}
 
             {quiz.my_last_participation && (
-              <Button
+              <AppButton
                 onPress={() => router.push(`/simulados/${quiz.id}/feedback` as any)}
                 accessibilityLabel="Análise de Desempenho com IA"
                 style={{ backgroundColor: 'hsl(272, 62%, 44%)' }}
+                icon={({ size }) => <Brain size={size} color="white" />}
               >
-                <View className="flex-row items-center gap-2">
-                  <Brain size={18} color="white" />
-                  <Text style={{ color: 'white', fontWeight: '700' }}>Análise de Desempenho com IA</Text>
-                </View>
-              </Button>
+                Análise de Desempenho com IA
+              </AppButton>
             )}
 
             {isOwner && isCreator && (
-              <Button
+              <AppButton
                 variant="secondary"
                 onPress={() => router.push(`/simulados/${quiz.id}/editar`)}
                 accessibilityLabel="Editar simulado"
               >
-                <Text className="text-foreground font-semibold">Editar simulado</Text>
-              </Button>
+                Editar simulado
+              </AppButton>
             )}
           </View>
         </View>

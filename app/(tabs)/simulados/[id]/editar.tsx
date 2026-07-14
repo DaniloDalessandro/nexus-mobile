@@ -4,11 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
 import { Header } from '@/components/layout/Header';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppSelect } from '@/components/ui/AppSelect';
 import { Card } from '@/components/ui/Card';
 import { Switch } from '@/components/ui/Switch';
-import { Select } from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormSkeleton } from '@/components/ui/Skeletons';
@@ -155,21 +155,21 @@ export default function EditarSimuladoScreen() {
             name="title"
             rules={{ required: 'Título obrigatório' }}
             render={({ field }) => (
-              <Input label="Título" value={field.value} onChangeText={field.onChange} error={errors.title?.message} accessibilityLabel="Título do simulado" />
+              <AppInput label="Título" value={field.value} onChangeText={field.onChange} error={errors.title?.message} accessibilityLabel="Título do simulado" />
             )}
           />
           <Controller
             control={control}
             name="description"
             render={({ field }) => (
-              <Input label="Descrição" value={field.value} onChangeText={field.onChange} multiline numberOfLines={3} accessibilityLabel="Descrição do simulado" />
+              <AppInput label="Descrição" value={field.value} onChangeText={field.onChange} multiline numberOfLines={3} accessibilityLabel="Descrição do simulado" />
             )}
           />
           <Controller
             control={control}
             name="visibility"
             render={({ field }) => (
-              <Select
+              <AppSelect
                 label="Visibilidade"
                 value={field.value}
                 onChange={field.onChange}
@@ -209,14 +209,14 @@ export default function EditarSimuladoScreen() {
             control={control}
             name="start_date"
             render={({ field }) => (
-              <Input label="Início (YYYY-MM-DD)" value={field.value} onChangeText={field.onChange} accessibilityLabel="Data de início" />
+              <AppInput label="Início (YYYY-MM-DD)" value={field.value} onChangeText={field.onChange} accessibilityLabel="Data de início" />
             )}
           />
           <Controller
             control={control}
             name="end_date"
             render={({ field }) => (
-              <Input label="Fim (YYYY-MM-DD)" value={field.value} onChangeText={field.onChange} accessibilityLabel="Data de término" />
+              <AppInput label="Fim (YYYY-MM-DD)" value={field.value} onChangeText={field.onChange} accessibilityLabel="Data de término" />
             )}
           />
         </Card>
@@ -228,31 +228,31 @@ export default function EditarSimuladoScreen() {
             control={control}
             name="time_limit_minutes"
             render={({ field }) => (
-              <Input label="Tempo limite (min)" keyboardType="numeric" value={field.value} onChangeText={field.onChange} accessibilityLabel="Tempo limite em minutos" />
+              <AppInput label="Tempo limite (min)" keyboardType="numeric" value={field.value} onChangeText={field.onChange} accessibilityLabel="Tempo limite em minutos" />
             )}
           />
           <Controller
             control={control}
             name="allowed_attempts"
             render={({ field }) => (
-              <Input label="Tentativas (0 = ilimitado)" keyboardType="numeric" value={field.value} onChangeText={field.onChange} accessibilityLabel="Número de tentativas" />
+              <AppInput label="Tentativas (0 = ilimitado)" keyboardType="numeric" value={field.value} onChangeText={field.onChange} accessibilityLabel="Número de tentativas" />
             )}
           />
         </Card>
 
-        <Button onPress={handleSubmit((d) => updateMutation.mutate(d))} loading={updateMutation.isPending} size="lg" accessibilityLabel="Salvar alterações">
+        <AppButton onPress={handleSubmit((d) => updateMutation.mutate(d))} loading={updateMutation.isPending} size="lg" accessibilityLabel="Salvar alterações">
           Salvar alterações
-        </Button>
+        </AppButton>
 
         {quiz?.status === 'draft' && (
-          <Button
+          <AppButton
             variant="secondary"
             onPress={() => publishMutation.mutate()}
             loading={publishMutation.isPending}
             accessibilityLabel="Publicar simulado"
           >
-            <Text className="text-foreground font-semibold">Publicar simulado</Text>
-          </Button>
+            Publicar simulado
+          </AppButton>
         )}
       </ScrollView>
       </KeyboardAvoidingView>

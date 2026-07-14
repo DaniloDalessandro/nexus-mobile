@@ -5,8 +5,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
 import { Send, Trash2, Check, X, Clock } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Separator } from '@/components/ui/Separator';
@@ -82,7 +82,7 @@ export default function ConvitesScreen() {
         <ScrollView contentContainerClassName="px-4 py-4 gap-4" keyboardShouldPersistTaps="handled">
         <Card className="gap-2">
           <Text className="text-base font-semibold text-foreground">Enviar novo convite</Text>
-          <Input
+          <AppInput
             label="E-mail"
             placeholder="convidado@email.com"
             keyboardType="email-address"
@@ -90,12 +90,14 @@ export default function ConvitesScreen() {
             value={email}
             onChangeText={setEmail}
           />
-          <Button onPress={handleSend} loading={sendMutation.isPending} accessibilityLabel="Enviar convite">
-            <View className="flex-row items-center gap-2">
-              <Send size={16} color={colors.primaryForeground} />
-              <Text className="text-primary-foreground font-semibold">Enviar</Text>
-            </View>
-          </Button>
+          <AppButton
+            onPress={handleSend}
+            loading={sendMutation.isPending}
+            accessibilityLabel="Enviar convite"
+            icon={({ size, color }) => <Send size={size} color={color} />}
+          >
+            Enviar
+          </AppButton>
         </Card>
 
         <View>

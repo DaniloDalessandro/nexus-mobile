@@ -7,8 +7,8 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { Select } from '@/components/ui/Select';
-import { Button } from '@/components/ui/Button';
+import { AppSelect } from '@/components/ui/AppSelect';
+import { AppButton } from '@/components/ui/AppButton';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { toastError } from '@/components/ui/Toast';
 import { uploadMultipart, apiStream } from '@/api/client';
@@ -284,19 +284,21 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
             <Text style={{ fontSize: 14, color: colors.mutedForeground }}>
               {cargos.length} cargo{cargos.length !== 1 ? 's' : ''} encontrado{cargos.length !== 1 ? 's' : ''} no edital
             </Text>
-            <Select
+            <AppSelect
               label="Cargo pretendido"
               options={cargos.map((c) => ({ label: c, value: c }))}
               value={cargo}
               onChange={setCargo}
               placeholder="Selecione o cargo..."
             />
-            <Button onPress={handleCargoNext} loading={loading} disabled={!cargo}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Continuar</Text>
-                <ChevronRight size={16} color="white" />
-              </View>
-            </Button>
+            <AppButton
+              onPress={handleCargoNext}
+              loading={loading}
+              disabled={!cargo}
+              icon={({ size, color }) => <ChevronRight size={size} color={color} />}
+            >
+              Continuar
+            </AppButton>
           </View>
         )}
 
@@ -310,19 +312,21 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
               <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Cargo:</Text>
               <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground, flex: 1 }} numberOfLines={1}>{cargo}</Text>
             </View>
-            <Select
+            <AppSelect
               label="Modalidade / Cota"
               options={cotas.map((c) => ({ label: c, value: c }))}
               value={cota}
               onChange={setCota}
               placeholder="Selecione a modalidade..."
             />
-            <Button onPress={handleCotaNext} loading={loading} disabled={!cota}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Continuar</Text>
-                <ChevronRight size={16} color="white" />
-              </View>
-            </Button>
+            <AppButton
+              onPress={handleCotaNext}
+              loading={loading}
+              disabled={!cota}
+              icon={({ size, color }) => <ChevronRight size={size} color={color} />}
+            >
+              Continuar
+            </AppButton>
           </View>
         )}
 
@@ -336,7 +340,7 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
                 {cargo} · {cota}
               </Text>
             </View>
-            <Select
+            <AppSelect
               label="Localidade de concorrência"
               options={localidades.map((l) => ({
                 label: `${l.city_name} — ${l.state_code} (${l.immediate_vacancies} vaga${l.immediate_vacancies !== 1 ? 's' : ''})`,
@@ -346,12 +350,13 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
               onChange={setLocalidade}
               placeholder="Selecione a localidade..."
             />
-            <Button onPress={handleGenerate} disabled={!localidade}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Brain size={16} color="white" />
-                <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Gerar com IA</Text>
-              </View>
-            </Button>
+            <AppButton
+              onPress={handleGenerate}
+              disabled={!localidade}
+              icon={({ size, color }) => <Brain size={size} color={color} />}
+            >
+              Gerar com IA
+            </AppButton>
           </View>
         )}
 
@@ -393,7 +398,7 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
                 O simulado foi gerado com sucesso pela IA. Você pode revisá-lo e publicá-lo agora.
               </Text>
             </View>
-            <Button
+            <AppButton
               onPress={() => {
                 handleClose();
                 router.push(`/simulados/${quizId}/informacoes` as any);
@@ -401,7 +406,7 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
               size="lg"
             >
               Ver Simulado
-            </Button>
+            </AppButton>
           </View>
         )}
 
@@ -419,7 +424,7 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
               <Text style={{ fontSize: 20, fontWeight: '800', color: colors.foreground }}>Erro ao gerar</Text>
               <Text style={{ fontSize: 14, color: colors.mutedForeground, textAlign: 'center' }}>{errorMsg}</Text>
             </View>
-            <Button onPress={reset} variant="outline">Tentar novamente</Button>
+            <AppButton onPress={reset} variant="outline">Tentar novamente</AppButton>
           </View>
         )}
       </BottomSheetScrollView>
