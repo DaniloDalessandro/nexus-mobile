@@ -1,13 +1,13 @@
-import { View, Text, Pressable, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
-import { ArrowLeft, Lock } from 'lucide-react-native';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { Lock } from 'lucide-react-native';
+import { Header } from '@/components/layout/Header';
+import { AppPasswordInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { changePassword } from '@/api/auth';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface FormValues {
   old_password: string;
@@ -17,7 +17,6 @@ interface FormValues {
 
 export default function TrocarSenhaScreen() {
   const { colors } = useColorScheme();
-  const insets = useSafeAreaInsets();
 
   const { control, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm<FormValues>({
     defaultValues: { old_password: '', new_password: '', confirm_password: '' },
@@ -37,38 +36,7 @@ export default function TrocarSenhaScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* Header */}
-      <View
-        style={{
-          backgroundColor: colors.card,
-          paddingTop: insets.top + 12,
-          paddingBottom: 14,
-          paddingHorizontal: 16,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-        }}
-      >
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          style={({ pressed }) => ({
-            position: 'absolute',
-            left: 16,
-            bottom: 12,
-            padding: 8,
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <ArrowLeft size={22} color={colors.foreground} />
-        </Pressable>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground }}>
-          Trocar senha
-        </Text>
-      </View>
+      <Header title="Trocar senha" />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -79,13 +47,7 @@ export default function TrocarSenhaScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View
-            style={{
-              alignItems: 'center',
-              paddingVertical: 24,
-              gap: 10,
-            }}
-          >
+          <View style={{ alignItems: 'center', paddingVertical: 24, gap: 10 }}>
             <View
               style={{
                 width: 64,
@@ -121,14 +83,11 @@ export default function TrocarSenhaScreen() {
               name="old_password"
               rules={{ required: 'Senha atual obrigatória' }}
               render={({ field }) => (
-                <Input
+                <AppPasswordInput
                   label="Senha atual"
-                  placeholder="Digite sua senha atual"
-                  secureTextEntry
                   value={field.value}
                   onChangeText={field.onChange}
                   error={errors.old_password?.message}
-                  accessibilityLabel="Senha atual"
                 />
               )}
             />
@@ -141,14 +100,11 @@ export default function TrocarSenhaScreen() {
                 minLength: { value: 6, message: 'Mínimo 6 caracteres' },
               }}
               render={({ field }) => (
-                <Input
+                <AppPasswordInput
                   label="Nova senha"
-                  placeholder="Mínimo 6 caracteres"
-                  secureTextEntry
                   value={field.value}
                   onChangeText={field.onChange}
                   error={errors.new_password?.message}
-                  accessibilityLabel="Nova senha"
                 />
               )}
             />
@@ -161,27 +117,24 @@ export default function TrocarSenhaScreen() {
                 validate: (v) => v === newPassword || 'As senhas não coincidem',
               }}
               render={({ field }) => (
-                <Input
+                <AppPasswordInput
                   label="Confirmar nova senha"
-                  placeholder="Repita a nova senha"
-                  secureTextEntry
                   value={field.value}
                   onChangeText={field.onChange}
                   error={errors.confirm_password?.message}
-                  accessibilityLabel="Confirmar nova senha"
                 />
               )}
             />
           </View>
 
-          <Button
+          <AppButton
             onPress={handleSubmit(onSubmit)}
             loading={isSubmitting}
             size="lg"
             accessibilityLabel="Salvar nova senha"
           >
             Salvar nova senha
-          </Button>
+          </AppButton>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

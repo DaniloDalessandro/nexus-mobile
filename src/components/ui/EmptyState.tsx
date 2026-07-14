@@ -1,6 +1,6 @@
 import { View, Text } from 'react-native';
 import { cn } from '@/utils/cn';
-import { Button } from '@/components/ui/Button';
+import { AppButton } from '@/components/ui/AppButton';
 import React from 'react';
 
 interface EmptyStateProps {
@@ -28,9 +28,9 @@ export function EmptyState({
         <Text className="text-sm text-muted-foreground text-center">{description}</Text>
       )}
       {actionLabel && onAction && (
-        <Button onPress={onAction} className="mt-2" accessibilityLabel={actionLabel}>
+        <AppButton onPress={onAction} accessibilityLabel={actionLabel}>
           {actionLabel}
-        </Button>
+        </AppButton>
       )}
     </View>
   );

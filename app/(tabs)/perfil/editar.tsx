@@ -7,11 +7,11 @@ import { Image as ExpoImage } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { ChevronDown, ChevronRight, Plus, Pencil, Trash2 } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppSelect } from '@/components/ui/AppSelect';
 import { Switch } from '@/components/ui/Switch';
 import { Card } from '@/components/ui/Card';
-import { Select } from '@/components/ui/Select';
 import { Separator } from '@/components/ui/Separator';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormSkeleton } from '@/components/ui/Skeletons';
@@ -361,28 +361,28 @@ export default function EditarPerfilScreen() {
             control={control}
             name="first_name"
             render={({ field }) => (
-              <Input label="Nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} />
+              <AppInput label="Nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} />
             )}
           />
           <Controller
             control={control}
             name="last_name"
             render={({ field }) => (
-              <Input label="Sobrenome" value={field.value} onChangeText={field.onChange} />
+              <AppInput label="Sobrenome" value={field.value} onChangeText={field.onChange} />
             )}
           />
           <Controller
             control={control}
             name="cpf"
             render={({ field }) => (
-              <Input label="CPF" keyboardType="numeric" value={field.value} onChangeText={(v) => field.onChange(maskCPF(v))} />
+              <AppInput label="CPF" keyboardType="numeric" value={field.value} onChangeText={(v) => field.onChange(maskCPF(v))} />
             )}
           />
           <Controller
             control={control}
             name="phone"
             render={({ field }) => (
-              <Input label="Telefone" keyboardType="phone-pad" value={field.value} onChangeText={(v) => field.onChange(maskPhone(v))} />
+              <AppInput label="Telefone" keyboardType="phone-pad" value={field.value} onChangeText={(v) => field.onChange(maskPhone(v))} />
             )}
           />
           <View className="flex-row gap-3">
@@ -391,7 +391,7 @@ export default function EditarPerfilScreen() {
                 control={control}
                 name="state"
                 render={({ field }) => (
-                  <Input label="UF" value={field.value} onChangeText={field.onChange} maxLength={2} />
+                  <AppInput label="UF" value={field.value} onChangeText={field.onChange} maxLength={2} />
                 )}
               />
             </View>
@@ -400,7 +400,7 @@ export default function EditarPerfilScreen() {
                 control={control}
                 name="city"
                 render={({ field }) => (
-                  <Input label="Cidade" value={field.value} onChangeText={field.onChange} />
+                  <AppInput label="Cidade" value={field.value} onChangeText={field.onChange} />
                 )}
               />
             </View>
@@ -427,9 +427,9 @@ export default function EditarPerfilScreen() {
           ))}
         </Card>
 
-        <Button onPress={handleSubmit(onSubmit)} loading={isSubmitting} size="lg">
+        <AppButton onPress={handleSubmit(onSubmit)} loading={isSubmitting} size="lg">
           Salvar dados pessoais
-        </Button>
+        </AppButton>
 
         <Separator />
 
@@ -573,11 +573,11 @@ export default function EditarPerfilScreen() {
           />
           {showProfessional && (
             <View className="gap-3">
-              <Input label="Área principal" value={profArea} onChangeText={setProfArea} />
-              <Input label="Cargo atual" value={profRole} onChangeText={setProfRole} />
-              <Input label="Anos de experiência" keyboardType="numeric" value={profYears} onChangeText={setProfYears} />
-              <Input label="Área de especialização" value={profSpec} onChangeText={setProfSpec} />
-              <Button
+              <AppInput label="Área principal" value={profArea} onChangeText={setProfArea} />
+              <AppInput label="Cargo atual" value={profRole} onChangeText={setProfRole} />
+              <AppInput label="Anos de experiência" keyboardType="numeric" value={profYears} onChangeText={setProfYears} />
+              <AppInput label="Área de especialização" value={profSpec} onChangeText={setProfSpec} />
+              <AppButton
                 onPress={() =>
                   updateProfessional.mutate({
                     main_area: profArea || undefined,
@@ -589,7 +589,7 @@ export default function EditarPerfilScreen() {
                 loading={updateProfessional.isPending}
               >
                 Salvar perfil profissional
-              </Button>
+              </AppButton>
             </View>
           )}
         </Card>
@@ -604,37 +604,38 @@ export default function EditarPerfilScreen() {
               {editingAcademic ? 'Editar Formação' : 'Nova Formação'}
             </Text>
             <ScrollView className="gap-3" keyboardShouldPersistTaps="handled">
-              <Select label="Nível" value={acLevel} onChange={setAcLevel} options={academicLevelOptions} />
+              <AppSelect label="Nível" value={acLevel} onChange={setAcLevel} options={academicLevelOptions} />
               <View className="h-3" />
-              <Input label="Curso" value={acCourse} onChangeText={setAcCourse} />
+              <AppInput label="Curso" value={acCourse} onChangeText={setAcCourse} />
               <View className="h-3" />
-              <Input label="Instituição" value={acInstitution} onChangeText={setAcInstitution} />
+              <AppInput label="Instituição" value={acInstitution} onChangeText={setAcInstitution} />
               <View className="h-3" />
               <View className="flex-row gap-3">
                 <View className="flex-1">
-                  <Input label="Início" placeholder="YYYY-MM-DD" value={acStartDate} onChangeText={setAcStartDate} />
+                  <AppInput label="Início" placeholder="YYYY-MM-DD" value={acStartDate} onChangeText={setAcStartDate} />
                 </View>
                 <View className="flex-1">
-                  <Input label="Fim" placeholder="YYYY-MM-DD" value={acEndDate} onChangeText={setAcEndDate} />
+                  <AppInput label="Fim" placeholder="YYYY-MM-DD" value={acEndDate} onChangeText={setAcEndDate} />
                 </View>
               </View>
               <View className="h-3" />
-              <Select label="Status" value={acStatus} onChange={(v) => setAcStatus(v as any)} options={academicStatusOptions} />
+              <AppSelect label="Status" value={acStatus} onChange={(v) => setAcStatus(v as any)} options={academicStatusOptions} />
               <View className="h-3" />
-              <Select label="Modalidade" value={acModality} onChange={(v) => setAcModality(v as any)} options={modalityOptions} />
+              <AppSelect label="Modalidade" value={acModality} onChange={(v) => setAcModality(v as any)} options={modalityOptions} />
               <View className="h-4" />
             </ScrollView>
-            <View className="flex-row gap-3">
-              <Button variant="outline" onPress={() => setAcademicModal(false)} className="flex-1">
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <AppButton variant="outline" onPress={() => setAcademicModal(false)} style={{ flex: 1 }} fullWidth={false}>
                 Cancelar
-              </Button>
-              <Button
+              </AppButton>
+              <AppButton
                 onPress={saveAcademic}
                 loading={createAcademic.isPending || updateAcademic.isPending}
-                className="flex-1"
+                style={{ flex: 1 }}
+                fullWidth={false}
               >
                 Salvar
-              </Button>
+              </AppButton>
             </View>
           </View>
         </View>
@@ -647,25 +648,28 @@ export default function EditarPerfilScreen() {
             <Text className="text-lg font-bold text-foreground">
               {editingCert ? 'Editar Certificação' : 'Nova Certificação'}
             </Text>
-            <Input label="Nome *" value={certName} onChangeText={setCertName} />
-            <Input label="Emissor *" value={certIssuer} onChangeText={setCertIssuer} />
+            <AppInput label="Nome *" value={certName} onChangeText={setCertName} />
+            <AppInput label="Emissor *" value={certIssuer} onChangeText={setCertIssuer} />
             <View className="flex-row gap-3">
               <View className="flex-1">
-                <Input label="Obtida em" placeholder="YYYY-MM-DD" value={certObtained} onChangeText={setCertObtained} />
+                <AppInput label="Obtida em" placeholder="YYYY-MM-DD" value={certObtained} onChangeText={setCertObtained} />
               </View>
               <View className="flex-1">
-                <Input label="Expira em" placeholder="YYYY-MM-DD" value={certExpires} onChangeText={setCertExpires} />
+                <AppInput label="Expira em" placeholder="YYYY-MM-DD" value={certExpires} onChangeText={setCertExpires} />
               </View>
             </View>
-            <View className="flex-row gap-3">
-              <Button variant="outline" onPress={() => setCertModal(false)} className="flex-1">Cancelar</Button>
-              <Button
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <AppButton variant="outline" onPress={() => setCertModal(false)} style={{ flex: 1 }} fullWidth={false}>
+                Cancelar
+              </AppButton>
+              <AppButton
                 onPress={saveCert}
                 loading={createCert.isPending || updateCert.isPending}
-                className="flex-1"
+                style={{ flex: 1 }}
+                fullWidth={false}
               >
                 Salvar
-              </Button>
+              </AppButton>
             </View>
           </View>
         </View>
@@ -678,22 +682,25 @@ export default function EditarPerfilScreen() {
             <Text className="text-lg font-bold text-foreground">
               {editingLang ? 'Editar Idioma' : 'Novo Idioma'}
             </Text>
-            <Input label="Idioma *" placeholder="Ex: Inglês, Espanhol" value={langName} onChangeText={setLangName} />
-            <Select label="Leitura" value={langReading} onChange={setLangReading} options={proficiencyOptions} />
+            <AppInput label="Idioma *" placeholder="Ex: Inglês, Espanhol" value={langName} onChangeText={setLangName} />
+            <AppSelect label="Leitura" value={langReading} onChange={setLangReading} options={proficiencyOptions} />
             <View className="h-2" />
-            <Select label="Escrita" value={langWriting} onChange={setLangWriting} options={proficiencyOptions} />
+            <AppSelect label="Escrita" value={langWriting} onChange={setLangWriting} options={proficiencyOptions} />
             <View className="h-2" />
-            <Select label="Fala" value={langSpeaking} onChange={setLangSpeaking} options={proficiencyOptions} />
+            <AppSelect label="Fala" value={langSpeaking} onChange={setLangSpeaking} options={proficiencyOptions} />
             <View className="h-2" />
-            <View className="flex-row gap-3">
-              <Button variant="outline" onPress={() => setLangModal(false)} className="flex-1">Cancelar</Button>
-              <Button
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <AppButton variant="outline" onPress={() => setLangModal(false)} style={{ flex: 1 }} fullWidth={false}>
+                Cancelar
+              </AppButton>
+              <AppButton
                 onPress={saveLang}
                 loading={createLang.isPending || updateLang.isPending}
-                className="flex-1"
+                style={{ flex: 1 }}
+                fullWidth={false}
               >
                 Salvar
-              </Button>
+              </AppButton>
             </View>
           </View>
         </View>

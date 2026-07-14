@@ -6,7 +6,7 @@ import { Check, X, Mail } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { AppButton } from '@/components/ui/AppButton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuizListSkeleton } from '@/components/ui/Skeletons';
 import { SimuladosAPI } from '@/api/simulados';
@@ -113,46 +113,42 @@ export default function ConvitesScreen() {
                 {formatRelative(item.created_at)}
               </Text>
               {item.status === 'pending' ? (
-                <View className="flex-row gap-2 mt-1">
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      size="sm"
-                      onPress={() =>
-                        respondMutation.mutate({
-                          quizId: item.quiz_id,
-                          inviteId: item.id,
-                          action: 'accept',
-                        })
-                      }
-                      loading={respondMutation.isPending}
-                      accessibilityLabel="Aceitar convite"
-                    >
-                      <View className="flex-row items-center justify-center gap-1">
-                        <Check size={14} color={colors.primaryForeground} />
-                        <Text className="text-primary-foreground font-semibold">Aceitar</Text>
-                      </View>
-                    </Button>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onPress={() =>
-                        respondMutation.mutate({
-                          quizId: item.quiz_id,
-                          inviteId: item.id,
-                          action: 'decline',
-                        })
-                      }
-                      loading={respondMutation.isPending}
-                      accessibilityLabel="Recusar convite"
-                    >
-                      <View className="flex-row items-center justify-center gap-1">
-                        <X size={14} color={colors.destructive} />
-                        <Text className="text-destructive font-semibold">Recusar</Text>
-                      </View>
-                    </Button>
-                  </View>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                  <AppButton
+                    size="sm"
+                    onPress={() =>
+                      respondMutation.mutate({
+                        quizId: item.quiz_id,
+                        inviteId: item.id,
+                        action: 'accept',
+                      })
+                    }
+                    loading={respondMutation.isPending}
+                    accessibilityLabel="Aceitar convite"
+                    icon={({ size, color }) => <Check size={size} color={color} />}
+                    style={{ flex: 1 }}
+                    fullWidth={false}
+                  >
+                    Aceitar
+                  </AppButton>
+                  <AppButton
+                    size="sm"
+                    variant="outline"
+                    onPress={() =>
+                      respondMutation.mutate({
+                        quizId: item.quiz_id,
+                        inviteId: item.id,
+                        action: 'decline',
+                      })
+                    }
+                    loading={respondMutation.isPending}
+                    accessibilityLabel="Recusar convite"
+                    icon={({ size, color }) => <X size={size} color={color} />}
+                    style={{ flex: 1 }}
+                    fullWidth={false}
+                  >
+                    Recusar
+                  </AppButton>
                 </View>
               ) : (
                 <Badge variant={item.status === 'accepted' ? 'success' : 'destructive'}>
