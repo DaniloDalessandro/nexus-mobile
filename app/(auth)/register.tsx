@@ -361,31 +361,21 @@ export default function RegisterScreen() {
               <>
                 <SectionHeader icon={<User size={14} color={colors.primary} />} label="Dados pessoais" colors={colors} />
 
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Controller control={control} name="first_name" render={({ field }) => (
-                      <AppInput label="Nome *" placeholder="João" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
-                    )} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Controller control={control} name="last_name" render={({ field }) => (
-                      <AppInput label="Sobrenome *" placeholder="Silva" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
-                    )} />
-                  </View>
-                </View>
+                <Controller control={control} name="first_name" render={({ field }) => (
+                  <AppInput label="Nome *" placeholder="João" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
+                )} />
 
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Controller control={control} name="cpf" render={({ field }) => (
-                      <AppInput label="CPF *" placeholder="000.000.000-00" keyboardType="numeric" value={field.value} onChangeText={(v) => field.onChange(maskCPF(v))} error={errors.cpf?.message} returnKeyType="next" />
-                    )} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Controller control={control} name="birth_date" render={({ field }) => (
-                      <AppInput label="Nascimento *" placeholder="DD/MM/AAAA" keyboardType="numeric" value={field.value} onChangeText={(v) => field.onChange(maskDate(v))} error={errors.birth_date?.message} returnKeyType="next" />
-                    )} />
-                  </View>
-                </View>
+                <Controller control={control} name="last_name" render={({ field }) => (
+                  <AppInput label="Sobrenome *" placeholder="Silva" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
+                )} />
+
+                <Controller control={control} name="cpf" render={({ field }) => (
+                  <AppInput label="CPF *" placeholder="000.000.000-00" keyboardType="numeric" value={field.value} onChangeText={(v) => field.onChange(maskCPF(v))} error={errors.cpf?.message} returnKeyType="next" />
+                )} />
+
+                <Controller control={control} name="birth_date" render={({ field }) => (
+                  <AppInput label="Nascimento *" placeholder="DD/MM/AAAA" keyboardType="numeric" value={field.value} onChangeText={(v) => field.onChange(maskDate(v))} error={errors.birth_date?.message} returnKeyType="next" />
+                )} />
 
                 <Controller control={control} name="email" render={({ field }) => (
                   <AppInput label="E-mail *" placeholder="seu@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={field.value} onChangeText={field.onChange} error={errors.email?.message} returnKeyType="next" />
@@ -395,18 +385,13 @@ export default function RegisterScreen() {
                   <AppInput label="Telefone *" placeholder="(00) 00000-0000" keyboardType="phone-pad" value={field.value} onChangeText={(v) => field.onChange(maskPhone(v))} error={errors.phone?.message} returnKeyType="next" />
                 )} />
 
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Controller control={control} name="password" render={({ field }) => (
-                      <AppInput label="Senha *" placeholder="Mínimo 8 caracteres" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.password?.message} returnKeyType="next" />
-                    )} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Controller control={control} name="confirm" render={({ field }) => (
-                      <AppInput label="Confirmar senha *" placeholder="Repita" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.confirm?.message} returnKeyType="next" />
-                    )} />
-                  </View>
-                </View>
+                <Controller control={control} name="password" render={({ field }) => (
+                  <AppInput label="Senha *" placeholder="Mínimo 8 caracteres" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.password?.message} returnKeyType="next" />
+                )} />
+
+                <Controller control={control} name="confirm" render={({ field }) => (
+                  <AppInput label="Confirmar senha *" placeholder="Repita a senha" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.confirm?.message} returnKeyType="done" />
+                )} />
 
                 <Controller control={control} name="state" render={({ field }) => (
                   <AppSelect label="Estado (UF)" options={statesOptions} value={field.value} onChange={field.onChange} placeholder="Selecione o estado" error={errors.state?.message} />
