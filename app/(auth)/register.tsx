@@ -386,13 +386,6 @@ export default function RegisterScreen() {
             {/* ── STEP 3: PERFIL ── */}
             {step === 3 && (
               <>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>
-                  Seu perfil
-                </Text>
-                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
-                  Opcional — nos ajuda a personalizar sua experiência.
-                </Text>
-
                 <Controller control={control} name="education_level" render={({ field }) => (
                   <Select
                     label="Nível de escolaridade"
