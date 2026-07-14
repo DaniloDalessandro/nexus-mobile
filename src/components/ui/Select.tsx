@@ -34,11 +34,11 @@ export function Select({ label, options, value, onChange, placeholder = 'Selecio
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderWidth: 1.5,
+          borderWidth: 1,
           borderColor: error ? colors.destructive : pressed ? colors.primary : colors.border,
-          borderRadius: 12,
-          paddingHorizontal: 14,
-          paddingVertical: 13,
+          borderRadius: 8,
+          paddingHorizontal: 12,
+          paddingVertical: 12,
           backgroundColor: colors.background,
           gap: 8,
         })}
@@ -47,7 +47,7 @@ export function Select({ label, options, value, onChange, placeholder = 'Selecio
       >
         <Text
           style={{
-            fontSize: 15,
+            fontSize: 16,
             color: selected ? colors.foreground : colors.mutedForeground,
             flex: 1,
           }}
@@ -139,7 +139,7 @@ export function Select({ label, options, value, onChange, placeholder = 'Selecio
                 >
                   <Text
                     style={{
-                      fontSize: 15,
+                      fontSize: 16,
                       color: item.value === value ? colors.primary : colors.foreground,
                       fontWeight: item.value === value ? '600' : '400',
                       flex: 1,

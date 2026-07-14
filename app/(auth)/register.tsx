@@ -317,13 +317,6 @@ export default function RegisterScreen() {
             {/* ── STEP 2: DADOS PESSOAIS ── */}
             {step === 2 && (
               <>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground, marginBottom: 2 }}>
-                  Dados pessoais
-                </Text>
-                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
-                  Opcional — você pode preencher depois no perfil.
-                </Text>
-
                 <Controller control={control} name="cpf" render={({ field }) => (
                   <Input
                     label="CPF"
@@ -484,16 +477,6 @@ export default function RegisterScreen() {
                 </Pressable>
               )}
 
-              {step > 1 && step < 3 && (
-                <Pressable
-                  onPress={() => setStep((s) => s + 1)}
-                  style={({ pressed }) => ({ alignItems: 'center', paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}
-                >
-                  <Text style={{ fontSize: 14, color: colors.mutedForeground, fontWeight: '500' }}>
-                    Pular esta etapa
-                  </Text>
-                </Pressable>
-              )}
             </View>
 
             {step === 1 && (
