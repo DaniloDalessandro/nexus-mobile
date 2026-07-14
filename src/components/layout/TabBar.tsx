@@ -92,7 +92,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               justifyContent: 'center',
               gap: 2,
               paddingVertical: 6,
-              paddingHorizontal: 4,
+              paddingHorizontal: 2,
               position: 'relative',
             }}
           >
@@ -136,6 +136,8 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
             <Text
               style={{ fontSize: 10, fontWeight: '600', color, includeFontPadding: false }}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
             >
               {label}
             </Text>
