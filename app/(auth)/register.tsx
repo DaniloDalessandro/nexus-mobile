@@ -212,86 +212,83 @@ export default function RegisterScreen() {
           colors={GRAD_DEEP}
           start={{ x: 0.16, y: 1 }}
           end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 14, paddingHorizontal: 18, paddingBottom: 20 }}
+          style={{ paddingTop: insets.top + 14, paddingHorizontal: 18, paddingBottom: 24 }}
         >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-              <Pressable
-                onPress={goBack}
-                style={({ pressed }) => ({
-                  width: 38, height: 38, borderRadius: 11,
-                  borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-                  backgroundColor: 'rgba(255,255,255,0.12)',
-                  alignItems: 'center', justifyContent: 'center',
-                  opacity: pressed ? 0.7 : 1,
-                })}
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-              >
-                <ArrowLeft size={18} color="white" />
-              </Pressable>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
-                  Criar conta
-                </Text>
-                <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
-                  Etapa {step} de {STEPS.length}
-                </Text>
-              </View>
-            </View>
-
-            {/* Step indicator */}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {STEPS.map((s, i) => {
-                const n = i + 1;
-                const done = step > n;
-                const active = step === n;
-                return (
-                  <View key={s.label} style={{ flex: 1, gap: 6 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <View style={{
-                        width: 24, height: 24, borderRadius: 12,
-                        backgroundColor: done ? 'rgba(255,255,255,0.9)' : active ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.1)',
-                        borderWidth: active ? 2 : 0,
-                        borderColor: 'rgba(255,255,255,0.7)',
-                        alignItems: 'center', justifyContent: 'center',
-                      }}>
-                        {done
-                          ? <Check size={13} color="#6b38f2" strokeWidth={2.5} />
-                          : <Text style={{ fontSize: 11, fontWeight: '700', color: active ? '#fff' : 'rgba(255,255,255,0.5)' }}>{n}</Text>
-                        }
-                      </View>
-                      <Text style={{ fontSize: 11, fontWeight: active ? '700' : '500', color: active ? '#fff' : 'rgba(255,255,255,0.55)' }}>
-                        {s.label}
-                      </Text>
-                    </View>
-                    {/* Progress bar */}
-                    <View style={{ height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
-                      <View style={{
-                        height: '100%',
-                        borderRadius: 2,
-                        width: done ? '100%' : active ? '50%' : '0%',
-                        backgroundColor: done ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.6)',
-                      }} />
-                    </View>
-                  </View>
-                );
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Pressable
+              onPress={goBack}
+              style={({ pressed }) => ({
+                width: 38, height: 38, borderRadius: 11,
+                borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+                backgroundColor: 'rgba(255,255,255,0.12)',
+                alignItems: 'center', justifyContent: 'center',
+                opacity: pressed ? 0.7 : 1,
               })}
+              accessibilityRole="button"
+              accessibilityLabel="Voltar"
+            >
+              <ArrowLeft size={18} color="white" />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
+                Criar conta
+              </Text>
+              <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
+                Etapa {step} de {STEPS.length}
+              </Text>
             </View>
-          </LinearGradient>
+          </View>
+        </LinearGradient>
       </Animated.View>
 
       {/* KAV envolve apenas o form card */}
       <KeyboardAvoidingView
-        style={{ flex: 1, marginTop: -10 }}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Form card */}
-        <Animated.View style={[{ flex: 1, backgroundColor: colors.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 16 }, formStyle]}>
+        <Animated.View style={[{ flex: 1, backgroundColor: colors.card, shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 8 }, formStyle]}>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40, gap: 14 }}
+            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 40, gap: 14 }}
           >
+            {/* ── STEP INDICATOR ── */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+              {STEPS.map((s, i) => {
+                const n = i + 1;
+                const done = step > n;
+                const active = step === n;
+                const isLast = i === STEPS.length - 1;
+                return (
+                  <View key={s.label} style={{ flexDirection: 'row', alignItems: 'center', flex: isLast ? 0 : 1 }}>
+                    {/* Circle + label */}
+                    <View style={{ alignItems: 'center', gap: 4 }}>
+                      <View style={{
+                        width: 32, height: 32, borderRadius: 16,
+                        alignItems: 'center', justifyContent: 'center',
+                        backgroundColor: done ? '#4338ca' : active ? '#4338ca' : colors.border,
+                        borderWidth: active && !done ? 2 : 0,
+                        borderColor: '#4338ca',
+                      }}>
+                        {done
+                          ? <Check size={15} color="white" strokeWidth={2.5} />
+                          : <Text style={{ fontSize: 13, fontWeight: '700', color: active ? 'white' : colors.mutedForeground }}>{n}</Text>
+                        }
+                      </View>
+                      <Text style={{ fontSize: 11, fontWeight: active || done ? '700' : '400', color: active || done ? colors.primary : colors.mutedForeground }}>
+                        {s.label}
+                      </Text>
+                    </View>
+                    {/* Connector line */}
+                    {!isLast && (
+                      <View style={{ flex: 1, height: 2, marginHorizontal: 6, marginBottom: 16, borderRadius: 1, backgroundColor: done ? '#4338ca' : colors.border }} />
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+
             {/* ── STEP 1: CONTA ── */}
             {step === 1 && (
               <>
