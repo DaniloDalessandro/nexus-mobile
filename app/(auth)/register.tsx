@@ -14,8 +14,8 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, Check, User, MapPin, Smile } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppSelect } from '@/components/ui/AppSelect';
 import { Switch } from '@/components/ui/Switch';
 import { register } from '@/api/auth';
 import { registerSchema } from '@/utils/validation';
@@ -293,23 +293,23 @@ export default function RegisterScreen() {
             {step === 1 && (
               <>
                 <Controller control={control} name="first_name" render={({ field }) => (
-                  <Input label="Nome" placeholder="Seu nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Nome" placeholder="Seu nome" value={field.value} onChangeText={field.onChange} error={errors.first_name?.message} autoCapitalize="words" returnKeyType="next" />
                 )} />
 
                 <Controller control={control} name="last_name" render={({ field }) => (
-                  <Input label="Sobrenome" placeholder="Seu sobrenome" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Sobrenome" placeholder="Seu sobrenome" value={field.value} onChangeText={field.onChange} error={errors.last_name?.message} autoCapitalize="words" returnKeyType="next" />
                 )} />
 
                 <Controller control={control} name="email" render={({ field }) => (
-                  <Input label="E-mail" placeholder="seu@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={field.value} onChangeText={field.onChange} error={errors.email?.message} returnKeyType="next" />
+                  <AppInput label="E-mail" placeholder="seu@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" value={field.value} onChangeText={field.onChange} error={errors.email?.message} returnKeyType="next" />
                 )} />
 
                 <Controller control={control} name="password" render={({ field }) => (
-                  <Input label="Senha" placeholder="Mínimo 8 caracteres" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.password?.message} returnKeyType="next" />
+                  <AppInput label="Senha" placeholder="Mínimo 8 caracteres" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.password?.message} returnKeyType="next" />
                 )} />
 
                 <Controller control={control} name="confirm" render={({ field }) => (
-                  <Input label="Confirmar senha" placeholder="Repita a senha" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.confirm?.message} returnKeyType="done" />
+                  <AppInput label="Confirmar senha" placeholder="Repita a senha" secureTextEntry autoComplete="new-password" value={field.value} onChangeText={field.onChange} error={errors.confirm?.message} returnKeyType="done" />
                 )} />
               </>
             )}
@@ -318,7 +318,7 @@ export default function RegisterScreen() {
             {step === 2 && (
               <>
                 <Controller control={control} name="cpf" render={({ field }) => (
-                  <Input
+                  <AppInput
                     label="CPF"
                     placeholder="000.000.000-00"
                     keyboardType="numeric"
@@ -330,7 +330,7 @@ export default function RegisterScreen() {
                 )} />
 
                 <Controller control={control} name="phone" render={({ field }) => (
-                  <Input
+                  <AppInput
                     label="Telefone"
                     placeholder="(00) 00000-0000"
                     keyboardType="phone-pad"
@@ -342,7 +342,7 @@ export default function RegisterScreen() {
                 )} />
 
                 <Controller control={control} name="birth_date" render={({ field }) => (
-                  <Input
+                  <AppInput
                     label="Data de nascimento"
                     placeholder="DD/MM/AAAA"
                     keyboardType="numeric"
@@ -354,7 +354,7 @@ export default function RegisterScreen() {
                 )} />
 
                 <Controller control={control} name="state" render={({ field }) => (
-                  <Select
+                  <AppSelect
                     label="Estado (UF)"
                     options={statesOptions}
                     value={field.value}
@@ -365,7 +365,7 @@ export default function RegisterScreen() {
                 )} />
 
                 <Controller control={control} name="city" render={({ field }) => (
-                  <Select
+                  <AppSelect
                     label="Cidade"
                     options={citiesOptions}
                     value={field.value}
@@ -387,7 +387,7 @@ export default function RegisterScreen() {
             {step === 3 && (
               <>
                 <Controller control={control} name="education_level" render={({ field }) => (
-                  <Select
+                  <AppSelect
                     label="Nível de escolaridade"
                     options={EDUCATION_OPTIONS}
                     value={field.value}
@@ -398,7 +398,7 @@ export default function RegisterScreen() {
                 )} />
 
                 <Controller control={control} name="raca_cor" render={({ field }) => (
-                  <Select
+                  <AppSelect
                     label="Raça / cor"
                     options={RACA_OPTIONS}
                     value={field.value}

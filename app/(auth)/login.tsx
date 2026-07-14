@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   View,
   Text,
-  TextInput,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -16,8 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Brain, ArrowRight } from 'lucide-react-native';
-import { Input } from '@/components/ui/Input';
+import { Brain } from 'lucide-react-native';
+import { AppInput, AppPasswordInput } from '@/components/ui/AppInput';
 import { login } from '@/api/auth';
 import { loginSchema } from '@/utils/validation';
 import { getApiHost } from '@/api/client';
@@ -41,7 +40,6 @@ type FormData = z.infer<typeof loginSchema>;
 export default function LoginScreen() {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
-  const [showPassword, setShowPassword] = useState(false);
 
   // Animation values — set via useEffect to ensure they fire correctly on Android
   const logoScale = useSharedValue(0.7);
@@ -105,7 +103,7 @@ export default function LoginScreen() {
     try {
       await login(data.email, data.password);
       router.replace('/(tabs)');
-    } catch (err: any) {
+    } catch {
       toastError('Erro ao fazer login', 'Verifique suas credenciais e tente novamente');
     }
   };
@@ -207,186 +205,87 @@ export default function LoginScreen() {
             </Text>
 
             {/* Email field */}
-            <Animated.View style={[field1Style, { marginBottom: 16 }]}>
-              <Controller
-                control={control}
-                name="email"
-                render={({ field: { onChange, value } }) => (
-                  <Input
-                    label="E-mail"
-                    placeholder="seu@email.com"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    value={value}
-                    onChangeText={onChange}
-                    error={errors.email?.message}
-                  />
-                )}
-              />
+            <Animated.View style={[field1Style, { marginBottom: 12 }]}>
+              <Controller control={control} name="email" render={({ field: { onChange, value } }) => (
+                <AppInput
+                  label="E-mail"
+                  placeholder="seu@email.com"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  value={value}
+                  onChangeText={onChange}
+                  error={errors.email?.message}
+                />
+              )} />
             </Animated.View>
 
             {/* Password field */}
-            <Animated.View style={[field2Style, { marginBottom: 28 }]}>
-              <Controller
-                control={control}
-                name="password"
-                render={({ field: { onChange, value } }) => (
-                  <View style={{ gap: 6 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 14, fontWeight: '500', color: colors.foreground }}>
-                        Senha
-                      </Text>
-                      <Link href="/(auth)/forgot-password" asChild>
-                        <Pressable hitSlop={8}>
-                          <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>
-                            Esqueceu a senha?
-                          </Text>
-                        </Pressable>
-                      </Link>
-                    </View>
-                    <View>
-                      <TextInput
-                        placeholder="••••••••"
-                        placeholderTextColor={colors.mutedForeground}
-                        secureTextEntry={!showPassword}
-                        autoComplete="password"
-                        value={value}
-                        onChangeText={onChange}
-                        style={{
-                          borderWidth: 1.5,
-                          borderColor: errors.password ? colors.destructive : colors.border,
-                          borderRadius: 12,
-                          paddingHorizontal: 16,
-                          paddingVertical: 13,
-                          fontSize: 16,
-                          color: colors.foreground,
-                          backgroundColor: colors.background,
-                          paddingRight: 50,
-                        }}
-                      />
-                      <Pressable
-                        onPress={() => setShowPassword(v => !v)}
-                        style={{ position: 'absolute', right: 14, top: 12, padding: 4 }}
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                      >
-                        {showPassword
-                          ? <EyeOff size={20} color={colors.mutedForeground} />
-                          : <Eye size={20} color={colors.mutedForeground} />}
-                      </Pressable>
-                    </View>
-                    {errors.password && (
-                      <Text style={{ fontSize: 12, color: colors.destructive }}>
-                        {errors.password.message}
-                      </Text>
-                    )}
-                  </View>
-                )}
-              />
+            <Animated.View style={[field2Style, { marginBottom: 6 }]}>
+              <Controller control={control} name="password" render={({ field: { onChange, value } }) => (
+                <AppPasswordInput
+                  label="Senha"
+                  value={value}
+                  onChangeText={onChange}
+                  error={errors.password?.message}
+                />
+              )} />
             </Animated.View>
 
-            {/* Submit button — TouchableOpacity for reliable Android rendering */}
-            <Animated.View style={btnStyle}>
+            {/* Esqueceu a senha */}
+            <Link href="/(auth)/forgot-password" asChild>
+              <Pressable hitSlop={8} style={{ alignSelf: 'flex-end', marginBottom: 28 }}>
+                <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>Esqueceu a senha?</Text>
+              </Pressable>
+            </Link>
+
+            <Animated.View style={[btnStyle, { gap: 12 }]}>
+              {/* Entrar — sem seta */}
               <TouchableOpacity
                 onPress={handleSubmit(onSubmit)}
                 disabled={isSubmitting}
                 activeOpacity={0.82}
                 accessibilityRole="button"
                 accessibilityLabel="Entrar"
-                style={{
-                  backgroundColor: colors.primary,
-                  borderRadius: 16,
-                  height: 56,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexDirection: 'row',
-                  gap: 10,
-                  marginBottom: 20,
-                }}
+                style={{ backgroundColor: colors.primary, borderRadius: 12, height: 52, alignItems: 'center', justifyContent: 'center' }}
               >
-                {isSubmitting ? (
-                  <ActivityIndicator color="white" size="small" />
-                ) : (
-                  <>
-                    <Text style={{ color: 'white', fontWeight: '800', fontSize: 16, letterSpacing: 0.2 }}>
-                      Entrar
-                    </Text>
-                    <View
-                      style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 14,
-                        backgroundColor: 'rgba(255,255,255,0.22)',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <ArrowRight size={16} color="white" />
-                    </View>
-                  </>
-                )}
+                {isSubmitting
+                  ? <ActivityIndicator color="white" size="small" />
+                  : <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>Entrar</Text>
+                }
               </TouchableOpacity>
 
-              {/* Google sign-in */}
+              {/* Google */}
               <TouchableOpacity
                 onPress={handleGoogleLogin}
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="Entrar com Google"
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 12,
-                  borderWidth: 1.5,
-                  borderColor: colors.border,
-                  borderRadius: 16,
-                  height: 52,
-                  backgroundColor: colors.card,
-                  marginBottom: 20,
-                }}
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, borderWidth: 1.5, borderColor: colors.border, borderRadius: 12, height: 52, backgroundColor: colors.card }}
               >
-                {/* Google G badge */}
-                <View style={{
-                  width: 26, height: 26, borderRadius: 13,
-                  backgroundColor: '#4285F4',
-                  alignItems: 'center', justifyContent: 'center',
-                }}>
+                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#4285F4', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 14, fontWeight: '900', color: 'white', lineHeight: 18 }}>G</Text>
                 </View>
-                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>
-                  Entrar com Google
-                </Text>
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>Entrar com Google</Text>
               </TouchableOpacity>
 
               {/* Divider */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
                 <Text style={{ fontSize: 12, color: colors.mutedForeground }}>ou</Text>
                 <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
               </View>
 
-              {/* Register link */}
+              {/* Criar conta */}
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 }}>
-                <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>
-                  Não tem conta?
-                </Text>
+                <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Não tem conta?</Text>
                 <Link href="/(auth)/register" asChild>
                   <Pressable
                     accessibilityRole="link"
-                    style={({ pressed }) => ({
-                      paddingHorizontal: 8,
-                      paddingVertical: 6,
-                      borderRadius: 8,
-                      backgroundColor: pressed ? `${colors.primary}12` : 'transparent',
-                    })}
                     hitSlop={8}
+                    style={({ pressed }) => ({ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, backgroundColor: pressed ? `${colors.primary}12` : 'transparent' })}
                   >
-                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>
-                      Criar conta
-                    </Text>
+                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>Criar conta</Text>
                   </Pressable>
                 </Link>
               </View>

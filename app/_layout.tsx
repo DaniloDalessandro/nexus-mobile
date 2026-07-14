@@ -12,6 +12,8 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { PaperProvider, Portal } from 'react-native-paper';
+import { PaperLightTheme, PaperDarkTheme } from '@/constants/paperTheme';
 import '../global.css';
 
 // Mapeia deep links do scheme nexusai:// para rotas internas
@@ -107,6 +109,8 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView className="flex-1">
+      <PaperProvider theme={isDark ? PaperDarkTheme : PaperLightTheme}>
+        <Portal.Host>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <BottomSheetModalProvider>
@@ -126,6 +130,8 @@ export default function RootLayout() {
           <StatusBar style={isDark ? 'light' : 'dark'} />
         </QueryClientProvider>
       </SafeAreaProvider>
+        </Portal.Host>
+      </PaperProvider>
     </GestureHandlerRootView>
   );
 }
