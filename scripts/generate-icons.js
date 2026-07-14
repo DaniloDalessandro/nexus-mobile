@@ -8,16 +8,16 @@ const mainSvg = `<svg width="192" height="192" viewBox="0 0 192 192" xmlns="http
   <rect width="192" height="192" fill="#4338ca"/>
   <g transform="translate(96, 96) scale(0.62)">
     <path d="M-150,-80 C-170,-120 -130,-180 -70,-170 C-50,-210 50,-210 70,-170 C130,-180 170,-120 150,-80 C200,-40 180,60 120,80 C100,140 20,160 -40,140 C-80,160 -140,120 -120,80 C-180,60 -200,-40 -150,-80 Z" fill="#ffffff" opacity="0.95"/>
-    <circle cx="-60" cy="-30" r="10" fill="#818cf8"/>
-    <circle cx="60" cy="-30" r="10" fill="#818cf8"/>
-    <circle cx="-30" cy="20" r="10" fill="#818cf8"/>
-    <circle cx="30" cy="20" r="10" fill="#818cf8"/>
-    <circle cx="0" cy="-60" r="10" fill="#818cf8"/>
-    <line x1="-60" y1="-30" x2="0" y2="-60" stroke="#818cf8" stroke-width="5" opacity="0.6"/>
-    <line x1="60" y1="-30" x2="0" y2="-60" stroke="#818cf8" stroke-width="5" opacity="0.6"/>
-    <line x1="-60" y1="-30" x2="-30" y2="20" stroke="#818cf8" stroke-width="5" opacity="0.6"/>
-    <line x1="60" y1="-30" x2="30" y2="20" stroke="#818cf8" stroke-width="5" opacity="0.6"/>
-    <line x1="-30" y1="20" x2="30" y2="20" stroke="#818cf8" stroke-width="5" opacity="0.6"/>
+    <circle cx="-60" cy="-30" r="10" fill="#a5b4fc"/>
+    <circle cx="60" cy="-30" r="10" fill="#a5b4fc"/>
+    <circle cx="-30" cy="20" r="10" fill="#a5b4fc"/>
+    <circle cx="30" cy="20" r="10" fill="#a5b4fc"/>
+    <circle cx="0" cy="-60" r="10" fill="#a5b4fc"/>
+    <line x1="-60" y1="-30" x2="0" y2="-60" stroke="#a5b4fc" stroke-width="5" opacity="0.7"/>
+    <line x1="60" y1="-30" x2="0" y2="-60" stroke="#a5b4fc" stroke-width="5" opacity="0.7"/>
+    <line x1="-60" y1="-30" x2="-30" y2="20" stroke="#a5b4fc" stroke-width="5" opacity="0.7"/>
+    <line x1="60" y1="-30" x2="30" y2="20" stroke="#a5b4fc" stroke-width="5" opacity="0.7"/>
+    <line x1="-30" y1="20" x2="30" y2="20" stroke="#a5b4fc" stroke-width="5" opacity="0.7"/>
   </g>
 </svg>`;
 
@@ -26,16 +26,16 @@ const svg = Buffer.from(mainSvg);
 const fgSvg = `<svg width="432" height="432" viewBox="0 0 432 432" xmlns="http://www.w3.org/2000/svg">
   <g transform="translate(216, 216) scale(0.65)">
     <path d="M-150,-80 C-170,-120 -130,-180 -70,-170 C-50,-210 50,-210 70,-170 C130,-180 170,-120 150,-80 C200,-40 180,60 120,80 C100,140 20,160 -40,140 C-80,160 -140,120 -120,80 C-180,60 -200,-40 -150,-80 Z" fill="#ffffff" opacity="0.95"/>
-    <circle cx="-60" cy="-30" r="8" fill="#4338ca"/>
-    <circle cx="60" cy="-30" r="8" fill="#4338ca"/>
-    <circle cx="-30" cy="20" r="8" fill="#4338ca"/>
-    <circle cx="30" cy="20" r="8" fill="#4338ca"/>
-    <circle cx="0" cy="-60" r="8" fill="#4338ca"/>
-    <line x1="-60" y1="-30" x2="0" y2="-60" stroke="#4338ca" stroke-width="4" opacity="0.4"/>
-    <line x1="60" y1="-30" x2="0" y2="-60" stroke="#4338ca" stroke-width="4" opacity="0.4"/>
-    <line x1="-60" y1="-30" x2="-30" y2="20" stroke="#4338ca" stroke-width="4" opacity="0.4"/>
-    <line x1="60" y1="-30" x2="30" y2="20" stroke="#4338ca" stroke-width="4" opacity="0.4"/>
-    <line x1="-30" y1="20" x2="30" y2="20" stroke="#4338ca" stroke-width="4" opacity="0.4"/>
+    <circle cx="-60" cy="-30" r="8" fill="#a5b4fc"/>
+    <circle cx="60" cy="-30" r="8" fill="#a5b4fc"/>
+    <circle cx="-30" cy="20" r="8" fill="#a5b4fc"/>
+    <circle cx="30" cy="20" r="8" fill="#a5b4fc"/>
+    <circle cx="0" cy="-60" r="8" fill="#a5b4fc"/>
+    <line x1="-60" y1="-30" x2="0" y2="-60" stroke="#a5b4fc" stroke-width="4" opacity="0.7"/>
+    <line x1="60" y1="-30" x2="0" y2="-60" stroke="#a5b4fc" stroke-width="4" opacity="0.7"/>
+    <line x1="-60" y1="-30" x2="-30" y2="20" stroke="#a5b4fc" stroke-width="4" opacity="0.7"/>
+    <line x1="60" y1="-30" x2="30" y2="20" stroke="#a5b4fc" stroke-width="4" opacity="0.7"/>
+    <line x1="-30" y1="20" x2="30" y2="20" stroke="#a5b4fc" stroke-width="4" opacity="0.7"/>
   </g>
 </svg>`;
 

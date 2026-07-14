@@ -142,31 +142,6 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
             </Text>
           )}
 
-          {/* Discipline tags */}
-          {!compact && (quiz.disciplines ?? []).length > 0 && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 8 }}>
-              {(quiz.disciplines ?? []).slice(0, 3).map((d) => (
-                <View
-                  key={d.discipline_id}
-                  style={{
-                    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-                    backgroundColor: `${colors.primary}0D`,
-                    borderWidth: 1, borderColor: `${colors.primary}25`,
-                  }}
-                >
-                  <Text style={{ fontSize: 11, color: colors.mutedForeground, fontWeight: '500' }}>
-                    {d.discipline_name} ({d.question_count})
-                  </Text>
-                </View>
-              ))}
-              {(quiz.disciplines ?? []).length > 3 && (
-                <Text style={{ fontSize: 11, color: colors.mutedForeground, alignSelf: 'center', fontWeight: '600' }}>
-                  +{(quiz.disciplines ?? []).length - 3}
-                </Text>
-              )}
-            </View>
-          )}
-
           {/* Meta row */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 13 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
