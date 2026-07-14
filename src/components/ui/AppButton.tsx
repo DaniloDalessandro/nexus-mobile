@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Button as PaperButton, ActivityIndicator } from 'react-native-paper';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
@@ -16,6 +16,7 @@ interface AppButtonProps {
   icon?: string; // nome do ícone Material Design
   accessibilityLabel?: string;
   fullWidth?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 const HEIGHT: Record<Size, number> = { sm: 36, md: 48, lg: 56 };
@@ -31,6 +32,7 @@ export function AppButton({
   icon,
   accessibilityLabel,
   fullWidth = true,
+  style,
 }: AppButtonProps) {
   const { colors } = useColorScheme();
   const isDisabled = disabled || loading;
@@ -57,6 +59,7 @@ export function AppButton({
         { height, borderRadius: 12 },
         fullWidth && styles.fullWidth,
         variant === 'destructive' && { backgroundColor: colors.destructive },
+        style,
       ]}
       contentStyle={{ height, flexDirection: 'row', alignItems: 'center' }}
       labelStyle={{ fontSize, fontWeight: '700', letterSpacing: 0.1 }}
