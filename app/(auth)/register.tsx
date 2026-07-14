@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, Check, User, MapPin, Smile } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Check, User, MapPin, Smile, GraduationCap, Award, Globe, Briefcase } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppSelect } from '@/components/ui/AppSelect';
@@ -91,10 +91,38 @@ function parseDateToISO(v: string): string | undefined {
   return undefined;
 }
 
+const FORMATION_LEVEL_OPTIONS = [
+  { label: 'Ensino Médio', value: 'ensino_medio' },
+  { label: 'Técnico', value: 'tecnico' },
+  { label: 'Graduação', value: 'graduacao' },
+  { label: 'Especialização', value: 'especializacao' },
+  { label: 'Mestrado', value: 'mestrado' },
+  { label: 'Doutorado', value: 'doutorado' },
+];
+const FORMATION_STATUS_OPTIONS = [
+  { label: 'Em andamento', value: 'em_andamento' },
+  { label: 'Concluído', value: 'concluido' },
+  { label: 'Trancado', value: 'trancado' },
+  { label: 'Abandonado', value: 'abandonado' },
+];
+const FORMATION_MODALITY_OPTIONS = [
+  { label: 'Presencial', value: 'presencial' },
+  { label: 'Semipresencial', value: 'semipresencial' },
+  { label: 'EAD', value: 'ead' },
+];
+const LANGUAGE_LEVEL_OPTIONS = [
+  { label: 'Básico', value: 'basico' },
+  { label: 'Intermediário', value: 'intermediario' },
+  { label: 'Avançado', value: 'avancado' },
+  { label: 'Fluente', value: 'fluente' },
+  { label: 'Nativo', value: 'nativo' },
+];
+
 const STEPS = [
   { label: 'Conta', icon: User },
   { label: 'Dados', icon: MapPin },
   { label: 'Perfil', icon: Smile },
+  { label: 'Extras', icon: GraduationCap },
 ];
 
 export default function RegisterScreen() {
@@ -133,6 +161,11 @@ export default function RegisterScreen() {
     },
   });
 
+  const [academic, setAcademic] = useState({ institution: '', course_name: '', level: '', status: 'em_andamento', modality: 'presencial' });
+  const [certification, setCertification] = useState({ name: '', issuing_institution: '', obtained_date: '' });
+  const [language, setLanguage] = useState({ language: '', reading_level: 'basico', writing_level: 'basico', speaking_level: 'basico' });
+  const [professional, setProfessional] = useState({ current_position: '', years_experience: '', main_area: '', specialization_area: '' });
+
   const [statesOptions, setStatesOptions] = useState(STATES_FALLBACK);
   const [citiesOptions, setCitiesOptions] = useState<{ label: string; value: string }[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
@@ -167,7 +200,7 @@ export default function RegisterScreen() {
       const ok = await trigger(step1Fields);
       if (!ok) return;
     }
-    setStep((s) => Math.min(s + 1, 3));
+    setStep((s) => Math.min(s + 1, 4));
   };
 
   const goBack = () => {
@@ -180,6 +213,22 @@ export default function RegisterScreen() {
       const cpfClean = data.cpf?.replace(/\D/g, '') || undefined;
       const phoneClean = data.phone?.replace(/\D/g, '') || undefined;
       const birthISO = data.birth_date ? parseDateToISO(data.birth_date) : undefined;
+
+      const academicFormations = academic.institution && academic.course_name && academic.level
+        ? [{ institution: academic.institution, course_name: academic.course_name, level: academic.level, status: academic.status, modality: academic.modality, start_date: new Date().toISOString().split('T')[0], end_date: null }]
+        : [];
+
+      const certifications = certification.name && certification.issuing_institution && certification.obtained_date
+        ? [{ name: certification.name, issuing_institution: certification.issuing_institution, obtained_date: parseDateToISO(certification.obtained_date) || certification.obtained_date, expiry_date: null }]
+        : [];
+
+      const languages = language.language
+        ? [{ language: language.language, reading_level: language.reading_level, writing_level: language.writing_level, speaking_level: language.speaking_level }]
+        : [];
+
+      const prof = professional.current_position || professional.years_experience || professional.main_area
+        ? { current_position: professional.current_position || undefined, years_experience: professional.years_experience ? Number(professional.years_experience) : undefined, main_area: professional.main_area || undefined, specialization_area: professional.specialization_area || undefined }
+        : undefined;
 
       await register({
         first_name: data.first_name,
@@ -197,7 +246,11 @@ export default function RegisterScreen() {
         is_jurado: data.is_jurado ?? false,
         is_military: data.is_military ?? false,
         pcd: data.pcd ?? false,
-      });
+        academic_formations: academicFormations,
+        certifications,
+        languages,
+        ...(prof && { professional: prof }),
+      } as any);
 
       router.replace('/(tabs)');
     } catch (err: any) {
@@ -435,9 +488,72 @@ export default function RegisterScreen() {
               </>
             )}
 
+            {/* ── STEP 4: DADOS COMPLEMENTARES ── */}
+            {step === 4 && (
+              <>
+                {/* Formação Acadêmica */}
+                <View style={{ gap: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <GraduationCap size={17} color={colors.primary} strokeWidth={2} />
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>Formação Acadêmica</Text>
+                    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>(opcional)</Text>
+                  </View>
+                  <AppInput label="Instituição" placeholder="Ex: USP, UFMG..." value={academic.institution} onChangeText={(v) => setAcademic((a) => ({ ...a, institution: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Nome do curso" placeholder="Ex: Direito, Administração..." value={academic.course_name} onChangeText={(v) => setAcademic((a) => ({ ...a, course_name: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppSelect label="Nível" options={FORMATION_LEVEL_OPTIONS} value={academic.level} onChange={(v) => setAcademic((a) => ({ ...a, level: v }))} placeholder="Selecione o nível" />
+                  <AppSelect label="Situação" options={FORMATION_STATUS_OPTIONS} value={academic.status} onChange={(v) => setAcademic((a) => ({ ...a, status: v }))} placeholder="Selecione" />
+                  <AppSelect label="Modalidade" options={FORMATION_MODALITY_OPTIONS} value={academic.modality} onChange={(v) => setAcademic((a) => ({ ...a, modality: v }))} placeholder="Selecione" />
+                </View>
+
+                <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+
+                {/* Certificação */}
+                <View style={{ gap: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Award size={17} color={colors.primary} strokeWidth={2} />
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>Certificação</Text>
+                    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>(opcional)</Text>
+                  </View>
+                  <AppInput label="Nome da certificação" placeholder="Ex: OAB, CRC, PMP..." value={certification.name} onChangeText={(v) => setCertification((c) => ({ ...c, name: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Instituição emissora" placeholder="Ex: CFO, PMI..." value={certification.issuing_institution} onChangeText={(v) => setCertification((c) => ({ ...c, issuing_institution: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Data de obtenção" placeholder="DD/MM/AAAA" keyboardType="numeric" value={certification.obtained_date} onChangeText={(v) => setCertification((c) => ({ ...c, obtained_date: maskDate(v) }))} returnKeyType="next" />
+                </View>
+
+                <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+
+                {/* Idioma */}
+                <View style={{ gap: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Globe size={17} color={colors.primary} strokeWidth={2} />
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>Idioma</Text>
+                    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>(opcional)</Text>
+                  </View>
+                  <AppInput label="Idioma" placeholder="Ex: Inglês, Espanhol..." value={language.language} onChangeText={(v) => setLanguage((l) => ({ ...l, language: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppSelect label="Leitura" options={LANGUAGE_LEVEL_OPTIONS} value={language.reading_level} onChange={(v) => setLanguage((l) => ({ ...l, reading_level: v }))} placeholder="Selecione" />
+                  <AppSelect label="Escrita" options={LANGUAGE_LEVEL_OPTIONS} value={language.writing_level} onChange={(v) => setLanguage((l) => ({ ...l, writing_level: v }))} placeholder="Selecione" />
+                  <AppSelect label="Conversação" options={LANGUAGE_LEVEL_OPTIONS} value={language.speaking_level} onChange={(v) => setLanguage((l) => ({ ...l, speaking_level: v }))} placeholder="Selecione" />
+                </View>
+
+                <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+
+                {/* Perfil Profissional */}
+                <View style={{ gap: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Briefcase size={17} color={colors.primary} strokeWidth={2} />
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>Perfil Profissional</Text>
+                    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>(opcional)</Text>
+                  </View>
+                  <AppInput label="Cargo atual" placeholder="Ex: Analista, Advogado..." value={professional.current_position} onChangeText={(v) => setProfessional((p) => ({ ...p, current_position: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Área principal" placeholder="Ex: Direito, TI, Saúde..." value={professional.main_area} onChangeText={(v) => setProfessional((p) => ({ ...p, main_area: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Área de especialização" placeholder="Ex: Direito Tributário..." value={professional.specialization_area} onChangeText={(v) => setProfessional((p) => ({ ...p, specialization_area: v }))} autoCapitalize="words" returnKeyType="next" />
+                  <AppInput label="Anos de experiência" placeholder="Ex: 5" keyboardType="numeric" value={professional.years_experience} onChangeText={(v) => setProfessional((p) => ({ ...p, years_experience: v.replace(/\D/g, '') }))} returnKeyType="done" />
+                </View>
+              </>
+            )}
+
             {/* CTA buttons */}
             <View style={{ gap: 10, marginTop: 8 }}>
-              {step < 3 ? (
+              {step < 4 ? (
                 <TouchableOpacity onPress={goNext} activeOpacity={0.88} style={{ borderRadius: 14, overflow: 'hidden' }}>
                   <LinearGradient
                     colors={GRAD_BRAND}
