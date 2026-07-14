@@ -12,12 +12,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight, Check, User, MapPin, Smile } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, Check, User, MapPin, Smile, GraduationCap } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppSelect } from '@/components/ui/AppSelect';
 import { Switch } from '@/components/ui/Switch';
 import { register } from '@/api/auth';
+import { ProfileAPI } from '@/api/profile';
 import { registerSchema } from '@/utils/validation';
 import { toastError } from '@/components/ui/Toast';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -53,6 +54,36 @@ const RACA_OPTIONS = [
   { label: 'Amarelo', value: 'amarelo' },
   { label: 'Indígena', value: 'indigena' },
 ];
+
+const FORMATION_LEVEL_OPTIONS = [
+  { label: 'Ensino Médio', value: 'ensino_medio' },
+  { label: 'Técnico', value: 'tecnico' },
+  { label: 'Graduação', value: 'graduacao' },
+  { label: 'Especialização', value: 'especializacao' },
+  { label: 'Mestrado', value: 'mestrado' },
+  { label: 'Doutorado', value: 'doutorado' },
+];
+
+const FORMATION_STATUS_OPTIONS = [
+  { label: 'Em andamento', value: 'em_andamento' },
+  { label: 'Concluído', value: 'concluido' },
+  { label: 'Trancado', value: 'trancado' },
+  { label: 'Abandonado', value: 'abandonado' },
+];
+
+const FORMATION_MODALITY_OPTIONS = [
+  { label: 'Presencial', value: 'presencial' },
+  { label: 'Semipresencial', value: 'semipresencial' },
+  { label: 'EAD', value: 'ead' },
+];
+
+type AcademicFormData = {
+  institution: string;
+  course_name: string;
+  level: string;
+  status: string;
+  modality: string;
+};
 
 // Fallback estático enquanto a API do IBGE carrega
 const STATES_FALLBACK = [
@@ -132,6 +163,10 @@ export default function RegisterScreen() {
     },
   });
 
+  const [academic, setAcademic] = useState<AcademicFormData>({
+    institution: '', course_name: '', level: '', status: 'em_andamento', modality: 'presencial',
+  });
+
   const [statesOptions, setStatesOptions] = useState(STATES_FALLBACK);
   const [citiesOptions, setCitiesOptions] = useState<{ label: string; value: string }[]>([]);
   const [loadingCities, setLoadingCities] = useState(false);
@@ -197,6 +232,20 @@ export default function RegisterScreen() {
         is_military: data.is_military ?? false,
         pcd: data.pcd ?? false,
       });
+
+      // Salva formação acadêmica se preenchida
+      if (academic.institution && academic.course_name && academic.level) {
+        await ProfileAPI.academic.create({
+          institution: academic.institution,
+          course_name: academic.course_name,
+          level: academic.level,
+          status: (academic.status || 'em_andamento') as any,
+          modality: (academic.modality || 'presencial') as any,
+          start_date: new Date().toISOString().split('T')[0],
+          end_date: null,
+        }).catch(() => {}); // não bloqueia o cadastro se falhar
+      }
+
       router.replace('/(tabs)');
     } catch (err: any) {
       const msg = err?.message || 'Verifique os dados e tente novamente.';
@@ -232,9 +281,6 @@ export default function RegisterScreen() {
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
                 Criar conta
-              </Text>
-              <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 1 }}>
-                Etapa {step} de {STEPS.length}
               </Text>
             </View>
           </View>
@@ -407,6 +453,59 @@ export default function RegisterScreen() {
                     error={errors.raca_cor?.message}
                   />
                 )} />
+
+                {/* ── Seção: Escolaridade ── */}
+                <View style={{ gap: 12 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                    <GraduationCap size={18} color={colors.primary} strokeWidth={2} />
+                    <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>
+                      Formação Acadêmica
+                    </Text>
+                    <Text style={{ fontSize: 12, color: colors.mutedForeground }}>(opcional)</Text>
+                  </View>
+
+                  <AppInput
+                    label="Instituição"
+                    placeholder="Ex: Universidade de São Paulo"
+                    value={academic.institution}
+                    onChangeText={(v) => setAcademic((a) => ({ ...a, institution: v }))}
+                    autoCapitalize="words"
+                    returnKeyType="next"
+                  />
+
+                  <AppInput
+                    label="Nome do curso"
+                    placeholder="Ex: Direito, Administração..."
+                    value={academic.course_name}
+                    onChangeText={(v) => setAcademic((a) => ({ ...a, course_name: v }))}
+                    autoCapitalize="words"
+                    returnKeyType="next"
+                  />
+
+                  <AppSelect
+                    label="Nível do curso"
+                    options={FORMATION_LEVEL_OPTIONS}
+                    value={academic.level}
+                    onChange={(v) => setAcademic((a) => ({ ...a, level: v }))}
+                    placeholder="Selecione o nível"
+                  />
+
+                  <AppSelect
+                    label="Situação"
+                    options={FORMATION_STATUS_OPTIONS}
+                    value={academic.status}
+                    onChange={(v) => setAcademic((a) => ({ ...a, status: v }))}
+                    placeholder="Selecione"
+                  />
+
+                  <AppSelect
+                    label="Modalidade"
+                    options={FORMATION_MODALITY_OPTIONS}
+                    value={academic.modality}
+                    onChange={(v) => setAcademic((a) => ({ ...a, modality: v }))}
+                    placeholder="Selecione"
+                  />
+                </View>
 
                 {/* Toggles */}
                 {([
