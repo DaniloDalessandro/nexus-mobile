@@ -133,7 +133,7 @@ export default function ConvitesScreen() {
                   </AppButton>
                   <AppButton
                     size="sm"
-                    variant="outline"
+                    variant="destructive"
                     onPress={() =>
                       respondMutation.mutate({
                         quizId: item.quiz_id,

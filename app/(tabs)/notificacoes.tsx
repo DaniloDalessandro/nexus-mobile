@@ -8,9 +8,14 @@ import { useNotificationStore } from '@/store/notificationStore';
 import { NotificationItem } from '@/components/notifications/NotificationItem';
 import { NotificationSkeleton } from '@/components/ui/Skeletons';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { AppNotification } from '@/types/notification';
-import { useEffect, useRef } from 'react';
+import { AppNotification, NotificationType } from '@/types/notification';
+import { useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type Filter = 'all' | 'invites' | 'notices';
+
+const INVITE_TYPES: NotificationType[] = ['quiz_invite', 'invite_accepted', 'invite_declined'];
+const NOTICE_TYPES: NotificationType[] = ['quiz_finished', 'quiz_status', 'quiz_ending_72h', 'quiz_ending_24h', 'ranking_drop', 'performance_agent'];
 
 // gradient-brand-deep (header): 160deg purple → pink
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
@@ -27,6 +32,19 @@ export default function NotificacoesScreen() {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
   const swipeableRefs = useRef<Record<string, Swipeable | null>>({});
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const filters: { key: Filter; label: string }[] = [
+    { key: 'all', label: 'Todas' },
+    { key: 'invites', label: 'Convites' },
+    { key: 'notices', label: 'Avisos' },
+  ];
+
+  const filtered = notifications.filter((n) => {
+    if (filter === 'invites') return INVITE_TYPES.includes(n.type);
+    if (filter === 'notices') return NOTICE_TYPES.includes(n.type);
+    return true;
+  });
 
   useEffect(() => {
     loadNotifications();
@@ -101,24 +119,42 @@ export default function NotificacoesScreen() {
               accessibilityRole="button"
               accessibilityLabel="Marcar todas como lidas"
               style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
                 backgroundColor: 'rgba(255,255,255,0.18)',
                 borderRadius: 20,
-                paddingHorizontal: 14,
-                paddingVertical: 9,
+                padding: 9,
                 opacity: pressed ? 0.8 : 1,
               })}
             >
-              <CheckCheck size={15} color="#fff" strokeWidth={2.2} />
-              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600' }}>Marcar todas</Text>
+              <CheckCheck size={18} color="#fff" strokeWidth={2.2} />
             </Pressable>
           )}
         </View>
       </LinearGradient>
 
-      {notifications.length === 0 ? (
+      {/* Filter bar */}
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.background }}>
+        {filters.map((f) => (
+          <Pressable
+            key={f.key}
+            onPress={() => setFilter(f.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: filter === f.key }}
+            style={({ pressed }) => ({
+              paddingHorizontal: 14,
+              paddingVertical: 7,
+              borderRadius: 20,
+              backgroundColor: filter === f.key ? colors.primary : colors.muted,
+              opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            <Text style={{ fontSize: 13, fontWeight: '600', color: filter === f.key ? '#fff' : colors.mutedForeground }}>
+              {f.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {filtered.length === 0 ? (
         <View
           style={{
             flex: 1,
@@ -149,7 +185,7 @@ export default function NotificacoesScreen() {
         </View>
       ) : (
         <FlashList
-          data={notifications}
+          data={filtered}
           keyExtractor={(item: AppNotification) => item.id}
           ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item }: { item: AppNotification }) => (
