@@ -19,6 +19,17 @@ export async function register(payload: {
   password: string;
   first_name: string;
   last_name: string;
+  cpf?: string;
+  phone?: string;
+  birth_date?: string;
+  state?: string;
+  city?: string;
+  education_level?: string;
+  raca_cor?: string;
+  is_mesario?: boolean;
+  is_jurado?: boolean;
+  is_military?: boolean;
+  pcd?: boolean;
 }) {
   await apiRequest('/accounts/register/', {
     method: 'POST',
