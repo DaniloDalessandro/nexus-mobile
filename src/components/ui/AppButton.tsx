@@ -13,7 +13,7 @@ interface AppButtonProps {
   loading?: boolean;
   disabled?: boolean;
   onPress?: () => void;
-  icon?: string; // nome do ícone Material Design
+  icon?: string | ((props: { size: number; color: string }) => React.ReactNode); // ícone MD ou render function (ex: Lucide)
   accessibilityLabel?: string;
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;

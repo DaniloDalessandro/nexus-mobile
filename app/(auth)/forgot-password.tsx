@@ -10,9 +10,10 @@ import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Mail } from 'lucide-react-native';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { AppInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
 import { forgotPassword } from '@/api/auth';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { forgotPasswordSchema } from '@/utils/validation';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
 import type { z } from 'zod';
@@ -20,6 +21,7 @@ import type { z } from 'zod';
 type FormData = z.infer<typeof forgotPasswordSchema>;
 
 export default function ForgotPasswordScreen() {
+  const { colors } = useColorScheme();
   const {
     control,
     handleSubmit,
@@ -63,7 +65,7 @@ export default function ForgotPasswordScreen() {
             control={control}
             name="email"
             render={({ field }) => (
-              <Input
+              <AppInput
                 label="E-mail"
                 placeholder="seu@email.com"
                 keyboardType="email-address"
@@ -76,14 +78,14 @@ export default function ForgotPasswordScreen() {
             )}
           />
 
-          <Button onPress={handleSubmit(onSubmit)} loading={isSubmitting} size="lg">
+          <AppButton onPress={handleSubmit(onSubmit)} loading={isSubmitting} size="lg">
             Enviar instruções
-          </Button>
+          </AppButton>
         </View>
 
         <Link href="/(auth)/login" asChild>
           <Pressable className="flex-row items-center justify-center mt-6 gap-1" accessibilityRole="link">
-            <ArrowLeft size={18} color="#6b38f2" />
+            <ArrowLeft size={18} color={colors.primary} />
             <Text className="text-primary font-semibold">Voltar para login</Text>
           </Pressable>
         </Link>
