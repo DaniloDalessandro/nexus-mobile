@@ -327,18 +327,11 @@ export default function MenuScreen() {
         end={{ x: 0.84, y: 0 }}
         style={{
           paddingTop: insets.top + 20,
-          paddingBottom: 70,
+          paddingBottom: 56,
           paddingHorizontal: 20,
           alignItems: 'center',
-          gap: 4,
         }}
       >
-        <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: '500' }}>
-          Olá,
-        </Text>
-        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
-          {profile?.first_name || 'Usuário'}
-        </Text>
       </LinearGradient>
 
       {/* Avatar card overlapping */}
