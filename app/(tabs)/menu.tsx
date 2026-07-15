@@ -1,8 +1,30 @@
-import { View, Text, ScrollView, Pressable, TouchableOpacity, Switch } from 'react-native';
+import {
+  View,
+  Text,
+  SectionList,
+  Pressable,
+  TouchableOpacity,
+  Switch,
+  Platform,
+  SectionListRenderItemInfo,
+} from 'react-native';
 import { router } from 'expo-router';
-import { useState, ReactNode } from 'react';
+import { useState, useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pencil, LogOut, Bell, Lock, ChevronRight, Palette, Shield } from 'lucide-react-native';
+import {
+  Pencil,
+  LogOut,
+  Bell,
+  Lock,
+  ChevronRight,
+  Palette,
+  Shield,
+  User,
+  Info,
+  Star,
+  HelpCircle,
+  FileText,
+} from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useThemeStore, ThemeMode } from '@/store/themeStore';
@@ -12,95 +34,154 @@ import { ProfileSkeleton } from '@/components/ui/Skeletons';
 import { logout } from '@/api/auth';
 import { getApiHost } from '@/api/client';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ThemeColors } from '@/constants/colors';
 
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
 
-function MenuItem({
-  icon,
-  title,
-  description,
-  right,
-  onPress,
-  hasBorder,
+type RightType = 'chevron' | 'switch' | 'theme-label' | 'version' | 'none';
+
+export type MenuItem = {
+  id: string;
+  title: string;
+  Icon: React.ElementType;
+  iconBg: string;
+  iconColor: string;
+  onPress?: () => void;
+  rightType: RightType;
+};
+
+export type MenuSection = {
+  title: string;
+  data: MenuItem[];
+};
+
+/* ─── ItemRow ─────────────────────────────────────────────────────────────── */
+function ItemRow({
+  item,
+  isLast,
+  notificationsEnabled,
+  setNotificationsEnabled,
+  themeLabel,
   colors,
 }: {
-  icon: ReactNode;
-  title: string;
-  description?: string;
-  right: ReactNode;
-  onPress?: () => void;
-  hasBorder?: boolean;
-  colors: ThemeColors;
+  item: MenuItem;
+  isLast: boolean;
+  notificationsEnabled: boolean;
+  setNotificationsEnabled: (v: boolean) => void;
+  themeLabel: string;
+  colors: any;
 }) {
-  const content = (
+  const right = (() => {
+    switch (item.rightType) {
+      case 'switch':
+        return (
+          <Switch
+            value={notificationsEnabled}
+            onValueChange={setNotificationsEnabled}
+            trackColor={{ false: colors.muted, true: '#22c55e' }}
+            thumbColor="white"
+          />
+        );
+      case 'theme-label':
+        return (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View
+              style={{
+                backgroundColor: colors.muted,
+                borderRadius: 8,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.mutedForeground }}>
+                {themeLabel}
+              </Text>
+            </View>
+            <ChevronRight size={16} color={colors.mutedForeground} strokeWidth={2} />
+          </View>
+        );
+      case 'version':
+        return (
+          <Text style={{ fontSize: 13, color: colors.mutedForeground, fontWeight: '500' }}>
+            1.0.0
+          </Text>
+        );
+      case 'none':
+        return null;
+      default:
+        return <ChevronRight size={16} color={colors.mutedForeground} strokeWidth={2} />;
+    }
+  })();
+
+  const inner = (
     <View
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        paddingVertical: 15,
         paddingHorizontal: 16,
-        borderBottomWidth: hasBorder ? 1 : 0,
+        paddingVertical: 14,
+        minHeight: 60,
+        gap: 14,
+        borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: colors.border,
       }}
     >
+      {/* Icon badge */}
       <View
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 20,
-          backgroundColor: colors.muted,
-          borderWidth: 1,
-          borderColor: colors.border,
+          width: 42,
+          height: 42,
+          borderRadius: 12,
+          backgroundColor: item.iconBg,
           alignItems: 'center',
           justifyContent: 'center',
+          flexShrink: 0,
         }}
       >
-        {icon}
+        <item.Icon size={20} color={item.iconColor} strokeWidth={2} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>{title}</Text>
-        {description ? (
-          <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>{description}</Text>
-        ) : null}
-      </View>
+
+      {/* Title */}
+      <Text
+        style={{
+          flex: 1,
+          fontSize: 15,
+          fontWeight: '600',
+          color: colors.foreground,
+          letterSpacing: -0.1,
+        }}
+        numberOfLines={1}
+      >
+        {item.title}
+      </Text>
+
+      {/* Right */}
       {right}
     </View>
   );
 
-  if (onPress) {
-    return (
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => ({ backgroundColor: pressed ? colors.muted : 'transparent' })}
-      >
-        {content}
-      </Pressable>
-    );
+  if (!item.onPress || item.rightType === 'switch' || item.rightType === 'version') {
+    return <View>{inner}</View>;
   }
-  return content;
-}
 
-function SectionLabel({ title, colors }: { title: string; colors: ThemeColors }) {
   return (
-    <Text
-      style={{
-        fontSize: 11,
-        fontWeight: '700',
-        color: colors.mutedForeground,
-        letterSpacing: 1,
-        textTransform: 'uppercase',
-        paddingHorizontal: 20,
-        marginBottom: 8,
-        marginTop: 20,
-      }}
+    <Pressable
+      onPress={item.onPress}
+      android_ripple={{ color: colors.muted }}
+      style={({ pressed }) => ({
+        backgroundColor: pressed ? colors.muted : 'transparent',
+      })}
     >
-      {title}
-    </Text>
+      {inner}
+    </Pressable>
   );
 }
 
+/* ─── MenuScreen ──────────────────────────────────────────────────────────── */
 export default function MenuScreen() {
   const { user, profile, isAdmin, isCreator } = useAuth();
   const { colors } = useColorScheme();
@@ -130,66 +211,183 @@ export default function MenuScreen() {
       : `${getApiHost()}${profile.avatar_url}`
     : null;
 
+  const sections: MenuSection[] = useMemo(
+    () => [
+      {
+        title: 'Perfil',
+        data: [
+          {
+            id: 'editar',
+            title: 'Editar dados pessoais',
+            Icon: User,
+            iconBg: 'rgba(107,56,242,0.14)',
+            iconColor: '#6b38f2',
+            onPress: () => router.push('/(tabs)/perfil/editar'),
+            rightType: 'chevron',
+          },
+        ],
+      },
+      {
+        title: 'Segurança',
+        data: [
+          {
+            id: 'senha',
+            title: 'Trocar senha',
+            Icon: Lock,
+            iconBg: 'rgba(245,158,11,0.14)',
+            iconColor: '#b45309',
+            onPress: () => router.push('/(tabs)/perfil/trocar-senha'),
+            rightType: 'chevron',
+          },
+          {
+            id: 'privacidade',
+            title: 'Privacidade e Segurança',
+            Icon: Shield,
+            iconBg: 'rgba(239,68,68,0.12)',
+            iconColor: '#dc2626',
+            onPress: () => {},
+            rightType: 'chevron',
+          },
+        ],
+      },
+      {
+        title: 'Configurações',
+        data: [
+          {
+            id: 'notificacoes',
+            title: 'Notificações',
+            Icon: Bell,
+            iconBg: 'rgba(34,197,94,0.14)',
+            iconColor: '#16a34a',
+            rightType: 'switch',
+          },
+          {
+            id: 'tema',
+            title: 'Tema do aplicativo',
+            Icon: Palette,
+            iconBg: 'rgba(99,102,241,0.14)',
+            iconColor: '#4338ca',
+            onPress: cycleTheme,
+            rightType: 'theme-label',
+          },
+        ],
+      },
+      {
+        title: 'Sobre',
+        data: [
+          {
+            id: 'avaliar',
+            title: 'Avaliar o aplicativo',
+            Icon: Star,
+            iconBg: 'rgba(251,191,36,0.18)',
+            iconColor: '#d97706',
+            onPress: () => {},
+            rightType: 'chevron',
+          },
+          {
+            id: 'ajuda',
+            title: 'Central de ajuda',
+            Icon: HelpCircle,
+            iconBg: 'rgba(14,165,233,0.14)',
+            iconColor: '#0284c7',
+            onPress: () => {},
+            rightType: 'chevron',
+          },
+          {
+            id: 'termos',
+            title: 'Termos de uso',
+            Icon: FileText,
+            iconBg: 'rgba(100,116,139,0.14)',
+            iconColor: '#475569',
+            onPress: () => {},
+            rightType: 'chevron',
+          },
+          {
+            id: 'versao',
+            title: 'Versão do aplicativo',
+            Icon: Info,
+            iconBg: 'rgba(100,116,139,0.10)',
+            iconColor: '#64748b',
+            rightType: 'version',
+          },
+        ],
+      },
+    ],
+    [themeMode],
+  );
+
   if (!profile) return <ProfileSkeleton />;
 
-  return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header */}
+  const ListHeader = (
+    <>
+      {/* Gradient header */}
       <LinearGradient
         colors={GRAD_DEEP}
         start={{ x: 0.16, y: 1 }}
         end={{ x: 0.84, y: 0 }}
         style={{
-          paddingTop: insets.top + 16,
-          paddingBottom: 72,
+          paddingTop: insets.top + 20,
+          paddingBottom: 70,
           paddingHorizontal: 20,
           alignItems: 'center',
+          gap: 4,
         }}
       >
-        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
-          Menu
+        <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: '500' }}>
+          Olá,
+        </Text>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
+          {profile?.first_name || 'Usuário'}
         </Text>
       </LinearGradient>
 
-      {/* Avatar card overlapping header */}
-      <View style={{ paddingHorizontal: 20, marginTop: -52, gap: 8 }}>
+      {/* Avatar card overlapping */}
+      <View style={{ paddingHorizontal: 20, marginTop: -52, marginBottom: 8 }}>
         <View
           style={{
             backgroundColor: colors.card,
             borderRadius: 20,
             paddingHorizontal: 20,
-            paddingTop: 24,
-            paddingBottom: 20,
+            paddingTop: 22,
+            paddingBottom: 18,
             borderWidth: 1,
             borderColor: colors.border,
-            elevation: 6,
+            elevation: 8,
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
+            shadowOffset: { width: 0, height: 6 },
             shadowOpacity: 0.1,
-            shadowRadius: 12,
+            shadowRadius: 16,
             alignItems: 'center',
-            gap: 14,
+            gap: 12,
           }}
         >
-          <Avatar url={avatarUrl} name={profile?.full_name} size={84} />
+          <View
+            style={{
+              borderWidth: 3,
+              borderColor: '#6b38f2' + '30',
+              borderRadius: 52,
+              padding: 2,
+            }}
+          >
+            <Avatar url={avatarUrl} name={profile?.full_name} size={72} />
+          </View>
+
           <View style={{ alignItems: 'center', gap: 3 }}>
-            <Text style={{ fontSize: 19, fontWeight: '800', color: colors.foreground }}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: colors.foreground }}>
               {profile?.full_name || '—'}
             </Text>
             <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{user?.email || '—'}</Text>
           </View>
+
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
             {isAdmin && <Badge variant="default">Admin</Badge>}
             {isCreator && !isAdmin && <Badge variant="secondary">Criador</Badge>}
             <Badge variant="outline">Participante</Badge>
           </View>
+
           <TouchableOpacity
             onPress={() => router.push('/(tabs)/perfil/editar')}
-            activeOpacity={0.8}
+            activeOpacity={0.82}
             accessibilityRole="button"
             accessibilityLabel="Editar perfil"
             style={{
@@ -197,110 +395,121 @@ export default function MenuScreen() {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 7,
-              backgroundColor: colors.primary,
+              gap: 8,
+              backgroundColor: '#6b38f2',
               borderRadius: 12,
               paddingVertical: 12,
             }}
           >
-            <Pencil size={15} color="white" />
+            <Pencil size={15} color="white" strokeWidth={2.5} />
             <Text style={{ color: 'white', fontWeight: '700', fontSize: 14 }}>Editar perfil</Text>
           </TouchableOpacity>
         </View>
       </View>
+    </>
+  );
 
-      {/* Minha Conta */}
-      <SectionLabel title="Minha Conta" colors={colors} />
-      <View
+  const ListFooter = (
+    <View style={{ paddingHorizontal: 20, marginTop: 8, marginBottom: insets.bottom + 24 }}>
+      <TouchableOpacity
+        onPress={handleLogout}
+        activeOpacity={0.82}
+        accessibilityRole="button"
+        accessibilityLabel="Sair da conta"
         style={{
-          marginHorizontal: 20,
-          backgroundColor: colors.card,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.border,
-          overflow: 'hidden',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10,
+          borderRadius: 14,
+          paddingVertical: 15,
+          borderWidth: 1.5,
+          borderColor: 'rgba(239,68,68,0.3)',
+          backgroundColor: 'rgba(239,68,68,0.07)',
+          marginTop: 8,
         }}
       >
-        <MenuItem
-          icon={<Lock size={20} color={colors.mutedForeground} />}
-          title="Trocar senha"
-          description="Alterar senha da conta"
-          right={<ChevronRight size={20} color={colors.mutedForeground} />}
-          onPress={() => router.push('/(tabs)/perfil/trocar-senha')}
-          hasBorder
-          colors={colors}
-        />
-        <MenuItem
-          icon={<Shield size={20} color={colors.mutedForeground} />}
-          title="Privacidade e Segurança"
-          description="Configurações de acesso"
-          right={<ChevronRight size={20} color={colors.mutedForeground} />}
-          colors={colors}
-        />
-      </View>
-
-      {/* Preferências */}
-      <SectionLabel title="Preferências" colors={colors} />
-      <View
-        style={{
-          marginHorizontal: 20,
-          backgroundColor: colors.card,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.border,
-          overflow: 'hidden',
-        }}
-      >
-        <MenuItem
-          icon={<Bell size={20} color={colors.mutedForeground} />}
-          title="Notificações"
-          description="Avisos de novos simulados"
-          right={
-            <Switch
-              value={notificationsEnabled}
-              onValueChange={setNotificationsEnabled}
-              trackColor={{ false: colors.muted, true: colors.primary }}
-              thumbColor="white"
-            />
-          }
-          hasBorder
-          colors={colors}
-        />
-        <MenuItem
-          icon={<Palette size={20} color={colors.mutedForeground} />}
-          title="Tema"
-          description={themeModeLabel[themeMode]}
-          right={<ChevronRight size={20} color={colors.mutedForeground} />}
-          onPress={cycleTheme}
-          colors={colors}
-        />
-      </View>
-
-      {/* Logout */}
-      <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
-        <TouchableOpacity
-          onPress={handleLogout}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel="Sair da conta"
+        <View
           style={{
-            flexDirection: 'row',
+            width: 32,
+            height: 32,
+            borderRadius: 10,
+            backgroundColor: 'rgba(239,68,68,0.12)',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 8,
-            borderRadius: 14,
-            paddingVertical: 15,
-            borderWidth: 1.5,
-            borderColor: `${colors.destructive}40`,
-            backgroundColor: `${colors.destructive}12`,
           }}
         >
-          <LogOut size={18} color={colors.destructive} />
-          <Text style={{ color: colors.destructive, fontWeight: '700', fontSize: 15 }}>
-            Sair da conta
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+          <LogOut size={16} color="#dc2626" strokeWidth={2} />
+        </View>
+        <Text style={{ color: '#dc2626', fontWeight: '700', fontSize: 15 }}>Sair da conta</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  return (
+    <SectionList
+      style={{ flex: 1, backgroundColor: colors.background }}
+      sections={sections}
+      keyExtractor={(item) => item.id}
+      stickySectionHeadersEnabled={false}
+      showsVerticalScrollIndicator={false}
+      ListHeaderComponent={ListHeader}
+      ListFooterComponent={ListFooter}
+      renderSectionHeader={({ section }) => (
+        <Text
+          style={{
+            fontSize: 11,
+            fontWeight: '700',
+            color: colors.mutedForeground,
+            letterSpacing: 0.8,
+            textTransform: 'uppercase',
+            paddingHorizontal: 20,
+            marginTop: 24,
+            marginBottom: 8,
+          }}
+        >
+          {section.title}
+        </Text>
+      )}
+      renderSectionFooter={() => <View />}
+      renderItem={({ item, index, section }: SectionListRenderItemInfo<MenuItem>) => {
+        const isLast = index === section.data.length - 1;
+        // First item gets top radius, last gets bottom radius — wrap in card
+        const isFirst = index === 0;
+
+        return (
+          <View
+            style={[
+              {
+                marginHorizontal: 20,
+                backgroundColor: colors.card,
+                borderLeftWidth: 1,
+                borderRightWidth: 1,
+                borderColor: colors.border,
+              },
+              isFirst && {
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+                borderTopWidth: 1,
+              },
+              isLast && {
+                borderBottomLeftRadius: 16,
+                borderBottomRightRadius: 16,
+                borderBottomWidth: 1,
+              },
+            ]}
+          >
+            <ItemRow
+              item={item}
+              isLast={isLast}
+              notificationsEnabled={notificationsEnabled}
+              setNotificationsEnabled={setNotificationsEnabled}
+              themeLabel={themeModeLabel[themeMode]}
+              colors={colors}
+            />
+          </View>
+        );
+      }}
+    />
   );
 }
