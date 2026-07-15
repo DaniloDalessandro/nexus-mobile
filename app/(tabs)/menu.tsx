@@ -12,7 +12,6 @@ import { router } from 'expo-router';
 import { useState, useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Pencil,
   LogOut,
   Bell,
   Lock,
@@ -378,25 +377,6 @@ export default function MenuScreen() {
             <Badge variant="outline">Participante</Badge>
           </View>
 
-          <TouchableOpacity
-            onPress={() => router.push('/(tabs)/perfil/editar')}
-            activeOpacity={0.82}
-            accessibilityRole="button"
-            accessibilityLabel="Editar perfil"
-            style={{
-              width: '100%',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              backgroundColor: '#6b38f2',
-              borderRadius: 12,
-              paddingVertical: 12,
-            }}
-          >
-            <Pencil size={15} color="white" strokeWidth={2.5} />
-            <Text style={{ color: 'white', fontWeight: '700', fontSize: 14 }}>Editar perfil</Text>
-          </TouchableOpacity>
         </View>
       </View>
     </>
