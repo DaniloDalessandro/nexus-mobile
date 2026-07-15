@@ -23,6 +23,8 @@ const FALLBACK_LABELS: Record<string, string> = {
   menu: 'Menu',
 };
 
+const VISIBLE_TABS = new Set(['index', 'disponiveis', 'simulados', 'planos', 'menu']);
+
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
@@ -49,6 +51,8 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       }}
     >
       {state.routes.map((route, index) => {
+        if (!VISIBLE_TABS.has(route.name)) return null;
+
         const isFocused = state.index === index;
         const options = descriptors[route.key].options as unknown as TabOptions;
         const color = isFocused ? BRAND : INACTIVE;
