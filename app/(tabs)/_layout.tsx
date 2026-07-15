@@ -1,5 +1,5 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Home, BookOpen, Mail, Bell, User } from 'lucide-react-native';
+import { Home, BookOpen, Mail, Bell, User, Brain } from 'lucide-react-native';
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -54,13 +54,16 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
-          name="notificacoes"
+          name="planos"
           options={{
-            title: 'Avisos',
-            tabBarLabel: 'Avisos',
-            tabBarBadge: unreadCount > 0 ? (unreadCount > 99 ? 99 : unreadCount) : undefined,
-            tabBarIcon: ({ color, size }) => <Bell color={color} size={22} strokeWidth={2} />,
+            title: 'Planos',
+            tabBarLabel: 'Planos',
+            tabBarIcon: ({ color, focused }) => <Brain color={color} size={22} strokeWidth={focused ? 2.3 : 2} />,
           }}
+        />
+        <Tabs.Screen
+          name="notificacoes"
+          options={{ href: null }}
         />
         <Tabs.Screen
           name="perfil"

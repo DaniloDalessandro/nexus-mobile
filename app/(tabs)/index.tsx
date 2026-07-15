@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Users, Trophy, Brain, ChevronRight } from 'lucide-react-native';
+import { BookOpen, Users, Trophy, Brain, ChevronRight, Bell } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { useNotifications } from '@/hooks/useNotifications';
 import { SimuladosAPI } from '@/api/simulados';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -76,6 +77,7 @@ export default function DashboardScreen() {
   const { profile, isCreator } = useAuth();
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
+  const { unreadCount } = useNotifications();
   const [aiVisible, setAiVisible] = useState(false);
   const [menuQuiz, setMenuQuiz] = useState<MyQuiz | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -146,16 +148,47 @@ export default function DashboardScreen() {
               Bem-vindo de volta!
             </Text>
           </View>
-          <TouchableOpacity
-            onPress={() => router.push('/(tabs)/perfil')}
-            activeOpacity={0.8}
-            accessibilityRole="link"
-            accessibilityLabel="Perfil"
-          >
-            <View style={{ borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.5)', borderRadius: 28, padding: 2 }}>
-              <Avatar url={profile?.avatar_url} name={profile?.full_name} size={44} />
-            </View>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            {/* Sino de notificações */}
+            <TouchableOpacity
+              onPress={() => router.push('/(tabs)/notificacoes')}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Notificações"
+            >
+              <View style={{ position: 'relative' }}>
+                <View style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 20, padding: 9 }}>
+                  <Bell size={20} color="#fff" strokeWidth={2} />
+                </View>
+                {unreadCount > 0 && (
+                  <View style={{
+                    position: 'absolute', top: 2, right: 2,
+                    minWidth: 16, height: 16, borderRadius: 8,
+                    backgroundColor: '#f43f5e',
+                    alignItems: 'center', justifyContent: 'center',
+                    paddingHorizontal: 3,
+                    borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.2)',
+                  }}>
+                    <Text style={{ color: '#fff', fontSize: 9, fontWeight: '800' }}>
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </TouchableOpacity>
+
+            {/* Avatar → Perfil */}
+            <TouchableOpacity
+              onPress={() => router.push('/(tabs)/perfil')}
+              activeOpacity={0.8}
+              accessibilityRole="link"
+              accessibilityLabel="Perfil"
+            >
+              <View style={{ borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.5)', borderRadius: 28, padding: 2 }}>
+                <Avatar url={profile?.avatar_url} name={profile?.full_name} size={44} />
+              </View>
+            </TouchableOpacity>
+          </View>
         </View>
       </LinearGradient>
 
