@@ -32,6 +32,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDate } from '@/utils/date';
 import { formatPercent } from '@/utils/format';
+import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
 
 export default function InformacoesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -356,6 +357,17 @@ export default function InformacoesScreen() {
               </AppButton>
             )}
 
+            <Button
+              variant="outline"
+              onPress={() => setPlanSheetOpen(true)}
+              accessibilityLabel="Plano de Estudos"
+            >
+              <View className="flex-row items-center gap-2">
+                <BookMarked size={18} color="#0891b2" />
+                <Text style={{ color: '#0891b2', fontWeight: '700' }}>Plano de Estudos</Text>
+              </View>
+            </Button>
+
             {isOwner && isCreator && (
               <AppButton
                 variant="secondary"
@@ -369,6 +381,52 @@ export default function InformacoesScreen() {
         </View>
       </ScrollView>
 
+      <GeneratePlanSheet
+        visible={planSheetOpen}
+        onClose={() => setPlanSheetOpen(false)}
+        quizId={quiz.id}
+        quizTitle={quiz.title}
+        quizCargo={quiz.cargo}
+        quizOrgao={quiz.orgao}
+        quizDisciplineNames={quiz.disciplines?.map((d) => d.discipline_name)}
+        quizBancaName={quiz.banca_name ?? undefined}
+        quizBancaSigla={quiz.banca_sigla ?? undefined}
+        quizNatureName={quiz.nature_name ?? undefined}
+      />
+
+      {/* Sticky primary CTA */}
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: insets.bottom + 12,
+          backgroundColor: colors.card,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 5,
+        }}
+      >
+        <AppButton
+          onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
+          size="lg"
+          accessibilityLabel="Participar do simulado"
+        >
+          <View className="flex-row items-center gap-2">
+            <Play size={18} color={colors.primaryForeground} />
+            <Text className="text-primary-foreground font-bold text-base">
+              {pct !== null ? 'Tentar novamente' : 'Participar'}
+            </Text>
+          </View>
+        </AppButton>
+      </View>
     </View>
   );
 }

@@ -1,36 +1,23 @@
-export type JobStatus = 'pending' | 'running' | 'done' | 'error';
-
-export interface AnalyzeJob {
-  status: JobStatus;
-  progress: number;
-  message: string;
-  result?: AnalyzeResult;
-  error?: string;
+export interface StudyPlanTopic {
+  id: string;
+  name: string;
+  order: number;
+  from_edital: boolean;
+  is_done: boolean;
+  toggled_at: string | null;
 }
 
-export interface AnalyzeResult {
-  orgao: string;
-  concurso: string;
-  banca: string;
-  cargos: CargoConcurso[];
-}
-
-export interface CargoConcurso {
-  cargo: string;
-  escolaridade: string;
-  requisitos?: string | null;
-  salario?: string | null;
-  carga_horaria?: string | null;
-  vagas_total?: number;
-  cidades?: { cidade: string; estado: string; vagas: number }[];
-}
-
-export interface GenerateJob {
-  status: JobStatus;
-  progress: number;
-  message: string;
-  plan_id?: string;
-  error?: string;
+export interface StudyPlanDiscipline {
+  id: string;
+  name: string;
+  priority: number;
+  order: number;
+  from_edital: boolean;
+  total_hours: number;
+  weekly_hours: number;
+  recommendation: string;
+  progress_pct: number;
+  topics: StudyPlanTopic[];
 }
 
 export interface StudyPlan {
@@ -39,30 +26,56 @@ export interface StudyPlan {
   concurso: string;
   orgao: string;
   cargo: string;
-  edital_name: string;
+  edital_name: string | null;
   strategy: string;
   total_hours: number;
   daily_hours: number;
   weekly_hours: number;
-  progress_percent: number;
-  created_at: string;
+  source_quiz_id: string | null;
+  generated_at: string;
+  updated_at: string;
+  progress_pct: number;
+  topic_count: number;
+  done_count: number;
   disciplines: StudyPlanDiscipline[];
 }
 
-export interface StudyPlanDiscipline {
+export interface StudyPlanSummary {
   id: string;
-  name: string;
-  priority: number;
-  order: number;
+  title: string;
+  concurso: string;
+  orgao: string;
+  cargo: string;
+  edital_name: string | null;
   total_hours: number;
+  daily_hours: number;
   weekly_hours: number;
-  recommendation: string;
-  topics: StudyPlanTopic[];
+  source_quiz_id: string | null;
+  generated_at: string;
+  updated_at: string;
+  is_active: boolean;
+  discipline_count: number;
+  topic_count: number;
+  done_count: number;
+  progress_pct: number;
 }
 
-export interface StudyPlanTopic {
-  id: string;
-  name: string;
-  order: number;
-  is_done: boolean;
+export interface JobStatus {
+  status: 'pending' | 'running' | 'done' | 'error';
+  progress: number;
+  message: string;
+  plan_id: string | null;
+  error: string | null;
+}
+
+export interface AnalyzeEditalStatus {
+  status: 'pending' | 'running' | 'done' | 'error';
+  progress: number;
+  message: string;
+  result: {
+    concurso: string;
+    orgao: string;
+    cargos: { cargo: string; escolaridade: string; vagas: number }[];
+  } | null;
+  error: string | null;
 }

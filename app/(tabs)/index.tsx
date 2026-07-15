@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Users, Trophy, Brain, ChevronRight, Bell } from 'lucide-react-native';
+import { BookOpen, Users, Trophy, Brain, ChevronRight, Bell, BookMarked } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useNotifications } from '@/hooks/useNotifications';
 import { SimuladosAPI } from '@/api/simulados';
+import { StudyPlanAPI } from '@/api/studyPlan';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -27,17 +28,16 @@ function KPICard({
   value,
   icon: Icon,
   loading,
-  badgeBg,
-  color,
+  accent,
 }: {
   title: string;
   value: number | null | undefined;
   icon: React.ElementType;
   loading?: boolean;
-  badgeBg: string;
-  color: string;
+  accent?: string;
 }) {
   const { colors } = useColorScheme();
+  const color = accent ?? '#6b38f2';
   return (
     <View
       style={{
@@ -56,7 +56,7 @@ function KPICard({
         elevation: 4,
       }}
     >
-      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: badgeBg, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}>
         <Icon size={18} color={color} />
       </View>
       {loading ? (
@@ -83,16 +83,23 @@ export default function DashboardScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery({
+  const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['stats'],
     queryFn: () => SimuladosAPI.stats(),
   });
 
-  const { data: meusSimulados, isLoading: meusLoading, refetch: refetchMeus } = useQuery({
+  const { data: meusSimulados, isLoading: meusLoading, error: meusError, refetch: refetchMeus } = useQuery({
     queryKey: ['meus-simulados'],
     queryFn: () => SimuladosAPI.meus(),
   });
 
+  const { data: planos } = useQuery({
+    queryKey: ['planos-estudos'],
+    queryFn: () => StudyPlanAPI.list(),
+    staleTime: 60_000,
+  });
+
+  const activePlans = (planos ?? []).filter((p) => p.progress_pct < 100);
   const recentes = (meusSimulados ?? []).slice(0, 4);
 
   return (
@@ -201,24 +208,21 @@ export default function DashboardScreen() {
             value={stats?.total_quizzes}
             icon={BookOpen}
             loading={statsLoading}
-            badgeBg="rgba(107,56,242,0.14)"
-            color="#6b38f2"
+            accent="#6b38f2"
           />
           <KPICard
             title="Participantes"
             value={stats?.active_participants}
             icon={Users}
             loading={statsLoading}
-            badgeBg="rgba(200,37,208,0.14)"
-            color="#c825d0"
+            accent="#c825d0"
           />
           <KPICard
             title="Ativos"
             value={stats?.active_quizzes}
             icon={Trophy}
             loading={statsLoading}
-            badgeBg="rgba(245,158,11,0.14)"
-            color="#d97706"
+            accent="#d97706"
           />
         </View>
 
@@ -306,41 +310,55 @@ export default function DashboardScreen() {
             onPress={() => router.push('/plano-estudos')}
             activeOpacity={0.92}
             accessibilityRole="button"
-            accessibilityLabel="Gerar Plano de Estudos"
+            accessibilityLabel="Plano de Estudos"
           >
-            <View
-              style={{
-                borderRadius: 20,
-                overflow: 'hidden',
-              }}
+            <LinearGradient
+              colors={['hsl(221, 83%, 38%)', 'hsl(197, 90%, 40%)']}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0.5 }}
+              style={{ borderRadius: 20 }}
             >
-              <LinearGradient
-                colors={['hsl(221, 83%, 38%)', 'hsl(197, 90%, 40%)']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0.5 }}
-                style={{ padding: 0 }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, gap: 16 }}>
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
-                      Plano de Estudos
-                    </Text>
-                    <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
-                      Analise um edital e crie um plano personalizado com IA
-                    </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, gap: 16 }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
+                    Plano de Estudos
+                  </Text>
+                  <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
+                    {activePlans.length > 0
+                      ? `${activePlans.length} ${activePlans.length === 1 ? 'plano ativo' : 'planos ativos'} — continue estudando`
+                      : 'Analise um edital e crie um plano personalizado com IA'}
+                  </Text>
+                </View>
+                <View style={{ width: 58, height: 58, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+                  <BookMarked size={28} color="white" strokeWidth={2} />
+                </View>
+              </View>
+              {activePlans.length > 0 ? (
+                <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}>
+                  <View style={{ height: 4, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 3, marginBottom: 6 }}>
+                    <View
+                      style={{
+                        height: 4,
+                        width: `${Math.round(activePlans.reduce((a, p) => a + p.progress_pct, 0) / activePlans.length)}%`,
+                        backgroundColor: '#fff',
+                        borderRadius: 3,
+                      }}
+                    />
                   </View>
-                  <View style={{ width: 58, height: 58, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
-                    <Brain size={28} color="white" />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Ver planos</Text>
+                    <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
                   </View>
                 </View>
+              ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 20, paddingBottom: 16 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
                     Gerar plano
                   </Text>
                   <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
                 </View>
-              </LinearGradient>
-            </View>
+              )}
+            </LinearGradient>
           </TouchableOpacity>
         </View>
 
