@@ -51,6 +51,7 @@ export interface MyQuiz {
     finished_at: string;
   } | null;
   my_attempts_used: number;
+  source_quiz_id: string | null;
   created_at: string;
 }
 
