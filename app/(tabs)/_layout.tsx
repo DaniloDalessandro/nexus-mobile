@@ -1,8 +1,8 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Home, BookOpen, Mail, Bell, User, Brain } from 'lucide-react-native';
+import { Home, BookOpen, Mail, Brain, Menu } from 'lucide-react-native';
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { useNotifications } from '@/hooks/useNotifications';
+
 import { View, ActivityIndicator } from 'react-native';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { TabBar } from '@/components/layout/TabBar';
@@ -10,7 +10,7 @@ import { TabBar } from '@/components/layout/TabBar';
 export default function TabsLayout() {
   const { user, isLoading } = useAuthStore();
   const { colors } = useColorScheme();
-  const { unreadCount } = useNotifications();
+
 
   if (isLoading) {
     return (
@@ -62,16 +62,20 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="menu"
+          options={{
+            title: 'Menu',
+            tabBarLabel: 'Menu',
+            tabBarIcon: ({ color, focused }) => <Menu color={color} size={22} strokeWidth={focused ? 2.3 : 2} />,
+          }}
+        />
+        <Tabs.Screen
           name="notificacoes"
           options={{ href: null }}
         />
         <Tabs.Screen
           name="perfil"
-          options={{
-            title: 'Perfil',
-            tabBarLabel: 'Perfil',
-            tabBarIcon: ({ color, size }) => <User color={color} size={22} strokeWidth={2} />,
-          }}
+          options={{ href: null }}
         />
       </Tabs>
     </ErrorBoundary>
