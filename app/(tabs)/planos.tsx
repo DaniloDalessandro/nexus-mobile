@@ -1,87 +1,21 @@
-import { useState, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl, Share, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Brain, Download, Share2, ChevronRight, Plus, BookOpen } from 'lucide-react-native';
+import { Brain, Share2, ChevronRight, Plus, BookOpen } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
 import type { StudyPlan } from '@/types/studyPlan';
-import { toastSuccess, toastError } from '@/components/ui/Toast';
 
 const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 
-function buildPlanHTML(plan: StudyPlan): string {
-  const disciplines = plan.disciplines.map((d) => {
-    const topics = d.topics.map((t) =>
-      `<li style="margin:4px 0;color:${t.is_done ? '#6b7280' : '#111827'};text-decoration:${t.is_done ? 'line-through' : 'none'}">${t.name}</li>`
-    ).join('');
-    return `
-      <div style="margin-bottom:20px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
-        <div style="background:#4338ca;padding:10px 14px">
-          <span style="color:white;font-weight:700;font-size:14px">${d.name}</span>
-          <span style="color:rgba(255,255,255,0.7);font-size:12px;margin-left:8px">${d.total_hours}h</span>
-        </div>
-        <ul style="margin:0;padding:12px 14px 12px 28px">${topics}</ul>
-      </div>`;
-  }).join('');
-
-  const pct = plan.disciplines.reduce((s, d) => s + d.topics.length, 0) > 0
-    ? Math.round(plan.disciplines.reduce((s, d) => s + d.topics.filter(t => t.is_done).length, 0)
-        / plan.disciplines.reduce((s, d) => s + d.topics.length, 0) * 100)
-    : 0;
-
-  return `<!DOCTYPE html><html><head><meta charset="utf-8">
-  <style>body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827}
-  h1{font-size:22px;margin-bottom:4px}
-  .meta{color:#6b7280;font-size:13px;margin-bottom:20px}
-  .kpi{display:flex;gap:12px;margin-bottom:24px}
-  .kpi-card{flex:1;background:#f3f4f6;border-radius:8px;padding:12px;text-align:center}
-  .kpi-val{font-size:20px;font-weight:700;color:#4338ca}
-  .kpi-lbl{font-size:11px;color:#6b7280;margin-top:2px}
-  </style></head><body>
-  <h1>${plan.title}</h1>
-  <p class="meta">${[plan.orgao, plan.cargo].filter(Boolean).join(' · ')}</p>
-  <div class="kpi">
-    <div class="kpi-card"><div class="kpi-val">${pct}%</div><div class="kpi-lbl">Progresso</div></div>
-    <div class="kpi-card"><div class="kpi-val">${plan.total_hours}h</div><div class="kpi-lbl">Total</div></div>
-    <div class="kpi-card"><div class="kpi-val">${plan.daily_hours}h</div><div class="kpi-lbl">Por dia</div></div>
-    <div class="kpi-card"><div class="kpi-val">${plan.disciplines.length}</div><div class="kpi-lbl">Disciplinas</div></div>
-  </div>
-  ${plan.strategy ? `<p style="background:#f3f4f6;border-radius:8px;padding:12px;font-size:13px;color:#374151;margin-bottom:24px">${plan.strategy}</p>` : ''}
-  ${disciplines}
-  <p style="margin-top:32px;color:#9ca3af;font-size:11px;text-align:center">Gerado por NexusAI • ${new Date().toLocaleDateString('pt-BR')}</p>
-  </body></html>`;
-}
-
 function PlanCard({ plan }: { plan: StudyPlan }) {
   const { colors } = useColorScheme();
-  const [downloading, setDownloading] = useState(false);
 
   const totalTopics = plan.disciplines.reduce((s, d) => s + d.topics.length, 0);
   const doneTopics  = plan.disciplines.reduce((s, d) => s + d.topics.filter(t => t.is_done).length, 0);
   const pct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
-
-  const handleDownload = async () => {
-    try {
-      setDownloading(true);
-      const detail = await StudyPlanAPI.detail(plan.id);
-      const { uri } = await Print.printToFileAsync({ html: buildPlanHTML(detail) });
-      const canShare = await Sharing.isAvailableAsync();
-      if (canShare) {
-        await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: plan.title });
-      } else {
-        toastError('Compartilhamento não disponível neste dispositivo');
-      }
-    } catch {
-      toastError('Erro ao gerar PDF');
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   const handleShare = async () => {
     const text = [
@@ -137,21 +71,15 @@ function PlanCard({ plan }: { plan: StudyPlan }) {
       {/* Actions */}
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border }}>
         <Pressable
-          onPress={handleDownload}
-          disabled={downloading}
+          onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
           style={({ pressed }) => ({
             flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             gap: 6, paddingVertical: 12,
-            opacity: pressed || downloading ? 0.7 : 1,
+            opacity: pressed ? 0.7 : 1,
           })}
         >
-          {downloading
-            ? <ActivityIndicator size={14} color={colors.primary} />
-            : <Download size={16} color={colors.primary} strokeWidth={2} />
-          }
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primary }}>
-            {downloading ? 'Gerando...' : 'Download PDF'}
-          </Text>
+          <Brain size={16} color={colors.primary} strokeWidth={2} />
+          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.primary }}>Ver detalhes</Text>
         </Pressable>
 
         <View style={{ width: 1, backgroundColor: colors.border }} />
