@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Users, Trophy, Brain, ChevronRight, Bell, BookMarked } from 'lucide-react-native';
+import { BookOpen, Users, Trophy, Brain, ChevronRight, Bell, BookMarked, ShieldAlert } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -360,6 +360,43 @@ export default function DashboardScreen() {
               )}
             </LinearGradient>
           </TouchableOpacity>
+        </View>
+
+        {/* Aviso Importante */}
+        <View
+          style={{
+            backgroundColor: 'rgba(245,158,11,0.10)',
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: 'rgba(245,158,11,0.30)',
+            padding: 14,
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              backgroundColor: 'rgba(245,158,11,0.18)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              marginTop: 1,
+            }}
+          >
+            <ShieldAlert size={18} color="#b45309" strokeWidth={2} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontSize: 13, fontWeight: '800', color: '#92400e' }}>
+              Aviso Importante
+            </Text>
+            <Text style={{ fontSize: 12, color: '#b45309', lineHeight: 18 }}>
+              O NexusAI nunca solicitará sua senha por mensagem, ligação ou e-mail. Desconfie de qualquer comunicado suspeito.
+            </Text>
+          </View>
         </View>
 
         {/* Recentes */}

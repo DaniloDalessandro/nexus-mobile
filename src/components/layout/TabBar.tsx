@@ -19,8 +19,8 @@ const FALLBACK_LABELS: Record<string, string> = {
   index: 'Início',
   disponiveis: 'Convites',
   simulados: 'Simulados',
-  notificacoes: 'Avisos',
-  perfil: 'Perfil',
+  planos: 'Planos',
+  menu: 'Menu',
 };
 
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
