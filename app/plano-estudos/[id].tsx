@@ -103,7 +103,6 @@ function DisciplineCard({
         overflow: 'hidden',
       }}
     >
-      {/* Header */}
       <Pressable
         onPress={() => setExpanded((v) => !v)}
         style={({ pressed }) => ({
@@ -140,7 +139,6 @@ function DisciplineCard({
           </View>
         </View>
 
-        {/* Progress bar */}
         <View style={{ height: 4, backgroundColor: colors.border, borderRadius: 3 }}>
           <View
             style={{
@@ -152,7 +150,6 @@ function DisciplineCard({
           />
         </View>
 
-        {/* Meta */}
         <View style={{ flexDirection: 'row', gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Clock size={11} color={colors.mutedForeground} />
@@ -169,7 +166,6 @@ function DisciplineCard({
         </View>
       </Pressable>
 
-      {/* Topics */}
       {expanded && (
         <View
           style={{
@@ -315,7 +311,6 @@ export default function PlanoEstudosDetailScreen() {
           <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#6b38f2" colors={['#6b38f2']} />
         }
       >
-        {/* Header hero */}
         <LinearGradient
           colors={GRAD_DEEP}
           start={{ x: 0.3, y: 1 }}
@@ -326,7 +321,6 @@ export default function PlanoEstudosDetailScreen() {
             paddingBottom: 28,
           }}
         >
-          {/* Nav */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
             <Pressable
               onPress={() => router.back()}
@@ -358,7 +352,6 @@ export default function PlanoEstudosDetailScreen() {
             </Pressable>
           </View>
 
-          {/* Title */}
           <View style={{ gap: 4, marginBottom: 18 }}>
             <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', lineHeight: 26 }}>
               {plan.title}
@@ -370,7 +363,6 @@ export default function PlanoEstudosDetailScreen() {
             ) : null}
           </View>
 
-          {/* Progress ring summary */}
           <View
             style={{
               backgroundColor: 'rgba(255,255,255,0.12)',
@@ -400,7 +392,6 @@ export default function PlanoEstudosDetailScreen() {
             </Text>
           </View>
 
-          {/* KPI row */}
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
             {[
               { icon: Clock, label: `${plan.total_hours}h`, sub: 'total' },
@@ -427,7 +418,6 @@ export default function PlanoEstudosDetailScreen() {
           </View>
         </LinearGradient>
 
-        {/* Strategy */}
         {plan.strategy ? (
           <View
             style={{
@@ -449,7 +439,6 @@ export default function PlanoEstudosDetailScreen() {
           </View>
         ) : null}
 
-        {/* Disciplines */}
         <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 10 }}>
           <Text
             style={{

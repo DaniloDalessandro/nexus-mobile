@@ -307,7 +307,7 @@ export default function DashboardScreen() {
 
           {/* Plano de estudos card */}
           <TouchableOpacity
-            onPress={() => router.push('/plano-estudos')}
+            onPress={() => router.push('/plano-estudos/gerar')}
             activeOpacity={0.92}
             accessibilityRole="button"
             accessibilityLabel="Plano de Estudos"
