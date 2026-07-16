@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+import { Modal, View, Text, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Trophy, Info, BarChart2, Brain, Mail, ChevronRight } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -116,29 +116,27 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
           {/* Actions */}
           <View style={styles.list}>
             {actions.map((a) => (
-              <Pressable
+              <TouchableOpacity
                 key={a.label}
                 onPress={a.onPress}
-                android_ripple={{ color: colors.muted }}
-                style={({ pressed }) => [
-                  styles.row,
-                  pressed && { backgroundColor: colors.muted },
-                ]}
+                activeOpacity={0.75}
               >
-                {/* Icon badge */}
-                <View style={[styles.badge, { backgroundColor: a.badgeBg }]}>
-                  <a.Icon size={20} color={a.color} strokeWidth={2} />
-                </View>
+                <View style={styles.row}>
+                  {/* Icon badge */}
+                  <View style={[styles.badge, { backgroundColor: a.badgeBg }]}>
+                    <a.Icon size={20} color={a.color} strokeWidth={2} />
+                  </View>
 
-                {/* Text */}
-                <View style={styles.textCol}>
-                  <Text style={[styles.rowLabel, { color: colors.foreground }]}>{a.label}</Text>
-                  <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>{a.desc}</Text>
-                </View>
+                  {/* Text */}
+                  <View style={styles.textCol}>
+                    <Text style={[styles.rowLabel, { color: colors.foreground }]}>{a.label}</Text>
+                    <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>{a.desc}</Text>
+                  </View>
 
-                {/* Chevron */}
-                <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={2} />
-              </Pressable>
+                  {/* Chevron */}
+                  <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={2} />
+                </View>
+              </TouchableOpacity>
             ))}
           </View>
         </Pressable>
@@ -185,10 +183,12 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: 4,
+    alignSelf: 'stretch',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'stretch',
     gap: 13,
     paddingVertical: 12,
     paddingHorizontal: 10,
