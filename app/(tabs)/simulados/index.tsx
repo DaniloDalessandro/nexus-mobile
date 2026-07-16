@@ -144,10 +144,10 @@ export default function MeusSimuladosScreen() {
                   elevation: 6,
                 }}
               >
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Plus size={18} color="#fff" strokeWidth={2.4} />
                 </View>
-                <View>
+                <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar</Text>
                   <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
                 </View>
@@ -161,6 +161,7 @@ export default function MeusSimuladosScreen() {
               style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
             >
               <View style={{
+                flex: 1,
                 flexDirection: 'row', alignItems: 'center', gap: 9,
                 backgroundColor: 'hsl(272, 62%, 44%)',
                 borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
@@ -168,10 +169,10 @@ export default function MeusSimuladosScreen() {
                 shadowOffset: { width: 0, height: 10 },
                 shadowOpacity: 0.6, shadowRadius: 22, elevation: 6,
               }}>
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Brain size={18} color="#fff" strokeWidth={2} />
                 </View>
-                <View>
+                <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
                   <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
                 </View>
