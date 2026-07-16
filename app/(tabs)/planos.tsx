@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brain, Share2, Plus, BookOpen, FileText, Search, Trash2 } from 'lucide-react-native';
+import { Button } from '@/components/ui/Button';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
 import type { StudyPlan } from '@/types/studyPlan';
@@ -238,23 +239,15 @@ export default function PlanosScreen() {
           <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
             Planos de Estudo
           </Text>
-          <Pressable
+          <Button
             onPress={() => router.push('/plano-estudos/gerar')}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              backgroundColor: 'rgba(255,255,255,0.2)',
-              borderRadius: 11,
-              height: 36,
-              paddingHorizontal: 14,
-              opacity: pressed ? 0.8 : 1,
-            })}
+            size="sm"
             accessibilityLabel="Gerar novo plano"
+            style={{ backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 11, height: 36, gap: 6, paddingHorizontal: 14 }}
           >
-            <Plus size={16} color="#fff" strokeWidth={2.5} />
+            <Plus size={15} color="#fff" strokeWidth={2.5} />
             <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Criar</Text>
-          </Pressable>
+          </Button>
         </View>
         <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 4, marginBottom: 4 }}>
           {plans.length} plano{plans.length !== 1 ? 's' : ''} gerado{plans.length !== 1 ? 's' : ''}
@@ -315,20 +308,14 @@ export default function PlanosScreen() {
               Envie um edital em PDF e a IA gera seu plano de estudos personalizado.
             </Text>
           </View>
-          <Pressable
+          <Button
             onPress={() => router.push('/plano-estudos/gerar')}
-            style={({ pressed }) => ({ borderRadius: 14, overflow: 'hidden', opacity: pressed ? 0.85 : 1 })}
+            size="lg"
+            accessibilityLabel="Gerar plano com IA"
           >
-            <LinearGradient
-              colors={GRAD}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{ paddingVertical: 14, paddingHorizontal: 28, flexDirection: 'row', alignItems: 'center', gap: 8 }}
-            >
-              <Brain size={18} color="white" strokeWidth={2} />
-              <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Gerar Plano com IA</Text>
-            </LinearGradient>
-          </Pressable>
+            <Brain size={18} color="white" strokeWidth={2} style={{ marginRight: 8 }} />
+            <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Gerar Plano com IA</Text>
+          </Button>
         </View>
       ) : (
         <ScrollView
