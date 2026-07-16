@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, Pressable, RefreshControl, TextInput } from 'react-native';
+import { View, Text, Pressable, TouchableOpacity, RefreshControl, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FlashList } from '@shopify/flash-list';
@@ -120,69 +120,60 @@ export default function MeusSimuladosScreen() {
         {/* Criar buttons */}
         {isCreator && (
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
-            <LinearGradient
-              colors={GRAD_BRAND}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                flex: 1,
-                borderRadius: 14,
-                shadowColor: 'hsl(290, 100%, 55%)',
-                shadowOffset: { width: 0, height: 10 },
-                shadowOpacity: 0.6,
-                shadowRadius: 22,
-                elevation: 6,
-              }}
+            <TouchableOpacity
+              onPress={() => router.push('/simulados/criar')}
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              accessibilityLabel="Criar simulado"
+              style={{ flex: 1 }}
             >
-              <Pressable
-                onPress={() => router.push('/simulados/criar')}
-                accessibilityRole="button"
-                accessibilityLabel="Criar simulado"
-                style={({ pressed }) => ({
+              <LinearGradient
+                colors={GRAD_BRAND}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
                   flexDirection: 'row', alignItems: 'center', gap: 9,
                   borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
-                  opacity: pressed ? 0.88 : 1,
-                  transform: [{ translateY: pressed ? 1 : 0 }],
-                })}
+                  shadowColor: 'hsl(290, 100%, 55%)',
+                  shadowOffset: { width: 0, height: 10 },
+                  shadowOpacity: 0.6, shadowRadius: 22, elevation: 6,
+                }}
               >
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
                   <Plus size={18} color="#fff" strokeWidth={2.4} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar</Text>
                   <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
                 </View>
-              </Pressable>
-            </LinearGradient>
+              </LinearGradient>
+            </TouchableOpacity>
 
-            <View style={{
-              flex: 1,
-              borderRadius: 14,
-              backgroundColor: 'hsl(272, 62%, 44%)',
-              shadowColor: 'hsl(272, 62%, 44%)',
-              shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: 0.6, shadowRadius: 22, elevation: 6,
-            }}>
-              <Pressable
-                onPress={() => setAiVisible(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Criar simulado com IA"
-                style={({ pressed }) => ({
-                  flexDirection: 'row', alignItems: 'center', gap: 9,
-                  borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
-                  opacity: pressed ? 0.88 : 1,
-                  transform: [{ translateY: pressed ? 1 : 0 }],
-                })}
-              >
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <TouchableOpacity
+              onPress={() => setAiVisible(true)}
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              accessibilityLabel="Criar simulado com IA"
+              style={{ flex: 1 }}
+            >
+              <View style={{
+                flex: 1,
+                flexDirection: 'row', alignItems: 'center', gap: 9,
+                backgroundColor: 'hsl(272, 62%, 44%)',
+                borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
+                shadowColor: 'hsl(272, 62%, 44%)',
+                shadowOffset: { width: 0, height: 10 },
+                shadowOpacity: 0.6, shadowRadius: 22, elevation: 6,
+              }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
                   <Brain size={18} color="#fff" strokeWidth={2} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
                   <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
                 </View>
-              </Pressable>
-            </View>
+              </View>
+            </TouchableOpacity>
           </View>
         )}
 
