@@ -80,8 +80,8 @@ export default function MeusSimuladosScreen() {
 
   const filters: { key: Filter; label: string }[] = [
     { key: 'all', label: 'Todos' },
+    { key: 'incorporated', label: 'Participando' },
     { key: 'mine', label: 'Meus' },
-    { key: 'incorporated', label: 'Incorporados' },
     { key: 'public', label: 'Públicos' },
   ];
 
