@@ -30,6 +30,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
 
   const ctaLabel = pct !== null ? 'Continuar' : quiz.my_attempts_used > 0 ? 'Refazer' : 'Começar';
   const showStartBtn = !action;
+  const isIncorporated = quiz.origin === 'incorporated';
 
   // Remaining attempts
   const remainingAttempts =
@@ -41,6 +42,8 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
     <View style={{
       borderRadius: 16,
       backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
       overflow: 'hidden',
       shadowColor: 'hsl(280, 60%, 40%)',
       shadowOffset: { width: 0, height: 6 },
@@ -49,18 +52,22 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
       elevation: 3,
       position: 'relative',
     }}>
-      {/* Left border — always visible, uses nature_color */}
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: 4,
-          backgroundColor: accentColor,
-          zIndex: 1,
-        }}
-      />
+      {/* Left accent border — only for incorporated quizzes */}
+      {isIncorporated && (
+        <LinearGradient
+          colors={GRAD_BRAND}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            zIndex: 1,
+          }}
+        />
+      )}
 
       <Pressable
         onPress={onPress}
@@ -68,7 +75,6 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
         accessibilityLabel={`Abrir simulado ${quiz.title}`}
         style={({ pressed }) => ({
           opacity: pressed ? 0.88 : 1,
-          paddingLeft: 15,
         })}
       >
         <View style={{ padding: 15 }}>
