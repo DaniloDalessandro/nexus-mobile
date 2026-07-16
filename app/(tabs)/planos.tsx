@@ -41,33 +41,35 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
       style={{
         backgroundColor: colors.card,
         borderRadius: 16,
-        shadowColor: '#7a1abf',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.14,
-        shadowRadius: 20,
-        elevation: 4,
+        borderWidth: 1,
+        borderColor: colors.border,
+        shadowColor: 'hsl(280, 60%, 40%)',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.12,
+        shadowRadius: 16,
+        elevation: 3,
         overflow: 'hidden',
       }}
     >
       {/* Main pressable area */}
       <Pressable
         onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
-        style={({ pressed }) => ({ padding: 16, gap: 12, opacity: pressed ? 0.92 : 1 })}
+        style={({ pressed }) => ({ padding: 15, gap: 10, opacity: pressed ? 0.92 : 1 })}
       >
         {/* Header row: icon + title/cargo */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
           <View
             style={{
-              width: 46,
-              height: 46,
-              borderRadius: 13,
-              backgroundColor: '#fce7f3',
+              width: 44,
+              height: 44,
+              borderRadius: 12,
+              backgroundColor: 'hsl(0, 72%, 55%, 0.1)',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
             }}
           >
-            <FileText size={22} color="#ec4899" strokeWidth={1.8} />
+            <FileText size={22} color="hsl(0, 65%, 50%)" strokeWidth={1.8} />
           </View>
           <View style={{ flex: 1, gap: 3 }}>
             <Text
@@ -86,20 +88,20 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
 
         {/* Chips row */}
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-          <View style={{ backgroundColor: '#ede9fe', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 }}>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: '#6d28d9' }}>
+          <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
+            <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
               {plan.disciplines.length} disciplina{plan.disciplines.length !== 1 ? 's' : ''}
             </Text>
           </View>
           {weeks !== null && (
-            <View style={{ backgroundColor: '#dbeafe', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 }}>
-              <Text style={{ fontSize: 11, fontWeight: '600', color: '#1d4ed8' }}>
+            <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
+              <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
                 {weeks} semana{weeks !== 1 ? 's' : ''}
               </Text>
             </View>
           )}
-          <View style={{ backgroundColor: '#fef3c7', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 }}>
-            <Text style={{ fontSize: 11, fontWeight: '600', color: '#d97706' }}>
+          <View style={{ backgroundColor: `${colors.primary}1a`, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
+            <Text style={{ fontSize: 10, fontWeight: '600', color: colors.primary }}>
               {plan.total_hours}h total
             </Text>
           </View>
@@ -116,10 +118,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          paddingHorizontal: 12,
-          paddingVertical: 10,
+          paddingHorizontal: 15,
+          paddingBottom: 15,
           gap: 8,
         }}
       >
@@ -132,8 +132,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
-              height: 38,
-              borderRadius: 10,
+              height: 40,
+              borderRadius: 11,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
@@ -141,7 +141,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
             }}
           >
             <BookOpen size={14} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Ver Plano</Text>
+            <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Ver Plano</Text>
           </LinearGradient>
         </Pressable>
 
@@ -149,8 +149,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
           onPress={handleShare}
           style={({ pressed }) => ({
             flex: 1,
-            height: 38,
-            borderRadius: 10,
+            height: 40,
+            borderRadius: 11,
             borderWidth: 1.5,
             borderColor: colors.border,
             flexDirection: 'row',
@@ -160,25 +160,27 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
             opacity: pressed ? 0.7 : 1,
           })}
         >
-          <Share2 size={14} color={colors.mutedForeground} strokeWidth={2} />
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.mutedForeground }}>Compartilhar</Text>
+          <Share2 size={14} color={colors.foreground} strokeWidth={2} />
+          <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.foreground }}>Compartilhar</Text>
         </Pressable>
 
         <Pressable
           onPress={onDelete}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           style={({ pressed }) => ({
-            width: 38,
-            height: 38,
-            borderRadius: 10,
+            width: 40,
+            height: 40,
+            flexShrink: 0,
+            borderRadius: 11,
             borderWidth: 1.5,
-            borderColor: colors.border,
+            borderColor: 'hsl(0, 84%, 60%, 0.3)',
+            backgroundColor: 'hsl(0, 84%, 60%, 0.06)',
             alignItems: 'center',
             justifyContent: 'center',
             opacity: pressed ? 0.6 : 1,
           })}
         >
-          <Trash2 size={16} color={colors.destructive} strokeWidth={2} />
+          <Trash2 size={15} color="hsl(0, 70%, 46%)" strokeWidth={2} />
         </Pressable>
       </View>
     </View>
@@ -236,10 +238,10 @@ export default function PlanosScreen() {
         {/* Title row */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
           <View>
-            <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
+            <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
               Planos de Estudo
             </Text>
-            <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', marginTop: 2 }}>
+            <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 2 }}>
               {plans.length} plano{plans.length !== 1 ? 's' : ''} gerado{plans.length !== 1 ? 's' : ''}
             </Text>
           </View>
@@ -250,9 +252,9 @@ export default function PlanosScreen() {
               alignItems: 'center',
               gap: 6,
               backgroundColor: 'rgba(255,255,255,0.2)',
-              borderRadius: 20,
+              borderRadius: 11,
+              height: 36,
               paddingHorizontal: 14,
-              paddingVertical: 8,
               opacity: pressed ? 0.8 : 1,
             })}
             accessibilityLabel="Gerar novo plano"
@@ -273,8 +275,8 @@ export default function PlanosScreen() {
             borderColor: 'rgba(255,255,255,0.5)',
             borderRadius: 12,
             paddingHorizontal: 14,
-            height: 46,
-            marginTop: 14,
+            height: 44,
+            marginTop: 12,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 6 },
             shadowOpacity: 0.18,
