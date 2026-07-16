@@ -79,8 +79,22 @@ export default function ConvitesTabScreen() {
           paddingTop: insets.top + 12,
           paddingHorizontal: 20,
           paddingBottom: 20,
+          overflow: 'hidden',
+          position: 'relative',
         }}
       >
+        {/* Radial glow */}
+        <View
+          style={{
+            position: 'absolute', top: -30, right: -60,
+            width: '70%', height: '200%',
+            opacity: 0.4,
+            backgroundColor: 'hsl(320, 90%, 62%)',
+            borderRadius: 999,
+            transform: [{ scaleX: 2 }, { scaleY: 1.2 }],
+          }}
+          pointerEvents="none"
+        />
         <Text
           style={{
             fontSize: 22,
@@ -257,12 +271,14 @@ export default function ConvitesTabScreen() {
                 backgroundColor: colors.card,
                 borderRadius: 16,
                 padding: 16,
-                shadowColor: '#7a1abf',
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.18,
-                shadowRadius: 20,
-                elevation: 4,
-                gap: 8,
+                borderWidth: 1,
+                borderColor: colors.border,
+                shadowColor: 'hsl(280, 60%, 40%)',
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: 0.12,
+                shadowRadius: 16,
+                elevation: 3,
+                gap: 6,
               }}
             >
               <Pressable
@@ -298,8 +314,8 @@ export default function ConvitesTabScreen() {
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={{
-                          height: 44,
-                          borderRadius: 12,
+                          height: 40,
+                          borderRadius: 11,
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -322,8 +338,8 @@ export default function ConvitesTabScreen() {
                       accessibilityLabel="Recusar convite"
                       disabled={respondMutation.isPending}
                       style={({ pressed }) => ({
-                        height: 44,
-                        borderRadius: 12,
+                        height: 40,
+                        borderRadius: 11,
                         borderWidth: 1.5,
                         borderColor: colors.border,
                         backgroundColor: colors.card,
