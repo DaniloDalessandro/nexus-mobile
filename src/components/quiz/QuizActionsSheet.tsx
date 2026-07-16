@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import React from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Trophy, Info, BarChart2, Brain, ChevronRight, BookMarked } from 'lucide-react-native';
+import { Trophy, Info, BarChart2, Brain, Mail, ChevronRight } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MyQuiz } from '@/types/quiz';
-import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
 
 interface Props {
   quiz: MyQuiz | null;
@@ -26,7 +25,6 @@ interface ActionItem {
 export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
   const { colors, isDark } = useColorScheme();
   const insets = useSafeAreaInsets();
-  const [planSheetOpen, setPlanSheetOpen] = useState(false);
 
   if (!quiz) return null;
 
@@ -40,24 +38,24 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       label: 'Ranking',
       desc: 'Classificação dos participantes',
       Icon: Trophy,
-      color: '#b45309',
-      badgeBg: 'rgba(245,158,11,0.14)',
+      color: 'hsl(38, 92%, 42%)',
+      badgeBg: 'hsl(38, 92%, 50%, 0.14)',
       onPress: () => go(`/simulados/${quiz.id}/ranking`),
     },
     {
       label: 'Informações gerais',
       desc: 'Regras, banca e período',
       Icon: Info,
-      color: '#6b38f2',
-      badgeBg: 'rgba(107,56,242,0.12)',
+      color: 'hsl(260, 100%, 60%)',
+      badgeBg: 'hsl(260, 100%, 60%, 0.12)',
       onPress: () => go(`/simulados/${quiz.id}/informacoes`),
     },
     {
       label: 'Gráficos',
       desc: 'Desempenho por disciplina',
       Icon: BarChart2,
-      color: '#0284c7',
-      badgeBg: 'rgba(2,132,199,0.12)',
+      color: 'hsl(200, 90%, 45%)',
+      badgeBg: 'hsl(200, 90%, 45%, 0.12)',
       onPress: () => go(
         quiz.my_last_participation
           ? `/simulados/${quiz.id}/gabarito/${quiz.my_last_participation.id}`
@@ -65,28 +63,24 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       ),
     },
     {
-      label: 'Feedback da IA',
+      label: 'Feedback com IA',
       desc: 'Análise e recomendações',
       Icon: Brain,
-      color: '#db2777',
-      badgeBg: 'rgba(219,39,119,0.12)',
+      color: 'hsl(320, 90%, 55%)',
+      badgeBg: 'hsl(320, 90%, 58%, 0.12)',
       onPress: () => go(`/simulados/${quiz.id}/feedback`),
     },
     {
-      label: 'Plano de Estudos',
-      desc: 'Gerar ou ver plano personalizado',
-      Icon: BookMarked,
-      color: '#0891b2',
-      badgeBg: 'rgba(8,145,178,0.12)',
-      onPress: () => {
-        onClose();
-        setTimeout(() => setPlanSheetOpen(true), 200);
-      },
+      label: 'Convites',
+      desc: 'Convidar participantes',
+      Icon: Mail,
+      color: 'hsl(260, 100%, 60%)',
+      badgeBg: 'hsl(260, 100%, 60%, 0.10)',
+      onPress: () => go(`/simulados/${quiz.id}/convites`),
     },
   ];
 
   return (
-    <>
     <Modal
       visible={visible}
       transparent
@@ -150,20 +144,6 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
         </Pressable>
       </Pressable>
     </Modal>
-
-    <GeneratePlanSheet
-      visible={planSheetOpen}
-      onClose={() => setPlanSheetOpen(false)}
-      quizId={quiz.id}
-      quizTitle={quiz.title}
-      quizCargo={quiz.cargo}
-      quizOrgao={quiz.orgao}
-      quizDisciplineNames={quiz.disciplines?.map((d) => d.discipline_name)}
-      quizBancaName={quiz.banca_name ?? undefined}
-      quizBancaSigla={quiz.banca_sigla ?? undefined}
-      quizNatureName={quiz.nature_name ?? undefined}
-    />
-  </>
   );
 }
 
