@@ -119,7 +119,7 @@ export default function MeusSimuladosScreen() {
 
         {/* Criar buttons */}
         {isCreator && (
-          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14, height: 76 }}>
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
             <Pressable
               onPress={() => router.push('/simulados/criar')}
               accessibilityRole="button"
@@ -131,25 +131,25 @@ export default function MeusSimuladosScreen() {
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
-                  flex: 1,
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 10,
-                  borderRadius: 16,
-                  paddingHorizontal: 16,
+                  gap: 9,
+                  borderRadius: 14,
+                  paddingHorizontal: 14,
+                  paddingVertical: 12,
                   shadowColor: 'hsl(290, 100%, 55%)',
-                  shadowOffset: { width: 0, height: 12 },
+                  shadowOffset: { width: 0, height: 10 },
                   shadowOpacity: 0.4,
-                  shadowRadius: 24,
+                  shadowRadius: 20,
                   elevation: 6,
                 }}
               >
-                <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Plus size={20} color="#fff" strokeWidth={2.4} />
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Plus size={18} color="#fff" strokeWidth={2.4} />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#fff' }}>Criar</Text>
-                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar</Text>
+                  <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Manual</Text>
                 </View>
               </LinearGradient>
             </Pressable>
@@ -161,20 +161,19 @@ export default function MeusSimuladosScreen() {
               style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
             >
               <View style={{
-                flex: 1,
-                flexDirection: 'row', alignItems: 'center', gap: 10,
+                flexDirection: 'row', alignItems: 'center', gap: 9,
                 backgroundColor: 'hsl(272, 62%, 44%)',
-                borderRadius: 16, paddingHorizontal: 16,
+                borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
                 shadowColor: 'hsl(272, 62%, 44%)',
-                shadowOffset: { width: 0, height: 12 },
-                shadowOpacity: 0.4, shadowRadius: 24, elevation: 6,
+                shadowOffset: { width: 0, height: 10 },
+                shadowOpacity: 0.4, shadowRadius: 20, elevation: 6,
               }}>
-                <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Brain size={20} color="#fff" strokeWidth={2} />
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Brain size={18} color="#fff" strokeWidth={2} />
                 </View>
                 <View>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
-                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Criar IA</Text>
+                  <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
                 </View>
               </View>
             </Pressable>
