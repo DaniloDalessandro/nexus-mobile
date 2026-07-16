@@ -14,11 +14,12 @@ interface QuizCardProps {
   quiz: MyQuiz;
   compact?: boolean;
   onPress?: () => void;
+  onParticipate?: () => void;
   onMenuPress?: () => void;
   action?: React.ReactNode;
 }
 
-export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCardProps) {
+export function QuizCard({ quiz, compact, onPress, onParticipate, onMenuPress, action }: QuizCardProps) {
   const { colors } = useColorScheme();
   const accentColor = quiz.nature_color ?? colors.primary;
   const pct = quiz.my_last_participation?.percentage ?? null;
@@ -181,7 +182,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
 
             {action ? action : showStartBtn ? (
               <Pressable
-                onPress={onPress}
+                onPress={onParticipate ?? onPress}
                 accessibilityRole="button"
                 style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
               >
