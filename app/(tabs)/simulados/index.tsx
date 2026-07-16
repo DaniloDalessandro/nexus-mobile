@@ -252,7 +252,7 @@ export default function MeusSimuladosScreen() {
             <QuizCard
               quiz={item}
               compact
-              onPress={() => router.push(`/simulados/${item.id}/informacoes`)}
+              onPress={() => router.push(`/simulados/${item.id}/participar`)}
               onMenuPress={() => openMenu(item)}
             />
           )}
