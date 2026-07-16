@@ -139,7 +139,6 @@ export default function MeusSimuladosScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Criar simulado"
                 style={({ pressed }) => ({
-                  flex: 1,
                   flexDirection: 'row', alignItems: 'center', gap: 9,
                   borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
                   opacity: pressed ? 0.88 : 1,
@@ -169,7 +168,6 @@ export default function MeusSimuladosScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Criar simulado com IA"
                 style={({ pressed }) => ({
-                  flex: 1,
                   flexDirection: 'row', alignItems: 'center', gap: 9,
                   borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
                   opacity: pressed ? 0.88 : 1,
