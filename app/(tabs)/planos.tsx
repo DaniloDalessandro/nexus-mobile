@@ -56,7 +56,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
         onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
         style={({ pressed }) => ({ padding: 15, gap: 10, opacity: pressed ? 0.92 : 1 })}
       >
-        {/* Header row: icon + title/cargo */}
+        {/* Header row: icon + title/cargo/chips */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
           <View
             style={{
@@ -71,7 +71,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
           >
             <FileText size={22} color="hsl(0, 65%, 50%)" strokeWidth={1.8} />
           </View>
-          <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flex: 1, gap: 4 }}>
             <Text
               style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 20 }}
               numberOfLines={2}
@@ -83,46 +83,43 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
                 {plan.cargo}
               </Text>
             ) : null}
-          </View>
-        </View>
-
-        {/* Chips row */}
-        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-          <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
-            <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
-              {plan.disciplines.length} disciplina{plan.disciplines.length !== 1 ? 's' : ''}
-            </Text>
-          </View>
-          {weeks !== null && (
-            <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
-              <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
-                {weeks} semana{weeks !== 1 ? 's' : ''}
-              </Text>
+            {/* Chips */}
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+              <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
+                  {plan.disciplines.length} disciplina{plan.disciplines.length !== 1 ? 's' : ''}
+                </Text>
+              </View>
+              {weeks !== null && (
+                <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
+                    {weeks} semana{weeks !== 1 ? 's' : ''}
+                  </Text>
+                </View>
+              )}
+              <View style={{ backgroundColor: `${colors.primary}1a`, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: colors.primary }}>
+                  {plan.total_hours}h total
+                </Text>
+              </View>
             </View>
-          )}
-          <View style={{ backgroundColor: `${colors.primary}1a`, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
-            <Text style={{ fontSize: 10, fontWeight: '600', color: colors.primary }}>
-              {plan.total_hours}h total
-            </Text>
           </View>
         </View>
 
         {/* Generated date */}
-        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
           Gerado em {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
         </Text>
-      </Pressable>
 
-      {/* Action row */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: 15,
-          paddingBottom: 15,
-          gap: 8,
-        }}
-      >
+        {/* Action row */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginTop: 2,
+            gap: 8,
+          }}
+        >
         <Pressable
           onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
           style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
@@ -183,6 +180,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
           <Trash2 size={15} color="hsl(0, 70%, 46%)" strokeWidth={2} />
         </Pressable>
       </View>
+      </Pressable>
     </View>
   );
 }
@@ -236,15 +234,10 @@ export default function PlanosScreen() {
         style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 20 }}
       >
         {/* Title row */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <View>
-            <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
-              Planos de Estudo
-            </Text>
-            <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 2 }}>
-              {plans.length} plano{plans.length !== 1 ? 's' : ''} gerado{plans.length !== 1 ? 's' : ''}
-            </Text>
-          </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
+            Planos de Estudo
+          </Text>
           <Pressable
             onPress={() => router.push('/plano-estudos/gerar')}
             style={({ pressed }) => ({
@@ -263,6 +256,9 @@ export default function PlanosScreen() {
             <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Criar</Text>
           </Pressable>
         </View>
+        <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 4, marginBottom: 4 }}>
+          {plans.length} plano{plans.length !== 1 ? 's' : ''} gerado{plans.length !== 1 ? 's' : ''}
+        </Text>
 
         {/* Search bar */}
         <View
