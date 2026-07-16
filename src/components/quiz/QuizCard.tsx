@@ -28,7 +28,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
     : pct >= 50 ? colors.warning
     : colors.destructive;
 
-  const ctaLabel = pct !== null ? 'Continuar' : quiz.my_attempts_used > 0 ? 'Refazer' : 'Começar';
+  const ctaLabel = pct !== null ? 'Continuar' : 'Participar';
   const showStartBtn = !action;
   const isIncorporated = quiz.origin === 'incorporated';
 
@@ -183,7 +183,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
               <Pressable
                 onPress={onPress}
                 accessibilityRole="button"
-                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
               >
                 <LinearGradient
                   colors={GRAD_BRAND}
@@ -198,7 +198,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
                     gap: 6,
                   }}
                 >
-                  <Play size={11} color="#fff" fill="#fff" strokeWidth={0} />
+                  <Play size={13} color="#fff" fill="#fff" strokeWidth={0} />
                   <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{ctaLabel}</Text>
                 </LinearGradient>
               </Pressable>

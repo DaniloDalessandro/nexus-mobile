@@ -105,7 +105,7 @@ export default function MeusSimuladosScreen() {
           style={{
             position: 'absolute', top: -30, right: -60,
             width: '70%', height: '200%',
-            opacity: 0.4,
+            opacity: 0.5,
             backgroundColor: 'hsl(320, 90%, 62%)',
             borderRadius: 999,
             transform: [{ scaleX: 2 }, { scaleY: 1.2 }],
@@ -124,7 +124,7 @@ export default function MeusSimuladosScreen() {
               onPress={() => router.push('/simulados/criar')}
               accessibilityRole="button"
               accessibilityLabel="Criar simulado"
-              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
+              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
             >
               <LinearGradient
                 colors={GRAD_BRAND}
@@ -139,8 +139,8 @@ export default function MeusSimuladosScreen() {
                   paddingVertical: 12,
                   shadowColor: 'hsl(290, 100%, 55%)',
                   shadowOffset: { width: 0, height: 10 },
-                  shadowOpacity: 0.4,
-                  shadowRadius: 20,
+                  shadowOpacity: 0.6,
+                  shadowRadius: 22,
                   elevation: 6,
                 }}
               >
@@ -158,7 +158,7 @@ export default function MeusSimuladosScreen() {
               onPress={() => setAiVisible(true)}
               accessibilityRole="button"
               accessibilityLabel="Criar simulado com IA"
-              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
+              style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
             >
               <View style={{
                 flexDirection: 'row', alignItems: 'center', gap: 9,
@@ -166,7 +166,7 @@ export default function MeusSimuladosScreen() {
                 borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
                 shadowColor: 'hsl(272, 62%, 44%)',
                 shadowOffset: { width: 0, height: 10 },
-                shadowOpacity: 0.4, shadowRadius: 20, elevation: 6,
+                shadowOpacity: 0.6, shadowRadius: 22, elevation: 6,
               }}>
                 <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' }}>
                   <Brain size={18} color="#fff" strokeWidth={2} />
