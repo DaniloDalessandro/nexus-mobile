@@ -1,5 +1,5 @@
 import { View, Text, Pressable } from 'react-native';
-import { MoreVertical, Clock, Calendar, BookOpen, TrendingUp } from 'lucide-react-native';
+import { MoreVertical, Clock, Calendar, TrendingUp, Play } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { formatDate } from '@/utils/date';
@@ -28,15 +28,18 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
     : pct >= 50 ? colors.warning
     : colors.destructive;
 
-  const isActive = !!quiz.my_last_participation;
   const ctaLabel = pct !== null ? 'Continuar' : quiz.my_attempts_used > 0 ? 'Refazer' : 'Começar';
   const showStartBtn = !action;
+
+  // Remaining attempts
+  const remainingAttempts =
+    quiz.allowed_attempts !== null && quiz.allowed_attempts > 0
+      ? quiz.allowed_attempts - quiz.my_attempts_used
+      : null;
 
   return (
     <View style={{
       borderRadius: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
       backgroundColor: colors.card,
       overflow: 'hidden',
       shadowColor: 'hsl(280, 60%, 40%)',
@@ -46,17 +49,18 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
       elevation: 3,
       position: 'relative',
     }}>
-      {/* Active left border indicator */}
-      {isActive && (
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, zIndex: 1 }}>
-          <LinearGradient
-            colors={GRAD_BRAND}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={{ flex: 1 }}
-          />
-        </View>
-      )}
+      {/* Left border — always visible, uses nature_color */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 4,
+          backgroundColor: accentColor,
+          zIndex: 1,
+        }}
+      />
 
       <Pressable
         onPress={onPress}
@@ -64,7 +68,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
         accessibilityLabel={`Abrir simulado ${quiz.title}`}
         style={({ pressed }) => ({
           opacity: pressed ? 0.88 : 1,
-          paddingLeft: isActive ? 15 : 0,
+          paddingLeft: 15,
         })}
       >
         <View style={{ padding: 15 }}>
@@ -129,7 +133,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
 
           {/* Title */}
           <Text
-            style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 19, marginBottom: 0 }}
+            style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 19 }}
             numberOfLines={2}
           >
             {quiz.title}
@@ -150,6 +154,13 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
                   <TrendingUp size={12} color={scoreColor} />
                   <Text style={{ fontSize: 12, fontWeight: '700', color: scoreColor }}>
                     {formatPercent(pct)}
+                  </Text>
+                </View>
+              ) : remainingAttempts !== null ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Clock size={12} color={colors.warning} />
+                  <Text style={{ fontSize: 12, color: colors.warning, fontWeight: '600' }} numberOfLines={1}>
+                    {remainingAttempts} tentativa{remainingAttempts !== 1 ? 's' : ''} restante{remainingAttempts !== 1 ? 's' : ''}
                   </Text>
                 </View>
               ) : (
@@ -181,6 +192,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
                     gap: 6,
                   }}
                 >
+                  <Play size={11} color="#fff" fill="#fff" strokeWidth={0} />
                   <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{ctaLabel}</Text>
                 </LinearGradient>
               </Pressable>
