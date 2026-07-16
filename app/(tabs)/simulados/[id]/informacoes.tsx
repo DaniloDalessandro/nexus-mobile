@@ -22,7 +22,6 @@ import {
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import { AppButton } from '@/components/ui/AppButton';
 import { Separator } from '@/components/ui/Separator';
 import { QuizDetailSkeleton } from '@/components/ui/Skeletons';
@@ -357,16 +356,14 @@ export default function InformacoesScreen() {
               </AppButton>
             )}
 
-            <Button
+            <AppButton
               variant="outline"
               onPress={() => setPlanSheetOpen(true)}
               accessibilityLabel="Plano de Estudos"
+              icon={({ size }) => <BookMarked size={size} color="#0891b2" />}
             >
-              <View className="flex-row items-center gap-2">
-                <BookMarked size={18} color="#0891b2" />
-                <Text style={{ color: '#0891b2', fontWeight: '700' }}>Plano de Estudos</Text>
-              </View>
-            </Button>
+              Plano de Estudos
+            </AppButton>
 
             {isOwner && isCreator && (
               <AppButton

@@ -1,5 +1,5 @@
 import { View, Text, Pressable } from 'react-native';
-import { MoreVertical, Clock, Calendar, BookOpen, TrendingUp } from 'lucide-react-native';
+import { MoreVertical, Clock, Calendar, TrendingUp, Play } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { formatDate } from '@/utils/date';
@@ -28,16 +28,22 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
     : pct >= 50 ? colors.warning
     : colors.destructive;
 
-  const isActive = !!quiz.my_last_participation;
-  const ctaLabel = pct !== null ? 'Continuar' : quiz.my_attempts_used > 0 ? 'Refazer' : 'Começar';
+  const ctaLabel = pct !== null ? 'Continuar' : 'Participar';
   const showStartBtn = !action;
+  const isIncorporated = quiz.origin === 'incorporated';
+
+  // Remaining attempts
+  const remainingAttempts =
+    quiz.allowed_attempts !== null && quiz.allowed_attempts > 0
+      ? quiz.allowed_attempts - quiz.my_attempts_used
+      : null;
 
   return (
     <View style={{
       borderRadius: 16,
+      backgroundColor: colors.card,
       borderWidth: 1,
       borderColor: colors.border,
-      backgroundColor: colors.card,
       overflow: 'hidden',
       shadowColor: 'hsl(280, 60%, 40%)',
       shadowOffset: { width: 0, height: 6 },
@@ -46,16 +52,21 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
       elevation: 3,
       position: 'relative',
     }}>
-      {/* Active left border indicator */}
-      {isActive && (
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, zIndex: 1 }}>
-          <LinearGradient
-            colors={GRAD_BRAND}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={{ flex: 1 }}
-          />
-        </View>
+      {/* Left accent border — only for incorporated quizzes */}
+      {isIncorporated && (
+        <LinearGradient
+          colors={GRAD_BRAND}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            zIndex: 1,
+          }}
+        />
       )}
 
       <Pressable
@@ -64,7 +75,6 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
         accessibilityLabel={`Abrir simulado ${quiz.title}`}
         style={({ pressed }) => ({
           opacity: pressed ? 0.88 : 1,
-          paddingLeft: isActive ? 15 : 0,
         })}
       >
         <View style={{ padding: 15 }}>
@@ -129,7 +139,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
 
           {/* Title */}
           <Text
-            style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 19, marginBottom: 0 }}
+            style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 19 }}
             numberOfLines={2}
           >
             {quiz.title}
@@ -152,6 +162,13 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
                     {formatPercent(pct)}
                   </Text>
                 </View>
+              ) : remainingAttempts !== null ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Clock size={12} color={colors.warning} />
+                  <Text style={{ fontSize: 12, color: colors.warning, fontWeight: '600' }} numberOfLines={1}>
+                    {remainingAttempts} tentativa{remainingAttempts !== 1 ? 's' : ''} restante{remainingAttempts !== 1 ? 's' : ''}
+                  </Text>
+                </View>
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Calendar size={12} color={colors.mutedForeground} />
@@ -166,7 +183,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
               <Pressable
                 onPress={onPress}
                 accessibilityRole="button"
-                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
               >
                 <LinearGradient
                   colors={GRAD_BRAND}
@@ -181,6 +198,7 @@ export function QuizCard({ quiz, compact, onPress, onMenuPress, action }: QuizCa
                     gap: 6,
                   }}
                 >
+                  <Play size={13} color="#fff" fill="#fff" strokeWidth={0} />
                   <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{ctaLabel}</Text>
                 </LinearGradient>
               </Pressable>

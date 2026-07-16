@@ -228,6 +228,8 @@ export default function LoginScreen() {
                   value={value}
                   onChangeText={onChange}
                   error={errors.password?.message}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit(onSubmit)}
                 />
               )} />
             </Animated.View>

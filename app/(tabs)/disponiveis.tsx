@@ -79,8 +79,22 @@ export default function ConvitesTabScreen() {
           paddingTop: insets.top + 12,
           paddingHorizontal: 20,
           paddingBottom: 20,
+          overflow: 'hidden',
+          position: 'relative',
         }}
       >
+        {/* Radial glow */}
+        <View
+          style={{
+            position: 'absolute', top: -30, right: -60,
+            width: '70%', height: '200%',
+            opacity: 0.4,
+            backgroundColor: 'hsl(320, 90%, 62%)',
+            borderRadius: 999,
+            transform: [{ scaleX: 2 }, { scaleY: 1.2 }],
+          }}
+          pointerEvents="none"
+        />
         <Text
           style={{
             fontSize: 22,
@@ -255,13 +269,13 @@ export default function ConvitesTabScreen() {
             <View
               style={{
                 backgroundColor: colors.card,
-                borderWidth: 1,
-                borderColor: colors.border,
                 borderRadius: 16,
                 padding: 16,
-                shadowColor: '#7a1abf',
+                borderWidth: 1,
+                borderColor: colors.border,
+                shadowColor: 'hsl(280, 60%, 40%)',
                 shadowOffset: { width: 0, height: 6 },
-                shadowOpacity: 0.16,
+                shadowOpacity: 0.12,
                 shadowRadius: 16,
                 elevation: 3,
                 gap: 6,

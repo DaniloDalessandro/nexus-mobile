@@ -10,7 +10,7 @@ interface AppInputProps extends TextInputProps {
   right?: React.ReactNode;
 }
 
-export function AppInput({ label, error, hint, style, right, secureTextEntry, value, onChangeText, onFocus, onBlur, placeholder, keyboardType, autoCapitalize, autoComplete, returnKeyType, editable, maxLength, multiline, numberOfLines, ...rest }: AppInputProps) {
+export function AppInput({ label, error, hint, style, right, secureTextEntry, value, onChangeText, onFocus, onBlur, placeholder, keyboardType, autoCapitalize, autoComplete, returnKeyType, onSubmitEditing, editable, maxLength, multiline, numberOfLines, ...rest }: AppInputProps) {
   const { colors } = useColorScheme();
 
   return (
@@ -36,6 +36,7 @@ export function AppInput({ label, error, hint, style, right, secureTextEntry, va
         autoCapitalize={autoCapitalize}
         autoComplete={autoComplete as any}
         returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing}
         editable={editable}
         maxLength={maxLength}
         multiline={multiline}
