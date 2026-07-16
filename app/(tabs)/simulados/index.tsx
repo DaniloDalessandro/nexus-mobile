@@ -131,6 +131,7 @@ export default function MeusSimuladosScreen() {
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
+                  flex: 1,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 9,
@@ -161,6 +162,7 @@ export default function MeusSimuladosScreen() {
               style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
             >
               <View style={{
+                flex: 1,
                 flexDirection: 'row', alignItems: 'center', gap: 9,
                 backgroundColor: 'hsl(272, 62%, 44%)',
                 borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12,
