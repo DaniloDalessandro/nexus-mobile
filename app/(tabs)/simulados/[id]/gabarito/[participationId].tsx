@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Check, X } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Defs, Pattern, Rect, Line } from 'react-native-svg';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuizListSkeleton } from '@/components/ui/Skeletons';
 import { ParticipationAPI } from '@/api/participation';
@@ -117,6 +118,16 @@ export default function GabaritoScreen() {
       >
         {/* Glow */}
         <View style={{ position: 'absolute', top: -80, right: -50, width: 200, height: 200, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 100 }} pointerEvents="none" />
+        {/* Grid texture */}
+        <Svg style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} opacity={0.07} pointerEvents="none">
+          <Defs>
+            <Pattern id="grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+              <Line x1="0" y1="0" x2="40" y2="0" stroke="white" strokeWidth="1" />
+              <Line x1="0" y1="0" x2="0" y2="40" stroke="white" strokeWidth="1" />
+            </Pattern>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#grid)" />
+        </Svg>
 
         {/* Back + title */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
