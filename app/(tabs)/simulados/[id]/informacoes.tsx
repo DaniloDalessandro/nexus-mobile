@@ -321,15 +321,6 @@ export default function InformacoesScreen() {
               {pct !== null ? 'Tentar novamente' : 'Participar'}
             </AppButton>
 
-            <AppButton
-              variant="outline"
-              onPress={() => router.push(`/simulados/${quiz.id}/ranking`)}
-              accessibilityLabel="Ver ranking do simulado"
-              icon={({ size, color }) => <Trophy size={size} color={color} />}
-            >
-              Ver Ranking
-            </AppButton>
-
             {quiz.my_last_participation && (
               <AppButton
                 variant="outline"
