@@ -165,8 +165,8 @@ export default function GabaritoScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: 18, paddingVertical: 10 }}
-        style={{ flexShrink: 0, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}
+        contentContainerStyle={{ gap: 6, paddingHorizontal: 18, alignItems: 'center' }}
+        style={{ flexShrink: 0, height: 52, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}
       >
         {filters.map((f) => {
           const active = filter === f.key;
@@ -178,7 +178,7 @@ export default function GabaritoScreen() {
                 paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99,
                 borderWidth: 1.5,
                 borderColor: active ? 'transparent' : colors.border,
-                backgroundColor: active ? 'transparent' : colors.card,
+                backgroundColor: active ? undefined : colors.card,
                 overflow: 'hidden',
                 opacity: pressed ? 0.8 : 1,
               })}
