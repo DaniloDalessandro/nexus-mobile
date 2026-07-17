@@ -10,9 +10,10 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
   ChevronLeft, ChevronRight, Brain, Lightbulb,
-  TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, CheckCircle2,
+  TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, CheckCircle2, Sparkles,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle } from 'react-native-svg';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ParticipationAPI } from '@/api/participation';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -20,16 +21,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SimuladosAPI } from '@/api/simulados';
 
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
-const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
+
+const GAUGE_SIZE = 76;
+const GAUGE_R = 29;
+const GAUGE_CIRC = 2 * Math.PI * GAUGE_R;
 
 interface Slide {
   key: string;
   label: string;
   Icon: React.ElementType;
   accent: string;
-  soft: string;
-  narration: string;
   prompt: string;
+  narration: string;
 }
 
 const SLIDES: Slide[] = [
@@ -38,7 +41,6 @@ const SLIDES: Slide[] = [
     label: 'Diagnóstico',
     Icon: Brain,
     accent: 'hsl(260, 90%, 58%)',
-    soft: 'hsl(260, 90%, 58%, 0.10)',
     narration: 'Analisei todos os seus dados. Veja o panorama completo do seu desempenho.',
     prompt: 'Faça um diagnóstico geral resumido do meu desempenho neste simulado, destacando pontos positivos e negativos em no máximo 4 tópicos.',
   },
@@ -47,7 +49,6 @@ const SLIDES: Slide[] = [
     label: 'Pontos Fortes',
     Icon: CheckCircle2,
     accent: 'hsl(152, 60%, 38%)',
-    soft: 'hsl(152, 60%, 45%, 0.12)',
     narration: 'Essas são as áreas onde você se destacou. Reconheça seus pontos positivos.',
     prompt: 'Liste meus pontos fortes neste simulado: disciplinas com melhor aproveitamento e habilidades que demonstrei.',
   },
@@ -56,7 +57,6 @@ const SLIDES: Slide[] = [
     label: 'Pontos Críticos',
     Icon: AlertTriangle,
     accent: 'hsl(0, 72%, 50%)',
-    soft: 'hsl(0, 72%, 55%, 0.12)',
     narration: 'Atenção redobrada aqui. Esses pontos mais impactam sua nota.',
     prompt: 'Liste meus pontos críticos: onde mais errei, quais disciplinas/tópicos precisam de mais atenção e por quê.',
   },
@@ -65,17 +65,15 @@ const SLIDES: Slide[] = [
     label: 'O que Estudar',
     Icon: BookOpen,
     accent: 'hsl(38, 92%, 44%)',
-    soft: 'hsl(38, 92%, 50%, 0.14)',
     narration: 'Guia de estudos personalizado com base nos seus erros específicos.',
     prompt: 'Com base nos meus erros neste simulado, liste os tópicos e disciplinas que devo estudar prioritariamente, do mais urgente ao menos urgente.',
   },
   {
-    key: 'proximos',
-    label: 'Próximos Passos',
+    key: 'plano',
+    label: 'Plano de Ação',
     Icon: Zap,
-    accent: 'hsl(200, 90%, 40%)',
-    soft: 'hsl(200, 90%, 45%, 0.12)',
-    narration: 'Ação é o que diferencia candidatos aprovados dos demais.',
+    accent: 'hsl(217, 91%, 52%)',
+    narration: 'Seu roteiro personalizado para maximizar a aprovação.',
     prompt: 'Quais são os próximos passos práticos e concretos que devo tomar para melhorar meu desempenho? Seja específico e objetivo.',
   },
 ];
@@ -87,7 +85,7 @@ function pctColor(p: number) {
 function formatTime(seconds: number) {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0) return `${h}h${m.toString().padStart(2,'0')}m`;
+  if (h > 0) return `${h}h${m.toString().padStart(2, '0')}m`;
   return `${m}min`;
 }
 
@@ -125,7 +123,6 @@ export default function FeedbackScreen() {
     }
   };
 
-  // Auto-load first slide when performance data arrives
   const [autoLoaded, setAutoLoaded] = useState(false);
   if (perf && !autoLoaded) {
     setAutoLoaded(true);
@@ -134,18 +131,48 @@ export default function FeedbackScreen() {
     }
   }
 
+  const header = (
+    <LinearGradient
+      colors={GRAD_DEEP}
+      start={{ x: 0.16, y: 1 }}
+      end={{ x: 0.84, y: 0 }}
+      style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 12, flexShrink: 0 }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Pressable
+          onPress={() => router.back()}
+          style={({ pressed }) => ({
+            width: 34, height: 34, borderRadius: 10,
+            borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+            backgroundColor: 'rgba(255,255,255,0.12)',
+            alignItems: 'center', justifyContent: 'center',
+            opacity: pressed ? 0.8 : 1, flexShrink: 0,
+          })}
+        >
+          <ChevronLeft size={17} color="#fff" strokeWidth={2.2} />
+        </Pressable>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={{ fontSize: 14, fontWeight: '800', color: '#fff' }}>Análise do Prof. Nexus</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.20)', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 }}>
+              <Sparkles size={9} color="#fff" strokeWidth={2} />
+              <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>IA</Text>
+            </View>
+          </View>
+          {quiz?.title && (
+            <Text style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.70)', marginTop: 1 }} numberOfLines={1}>
+              {quiz.title}
+            </Text>
+          )}
+        </View>
+      </View>
+    </LinearGradient>
+  );
+
   if (isLoading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable onPress={() => router.back()} style={{ width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={17} color="#fff" strokeWidth={2.2} />
-            </Pressable>
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Análise do Prof. Nexus</Text>
-          </View>
-        </LinearGradient>
+        {header}
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -156,15 +183,7 @@ export default function FeedbackScreen() {
   if (error) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable onPress={() => router.back()} style={{ width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={17} color="#fff" strokeWidth={2.2} />
-            </Pressable>
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Análise do Prof. Nexus</Text>
-          </View>
-        </LinearGradient>
+        {header}
         <EmptyState title="Erro" description={(error as Error).message} actionLabel="Voltar" onAction={() => router.back()} />
       </View>
     );
@@ -175,6 +194,15 @@ export default function FeedbackScreen() {
   const attempts = perf?.attempts ?? 1;
   const timeSeconds = perf?.time_used_seconds ?? 0;
   const avgColor = pctColor(avgPct);
+  const gaugeDash = (avgPct / 100) * GAUGE_CIRC;
+
+  const total = (perf?.correct_count ?? 0) + (perf?.wrong_count ?? 0) + (perf?.unanswered_count ?? 0);
+  const correctPct = total > 0 ? Math.round(((perf?.correct_count ?? 0) / total) * 100) : 0;
+  const contextCards = [
+    { title: 'Aproveitamento', pct: Math.round(avgPct), color: avgColor, sub: `${perf?.correct_count ?? 0} acertos` },
+    { title: 'Melhor nota', pct: Math.round(bestPct), color: pctColor(bestPct), sub: `em ${attempts} tentativa${attempts !== 1 ? 's' : ''}` },
+    { title: 'Acertos', pct: correctPct, color: pctColor(correctPct), sub: `${perf?.correct_count ?? 0}/${total} questões` },
+  ];
 
   const slide = SLIDES[activeSlide];
   const SlideIcon = slide.Icon;
@@ -184,41 +212,7 @@ export default function FeedbackScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* Header */}
-      <LinearGradient
-        colors={GRAD_DEEP}
-        start={{ x: 0.16, y: 1 }}
-        end={{ x: 0.84, y: 0 }}
-        style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 12, flexShrink: 0 }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 34, height: 34, borderRadius: 10,
-              borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-              backgroundColor: 'rgba(255,255,255,0.12)',
-              alignItems: 'center', justifyContent: 'center',
-              opacity: pressed ? 0.8 : 1, flexShrink: 0,
-            })}
-          >
-            <ChevronLeft size={17} color="#fff" strokeWidth={2.2} />
-          </Pressable>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={{ fontSize: 14, fontWeight: '800', color: '#fff' }}>Análise do Prof. Nexus</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.20)', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 }}>
-                <Brain size={9} color="#fff" strokeWidth={2} />
-                <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>IA</Text>
-              </View>
-            </View>
-            {quiz?.title && (
-              <Text style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.70)', marginTop: 1 }} numberOfLines={1}>
-                {quiz.title}
-              </Text>
-            )}
-          </View>
-        </View>
-      </LinearGradient>
+      {header}
 
       {/* Score summary */}
       <View style={{
@@ -226,14 +220,24 @@ export default function FeedbackScreen() {
         backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border,
         flexDirection: 'row', alignItems: 'center', gap: 14,
       }}>
-        {/* Circular gauge */}
-        <View style={{
-          width: 76, height: 76, borderRadius: 38, flexShrink: 0,
-          borderWidth: 6, borderColor: avgColor,
-          alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Text style={{ fontSize: 18, fontWeight: '900', lineHeight: 22, color: avgColor }}>{avgPct.toFixed(0)}%</Text>
-          <Text style={{ fontSize: 7, color: colors.mutedForeground, textTransform: 'uppercase', letterSpacing: 0.6 }}>média</Text>
+        {/* Circular gauge — SVG donut */}
+        <View style={{ width: GAUGE_SIZE, height: GAUGE_SIZE, flexShrink: 0 }}>
+          <Svg width={GAUGE_SIZE} height={GAUGE_SIZE} style={{ position: 'absolute' }}>
+            <Circle cx={38} cy={38} r={GAUGE_R} fill="none" stroke={colors.muted} strokeWidth={8} />
+            <Circle
+              cx={38} cy={38} r={GAUGE_R}
+              fill="none"
+              stroke={avgColor}
+              strokeWidth={8}
+              strokeDasharray={`${gaugeDash} ${GAUGE_CIRC}`}
+              rotation={-90}
+              origin="38, 38"
+            />
+          </Svg>
+          <View style={{ position: 'absolute', top: 0, left: 0, width: GAUGE_SIZE, height: GAUGE_SIZE, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: '900', lineHeight: 22, color: avgColor }}>{Math.round(avgPct)}%</Text>
+            <Text style={{ fontSize: 7, color: colors.mutedForeground, textTransform: 'uppercase', letterSpacing: 0.6 }}>média</Text>
+          </View>
         </View>
 
         <View style={{ flex: 1, gap: 6 }}>
@@ -242,9 +246,9 @@ export default function FeedbackScreen() {
             <View style={{
               alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5,
               paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99,
-              backgroundColor: bestPct > avgPct ? 'hsl(152, 60%, 38%, 0.12)' : 'hsl(0, 72%, 52%, 0.10)',
+              backgroundColor: bestPct > avgPct ? 'hsla(0, 72%, 52%, 0.10)' : 'hsla(152, 60%, 38%, 0.10)',
               borderWidth: 1,
-              borderColor: bestPct > avgPct ? 'hsl(152, 60%, 38%, 0.30)' : 'hsl(0, 72%, 52%, 0.25)',
+              borderColor: bestPct > avgPct ? 'hsla(0, 72%, 52%, 0.25)' : 'hsla(152, 60%, 38%, 0.24)',
             }}>
               {bestPct > avgPct
                 ? <TrendingDown size={12} color="hsl(0, 72%, 52%)" />
@@ -254,7 +258,9 @@ export default function FeedbackScreen() {
                 fontSize: 11, fontWeight: '800',
                 color: bestPct > avgPct ? 'hsl(0, 72%, 52%)' : 'hsl(152, 60%, 38%)',
               }}>
-                {bestPct > avgPct ? `Melhor: ${bestPct.toFixed(0)}%` : `Evoluindo!`}
+                {bestPct > avgPct
+                  ? `Melhor: ${Math.round(bestPct)}%`
+                  : `+${Math.round(avgPct - (bestPct < avgPct ? bestPct : avgPct * 0.85))}% de evolução`}
               </Text>
             </View>
           ) : (
@@ -271,7 +277,7 @@ export default function FeedbackScreen() {
           {/* Mini stats */}
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <View style={{ flex: 1, backgroundColor: colors.muted, borderRadius: 10, padding: 6, alignItems: 'center' }}>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: pctColor(bestPct) }}>{bestPct.toFixed(0)}%</Text>
+              <Text style={{ fontSize: 13, fontWeight: '900', color: pctColor(bestPct) }}>{Math.round(bestPct)}%</Text>
               <Text style={{ fontSize: 8, color: colors.mutedForeground, marginTop: 1 }}>Melhor</Text>
             </View>
             <View style={{ flex: 1, backgroundColor: colors.muted, borderRadius: 10, padding: 6, alignItems: 'center' }}>
@@ -306,8 +312,8 @@ export default function FeedbackScreen() {
                 flexDirection: 'row', alignItems: 'center', gap: 6,
                 paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
                 borderWidth: 1,
-                borderColor: active ? sl.accent : colors.border,
-                backgroundColor: active ? `${sl.accent}18` : colors.background,
+                borderColor: active ? `${sl.accent}20` : colors.border,
+                backgroundColor: active ? `${sl.accent}18` : colors.card,
                 opacity: pressed ? 0.8 : 1,
               })}
             >
@@ -323,7 +329,7 @@ export default function FeedbackScreen() {
       {/* Reading card */}
       <ScrollView
         style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ padding: 14 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{
@@ -360,7 +366,7 @@ export default function FeedbackScreen() {
               </View>
             </View>
 
-            {/* Content */}
+            {/* AI Content */}
             {isLoadingSlide ? (
               <View style={{ paddingVertical: 32, alignItems: 'center', gap: 12 }}>
                 <ActivityIndicator color={slide.accent} />
@@ -371,7 +377,7 @@ export default function FeedbackScreen() {
                 {/* Principal insight box */}
                 <View style={{
                   flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-                  padding: 13, borderRadius: 12,
+                  padding: 11, paddingHorizontal: 13, borderRadius: 12,
                   backgroundColor: `${slide.accent}12`,
                   borderLeftWidth: 3, borderLeftColor: slide.accent,
                   marginBottom: 16,
@@ -389,7 +395,7 @@ export default function FeedbackScreen() {
                 </View>
 
                 {/* Body text */}
-                <View style={{ gap: 6 }}>
+                <View style={{ gap: 2 }}>
                   {content.split('\n').slice(1).map((line, i) => {
                     if (!line.trim()) return null;
                     const isBullet = /^[\-\•\*]\s/.test(line.trim());
@@ -408,7 +414,6 @@ export default function FeedbackScreen() {
                         </Text>
                       );
                     }
-
                     if (isBullet) {
                       return (
                         <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 5 }}>
@@ -417,7 +422,6 @@ export default function FeedbackScreen() {
                         </View>
                       );
                     }
-
                     return (
                       <Text key={i} style={{ fontSize: 13, lineHeight: 19, color: colors.foreground, marginVertical: 4 }}>
                         {text}
@@ -432,48 +436,90 @@ export default function FeedbackScreen() {
               </View>
             )}
 
-            {/* Prev/Next navigation */}
-            <View style={{
-              flexDirection: 'row', gap: 8, marginTop: 20,
-              paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border,
-            }}>
-              <Pressable
-                onPress={() => selectSlide(Math.max(0, activeSlide - 1))}
-                disabled={activeSlide === 0}
-                style={({ pressed }) => ({
-                  flex: 1, height: 38, borderRadius: 10,
-                  borderWidth: 1, borderColor: colors.border,
-                  backgroundColor: colors.background,
-                  flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                  opacity: activeSlide === 0 ? 0.35 : pressed ? 0.75 : 1,
-                })}
-              >
-                <ChevronLeft size={14} color={colors.foreground} strokeWidth={2.2} />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground }}>Anterior</Text>
-              </Pressable>
+            {/* Context cards */}
+            {perf && (
+              <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+                <Text style={{ fontSize: 9, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.8, color: colors.mutedForeground, marginBottom: 8 }}>
+                  Seu desempenho
+                </Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
+                  {contextCards.map((c) => (
+                    <View key={c.title} style={{ width: 120, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10 }}>
+                      <Text style={{ fontSize: 10, fontWeight: '700', color: colors.mutedForeground, marginBottom: 6 }} numberOfLines={1}>{c.title}</Text>
+                      <Text style={{ fontSize: 16, fontWeight: '900', color: c.color, marginBottom: 5 }}>{c.pct}%</Text>
+                      <View style={{ height: 5, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', marginBottom: 6 }}>
+                        <View style={{ height: '100%', width: `${c.pct}%` as any, backgroundColor: c.color, borderRadius: 5 }} />
+                      </View>
+                      <Text style={{ fontSize: 9, color: colors.mutedForeground }}>{c.sub}</Text>
+                    </View>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
 
-              <Pressable
-                onPress={() => selectSlide(Math.min(SLIDES.length - 1, activeSlide + 1))}
-                disabled={activeSlide === SLIDES.length - 1}
-                style={({ pressed }) => ({
-                  flex: 1.3, height: 38, borderRadius: 10, overflow: 'hidden',
-                  opacity: activeSlide === SLIDES.length - 1 ? 0.35 : pressed ? 0.85 : 1,
-                })}
-              >
-                <LinearGradient
-                  colors={GRAD_BRAND}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 10 }}
-                >
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#fff' }}>Próximo</Text>
-                  <ChevronRight size={14} color="#fff" strokeWidth={2.2} />
-                </LinearGradient>
-              </Pressable>
+            {/* Generated by footer */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+              <Sparkles size={11} color={colors.primary} strokeWidth={2} />
+              <Text style={{ fontSize: 9.5, color: colors.mutedForeground }}>Gerado por Prof. Nexus · Inteligência Artificial</Text>
             </View>
           </View>
         </View>
       </ScrollView>
+
+      {/* Fixed footer: Anterior / dots / Próximo */}
+      <View style={{
+        flexShrink: 0, backgroundColor: colors.card,
+        borderTopWidth: 1, borderTopColor: colors.border,
+        paddingHorizontal: 16, paddingTop: 10,
+        paddingBottom: Math.max(insets.bottom, 12) + 10,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        <Pressable
+          onPress={() => selectSlide(Math.max(0, activeSlide - 1))}
+          disabled={activeSlide === 0}
+          style={({ pressed }) => ({
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            height: 34, paddingHorizontal: 12, borderRadius: 9,
+            borderWidth: 1, borderColor: colors.border,
+            backgroundColor: colors.card,
+            opacity: activeSlide === 0 ? 0.35 : pressed ? 0.75 : 1,
+          })}
+        >
+          <ChevronLeft size={14} color={colors.foreground} strokeWidth={2.2} />
+          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.foreground }}>Anterior</Text>
+        </Pressable>
+
+        {/* Dot indicators */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          {SLIDES.map((_, i) => (
+            <Pressable
+              key={i}
+              onPress={() => selectSlide(i)}
+              style={{
+                height: 6,
+                width: i === activeSlide ? 18 : 6,
+                borderRadius: 99,
+                backgroundColor: i === activeSlide ? slide.accent : colors.border,
+              }}
+            />
+          ))}
+        </View>
+
+        <Pressable
+          onPress={() => selectSlide(Math.min(SLIDES.length - 1, activeSlide + 1))}
+          disabled={activeSlide === SLIDES.length - 1}
+          style={({ pressed }) => ({
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            height: 34, paddingHorizontal: 12, borderRadius: 9,
+            borderWidth: 1, borderColor: colors.border,
+            backgroundColor: colors.card,
+            opacity: activeSlide === SLIDES.length - 1 ? 0.35 : pressed ? 0.75 : 1,
+          })}
+        >
+          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.foreground }}>Próximo</Text>
+          <ChevronRight size={14} color={colors.foreground} strokeWidth={2.2} />
+        </Pressable>
+      </View>
     </View>
   );
 }
