@@ -257,9 +257,11 @@ export default function ParticiparScreen() {
         </View>
       </LinearGradient>
 
-      {/* Progress + question dots */}
+      {/* Progress — with image: just bar; without image: bar + dots */}
       <View style={{
-        paddingHorizontal: 18, paddingTop: 10, paddingBottom: 8,
+        paddingHorizontal: 18,
+        paddingTop: hasImage ? 16 : 10,
+        paddingBottom: hasImage ? 12 : 8,
         backgroundColor: colors.card,
         borderBottomWidth: 1, borderBottomColor: colors.border,
         flexShrink: 0,
@@ -272,7 +274,7 @@ export default function ParticiparScreen() {
         </View>
 
         {/* Progress bar */}
-        <View style={{ height: 7, borderRadius: 99, backgroundColor: colors.muted, overflow: 'hidden', marginBottom: 14 }}>
+        <View style={{ height: 7, borderRadius: 99, backgroundColor: colors.muted, overflow: 'hidden', marginBottom: hasImage ? 0 : 14 }}>
           <LinearGradient
             colors={GRAD_BRAND}
             start={{ x: 0, y: 0 }}
@@ -281,38 +283,40 @@ export default function ParticiparScreen() {
           />
         </View>
 
-        {/* Question dots */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8 }}
-          style={{ marginHorizontal: -18, paddingHorizontal: 18 }}
-        >
-          {questions.map((q, idx) => {
-            const answered = !!answers[q.id];
-            const active = idx === currentIndex;
-            return (
-              <Pressable
-                key={q.id}
-                onPress={() => setCurrentIndex(idx)}
-                style={{
-                  width: 34, height: 34, borderRadius: 11,
-                  borderWidth: 1.5,
-                  borderColor: active ? PRIMARY : answered ? `${colors.primary}55` : colors.border,
-                  backgroundColor: active ? PRIMARY : answered ? `${colors.primary}18` : colors.card,
-                  alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                <Text style={{
-                  fontWeight: '700', fontSize: 13,
-                  color: active ? '#fff' : answered ? colors.primary : colors.mutedForeground,
-                }}>
-                  {idx + 1}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        {/* Question dots — only shown when no image */}
+        {!hasImage && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8 }}
+            style={{ marginHorizontal: -18, paddingHorizontal: 18 }}
+          >
+            {questions.map((q, idx) => {
+              const answered = !!answers[q.id];
+              const active = idx === currentIndex;
+              return (
+                <Pressable
+                  key={q.id}
+                  onPress={() => setCurrentIndex(idx)}
+                  style={{
+                    width: 34, height: 34, borderRadius: 11,
+                    borderWidth: 1.5,
+                    borderColor: active ? PRIMARY : answered ? `${colors.primary}55` : colors.border,
+                    backgroundColor: active ? PRIMARY : answered ? `${colors.primary}18` : colors.card,
+                    alignItems: 'center', justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{
+                    fontWeight: '700', fontSize: 13,
+                    color: active ? '#fff' : answered ? colors.primary : colors.mutedForeground,
+                  }}>
+                    {idx + 1}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        )}
       </View>
 
       {/* Question area — fills remaining space */}
@@ -533,8 +537,8 @@ export default function ParticiparScreen() {
               end={{ x: 1, y: 1 }}
               style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12 }}
             >
-              <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Próxima</Text>
               <ChevronRight size={15} color="#fff" strokeWidth={2.2} />
+              <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Próxima</Text>
             </LinearGradient>
           </Pressable>
         )}
