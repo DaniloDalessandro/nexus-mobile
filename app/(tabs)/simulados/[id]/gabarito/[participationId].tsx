@@ -162,38 +162,40 @@ export default function GabaritoScreen() {
       </LinearGradient>
 
       {/* Filter tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: 18, paddingVertical: 10 }}
-        style={{ flexShrink: 0, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}
-      >
-        {filters.map((f) => {
-          const active = filter === f.key;
-          return (
-            <Pressable
-              key={f.key}
-              onPress={() => setFilter(f.key)}
-              style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-            >
-              {active ? (
-                <LinearGradient
-                  colors={GRAD_BRAND}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: 'transparent' }}
-                >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#fff' }}>{f.label}</Text>
-                </LinearGradient>
-              ) : (
-                <View style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card }}>
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground }}>{f.label}</Text>
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <View style={{ height: 54, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 6, paddingHorizontal: 18, paddingVertical: 10, alignItems: 'center' }}
+          style={{ flex: 1 }}
+        >
+          {filters.map((f) => {
+            const active = filter === f.key;
+            return (
+              <Pressable
+                key={f.key}
+                onPress={() => setFilter(f.key)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+              >
+                {active ? (
+                  <LinearGradient
+                    colors={GRAD_BRAND}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: 'transparent' }}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#fff' }}>{f.label}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card }}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground }}>{f.label}</Text>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* Question list */}
       <ScrollView
