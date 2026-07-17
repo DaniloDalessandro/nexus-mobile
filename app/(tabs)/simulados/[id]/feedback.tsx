@@ -9,8 +9,8 @@ import {
 import { useLocalSearchParams, router } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
-  ChevronLeft, ChevronRight, Brain, Lightbulb,
-  TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, CheckCircle2, Sparkles,
+  ChevronLeft, ArrowLeft, ArrowRight,
+  Brain, Lightbulb, TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, CheckCircle2, Sparkles,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
@@ -31,6 +31,7 @@ interface Slide {
   label: string;
   Icon: React.ElementType;
   accent: string;
+  soft: string;
   prompt: string;
   narration: string;
 }
@@ -41,6 +42,7 @@ const SLIDES: Slide[] = [
     label: 'Diagnóstico',
     Icon: Brain,
     accent: 'hsl(260, 90%, 58%)',
+    soft: 'hsla(260, 90%, 58%, 0.10)',
     narration: 'Analisei todos os seus dados. Veja o panorama completo do seu desempenho.',
     prompt: 'Faça um diagnóstico geral resumido do meu desempenho neste simulado, destacando pontos positivos e negativos em no máximo 4 tópicos.',
   },
@@ -49,6 +51,7 @@ const SLIDES: Slide[] = [
     label: 'Pontos Fortes',
     Icon: CheckCircle2,
     accent: 'hsl(152, 60%, 38%)',
+    soft: 'hsla(152, 60%, 45%, 0.12)',
     narration: 'Essas são as áreas onde você se destacou. Reconheça seus pontos positivos.',
     prompt: 'Liste meus pontos fortes neste simulado: disciplinas com melhor aproveitamento e habilidades que demonstrei.',
   },
@@ -57,6 +60,7 @@ const SLIDES: Slide[] = [
     label: 'Pontos Críticos',
     Icon: AlertTriangle,
     accent: 'hsl(0, 72%, 50%)',
+    soft: 'hsla(0, 72%, 55%, 0.12)',
     narration: 'Atenção redobrada aqui. Esses pontos mais impactam sua nota.',
     prompt: 'Liste meus pontos críticos: onde mais errei, quais disciplinas/tópicos precisam de mais atenção e por quê.',
   },
@@ -65,6 +69,7 @@ const SLIDES: Slide[] = [
     label: 'O que Estudar',
     Icon: BookOpen,
     accent: 'hsl(38, 92%, 44%)',
+    soft: 'hsla(38, 92%, 50%, 0.12)',
     narration: 'Guia de estudos personalizado com base nos seus erros específicos.',
     prompt: 'Com base nos meus erros neste simulado, liste os tópicos e disciplinas que devo estudar prioritariamente, do mais urgente ao menos urgente.',
   },
@@ -73,6 +78,7 @@ const SLIDES: Slide[] = [
     label: 'Plano de Ação',
     Icon: Zap,
     accent: 'hsl(217, 91%, 52%)',
+    soft: 'hsla(217, 91%, 55%, 0.12)',
     narration: 'Seu roteiro personalizado para maximizar a aprovação.',
     prompt: 'Quais são os próximos passos práticos e concretos que devo tomar para melhorar meu desempenho? Seja específico e objetivo.',
   },
@@ -321,8 +327,8 @@ export default function FeedbackScreen() {
                 flexDirection: 'row', alignItems: 'center', gap: 6,
                 paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
                 borderWidth: 1,
-                borderColor: active ? `${sl.accent}20` : colors.border,
-                backgroundColor: active ? `${sl.accent}18` : colors.card,
+                borderColor: active ? sl.soft : colors.border,
+                backgroundColor: active ? sl.soft : colors.card,
                 opacity: pressed ? 0.8 : 1,
               })}
             >
@@ -355,7 +361,7 @@ export default function FeedbackScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
               <View style={{
                 width: 34, height: 34, borderRadius: 10,
-                backgroundColor: `${slide.accent}18`,
+                backgroundColor: slide.soft,
                 alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               }}>
                 <SlideIcon size={18} color={slide.accent} strokeWidth={2} />
@@ -387,7 +393,7 @@ export default function FeedbackScreen() {
                 <View style={{
                   flexDirection: 'row', alignItems: 'flex-start', gap: 10,
                   padding: 11, paddingHorizontal: 13, borderRadius: 12,
-                  backgroundColor: `${slide.accent}12`,
+                  backgroundColor: slide.soft,
                   borderLeftWidth: 3, borderLeftColor: slide.accent,
                   marginBottom: 16,
                 }}>
@@ -491,11 +497,11 @@ export default function FeedbackScreen() {
             height: 34, paddingHorizontal: 12, borderRadius: 9,
             borderWidth: 1, borderColor: colors.border,
             backgroundColor: colors.card,
-            opacity: activeSlide === 0 ? 0.35 : pressed ? 0.75 : 1,
+            opacity: pressed ? 0.75 : 1,
           })}
         >
-          <ChevronLeft size={14} color={colors.foreground} strokeWidth={2.2} />
-          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.foreground }}>Anterior</Text>
+          <ArrowLeft size={14} color={activeSlide === 0 ? 'hsl(240, 20%, 80%)' : colors.foreground} strokeWidth={2.2} />
+          <Text style={{ fontSize: 12, fontWeight: '600', color: activeSlide === 0 ? 'hsl(240, 20%, 80%)' : colors.foreground }}>Anterior</Text>
         </Pressable>
 
         {/* Dot indicators */}
@@ -508,7 +514,7 @@ export default function FeedbackScreen() {
                 height: 6,
                 width: i === activeSlide ? 18 : 6,
                 borderRadius: 99,
-                backgroundColor: i === activeSlide ? slide.accent : colors.border,
+                backgroundColor: i === activeSlide ? slide.accent : 'hsl(240, 20%, 82%)',
               }}
             />
           ))}
@@ -522,11 +528,11 @@ export default function FeedbackScreen() {
             height: 34, paddingHorizontal: 12, borderRadius: 9,
             borderWidth: 1, borderColor: colors.border,
             backgroundColor: colors.card,
-            opacity: activeSlide === SLIDES.length - 1 ? 0.35 : pressed ? 0.75 : 1,
+            opacity: pressed ? 0.75 : 1,
           })}
         >
-          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.foreground }}>Próximo</Text>
-          <ChevronRight size={14} color={colors.foreground} strokeWidth={2.2} />
+          <Text style={{ fontSize: 12, fontWeight: '600', color: activeSlide === SLIDES.length - 1 ? 'hsl(240, 20%, 80%)' : colors.foreground }}>Próximo</Text>
+          <ArrowRight size={14} color={activeSlide === SLIDES.length - 1 ? 'hsl(240, 20%, 80%)' : colors.foreground} strokeWidth={2.2} />
         </Pressable>
       </View>
     </View>
