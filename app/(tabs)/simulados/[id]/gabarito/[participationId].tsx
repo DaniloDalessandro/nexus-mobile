@@ -11,12 +11,13 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GabaritoAnswer } from '@/types/participation';
 
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
-const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
+const GRAD_DEEP = ['hsl(260, 100%, 40%)', 'hsl(280, 100%, 50%)', 'hsl(320, 100%, 60%)'] as const;
+const GRAD_BRAND = ['hsl(260, 100%, 65%)', 'hsl(320, 100%, 75%)'] as const;
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 const C_CORRECT = 'hsl(152, 60%, 38%)';
 const C_WRONG = 'hsl(0, 84%, 60%)';
+const C_PRIMARY = 'hsl(260, 100%, 65%)';
 
 type Filter = 'all' | 'correct' | 'wrong';
 
@@ -177,6 +178,7 @@ export default function GabaritoScreen() {
                 paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99,
                 borderWidth: 1.5,
                 borderColor: active ? 'transparent' : colors.border,
+                backgroundColor: active ? 'transparent' : colors.card,
                 overflow: 'hidden',
                 opacity: pressed ? 0.8 : 1,
               })}
@@ -204,8 +206,8 @@ export default function GabaritoScreen() {
       >
         {answers.map((a: GabaritoAnswer, listIdx: number) => {
           const isCorrect = a.is_correct;
-          const cardBorderColor = isCorrect ? 'hsl(152, 60%, 38%, 0.3)' : 'hsl(0, 84%, 60%, 0.3)';
-          const cardBg = isCorrect ? 'hsl(152, 60%, 38%, 0.04)' : 'hsl(0, 84%, 60%, 0.04)';
+          const cardBorderColor = isCorrect ? 'hsla(152, 60%, 38%, 0.3)' : 'hsla(0, 84%, 60%, 0.3)';
+          const cardBg = isCorrect ? 'hsla(152, 60%, 38%, 0.04)' : 'hsla(0, 84%, 60%, 0.04)';
           const badgeBg = isCorrect ? C_CORRECT : C_WRONG;
           const statusColor = isCorrect ? 'hsl(152, 60%, 30%)' : 'hsl(0, 70%, 46%)';
           const qNum = a.question_order ?? listIdx + 1;
@@ -222,7 +224,7 @@ export default function GabaritoScreen() {
                 </View>
                 {a.discipline_name ? (
                   <Text
-                    style={{ flex: 1, fontSize: 10, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: `${colors.primary}18`, color: colors.primary }}
+                    style={{ flex: 1, fontSize: 10, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: 'hsla(260, 100%, 65%, 0.10)', color: C_PRIMARY }}
                     numberOfLines={1}
                   >
                     {a.discipline_name}
@@ -263,8 +265,8 @@ export default function GabaritoScreen() {
                   let tagColor = 'hsl(152, 60%, 30%)';
 
                   if (isRight) {
-                    bg = `${C_CORRECT}10`;
-                    border = `${C_CORRECT}35`;
+                    bg = 'hsla(152, 60%, 38%, 0.10)';
+                    border = 'hsla(152, 60%, 38%, 0.35)';
                     letterBg = C_CORRECT;
                     letterColor = '#fff';
                     weight = '700';
@@ -272,8 +274,8 @@ export default function GabaritoScreen() {
                     tagColor = 'hsl(152, 60%, 30%)';
                   }
                   if (isUser && !isRight) {
-                    bg = `${C_WRONG}08`;
-                    border = `${C_WRONG}35`;
+                    bg = 'hsla(0, 84%, 60%, 0.08)';
+                    border = 'hsla(0, 84%, 60%, 0.35)';
                     letterBg = C_WRONG;
                     letterColor = '#fff';
                     weight = '600';
