@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, View, Text, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Trophy, Info, BarChart2, Brain, Mail, ChevronRight } from 'lucide-react-native';
+import { Trophy, Info, BarChart2, Brain, Mail, ChevronRight, ClipboardList } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MyQuiz } from '@/types/quiz';
@@ -50,6 +50,14 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       badgeBg: 'hsl(260, 100%, 60%, 0.12)',
       onPress: () => go(`/simulados/${quiz.id}/informacoes`),
     },
+    ...(quiz.my_last_participation ? [{
+      label: 'Gabarito',
+      desc: 'Ver respostas e correção',
+      Icon: ClipboardList,
+      color: 'hsl(152, 60%, 38%)',
+      badgeBg: 'hsl(152, 60%, 38%, 0.12)',
+      onPress: () => go(`/simulados/${quiz.id}/gabarito/${quiz.my_last_participation!.id}`),
+    }] : []),
     {
       label: 'Gráficos',
       desc: 'Desempenho por disciplina',
