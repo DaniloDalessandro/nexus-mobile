@@ -3,7 +3,6 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Check, X } from 'lucide-react-native';
-import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuizListSkeleton } from '@/components/ui/Skeletons';
@@ -176,6 +175,8 @@ export default function GabaritoScreen() {
               onPress={() => setFilter(f.key)}
               style={({ pressed }) => ({
                 paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99,
+                borderWidth: 1.5,
+                borderColor: active ? 'transparent' : colors.border,
                 overflow: 'hidden',
                 opacity: pressed ? 0.8 : 1,
               })}
@@ -203,135 +204,100 @@ export default function GabaritoScreen() {
       >
         {answers.map((a: GabaritoAnswer, listIdx: number) => {
           const isCorrect = a.is_correct;
-          const cardBorderColor = isCorrect ? `${C_CORRECT}50` : `${C_WRONG}50`;
-          const cardBg = isCorrect ? `${C_CORRECT}06` : `${C_WRONG}06`;
-          const statusColor = isCorrect ? C_CORRECT : C_WRONG;
+          const cardBorderColor = isCorrect ? 'hsl(152, 60%, 38%, 0.3)' : 'hsl(0, 84%, 60%, 0.3)';
+          const cardBg = isCorrect ? 'hsl(152, 60%, 38%, 0.04)' : 'hsl(0, 84%, 60%, 0.04)';
+          const badgeBg = isCorrect ? C_CORRECT : C_WRONG;
+          const statusColor = isCorrect ? 'hsl(152, 60%, 30%)' : 'hsl(0, 70%, 46%)';
+          const qNum = a.question_order ?? listIdx + 1;
 
           return (
             <View
               key={a.question_id}
-              style={{
-                borderWidth: 1.5, borderColor: cardBorderColor,
-                backgroundColor: cardBg, borderRadius: 14,
-                overflow: 'hidden',
-              }}
+              style={{ borderWidth: 1.5, borderColor: cardBorderColor, backgroundColor: cardBg, borderRadius: 14, padding: 12 }}
             >
-              {/* Card header */}
-              <View style={{
-                flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-                paddingHorizontal: 13, paddingTop: 11, paddingBottom: 8,
-                borderBottomWidth: 1, borderBottomColor: colors.border,
-              }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  {/* Number badge */}
-                  <View style={{
-                    width: 24, height: 24, borderRadius: 8,
-                    backgroundColor: statusColor,
-                    alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    {isCorrect
-                      ? <Check size={13} color="#fff" strokeWidth={2.5} />
-                      : <X size={13} color="#fff" strokeWidth={2.5} />
-                    }
-                  </View>
-                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                    Questão {a.question_order ?? listIdx + 1}
-                  </Text>
-                  {a.discipline_name && (
-                    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>· {a.discipline_name}</Text>
-                  )}
+              {/* Header row: number | discipline pill | status text+icon */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <View style={{ width: 24, height: 24, borderRadius: 7, backgroundColor: badgeBg, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#fff' }}>{qNum}</Text>
                 </View>
-                {/* Status badge */}
-                <View style={{
-                  paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-                  backgroundColor: statusColor,
-                }}>
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: '#fff' }}>
+                {a.discipline_name ? (
+                  <Text
+                    style={{ flex: 1, fontSize: 10, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: `${colors.primary}18`, color: colors.primary }}
+                    numberOfLines={1}
+                  >
+                    {a.discipline_name}
+                  </Text>
+                ) : (
+                  <View style={{ flex: 1 }} />
+                )}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                  {isCorrect
+                    ? <Check size={13} color={statusColor} strokeWidth={2.5} />
+                    : <X size={13} color={statusColor} strokeWidth={2.5} />
+                  }
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: statusColor }}>
                     {isCorrect ? 'Correta' : 'Errada'}
                   </Text>
                 </View>
               </View>
 
-              {/* Question content */}
-              <View style={{ padding: 13 }}>
-                {a.question_image && (
-                  <ExpoImage
-                    source={{ uri: a.question_image }}
-                    style={{ width: '100%', height: 140, borderRadius: 10, marginBottom: 10 }}
-                    contentFit="contain"
-                  />
-                )}
+              {/* Question text */}
+              <Text style={{ fontSize: 12.5, lineHeight: 18, fontWeight: '500', color: colors.foreground, marginBottom: 10 }}>
+                {a.question_text}
+              </Text>
 
-                <Text style={{ fontSize: 13, lineHeight: 19, color: colors.foreground, marginBottom: 12 }}>
-                  {a.question_text}
-                </Text>
+              {/* Options */}
+              <View style={{ gap: 5 }}>
+                {a.all_options.map((opt, oi) => {
+                  const isRight = opt.is_correct;
+                  const isUser = a.selected_option_id === opt.id;
+                  const letter = OPTION_LETTERS[oi] ?? String(oi + 1);
 
-                {/* Options */}
-                <View style={{ gap: 6 }}>
-                  {a.all_options.map((opt, oi) => {
-                    const isRight = opt.is_correct;
-                    const isUser = a.selected_option_id === opt.id;
-                    const letter = OPTION_LETTERS[oi] ?? String(oi + 1);
+                  let bg = colors.card;
+                  let border = colors.border;
+                  let letterBg = colors.muted;
+                  let letterColor = colors.mutedForeground;
+                  let textColor: string = colors.foreground;
+                  let weight: '500' | '600' | '700' = '500';
+                  let tag: string | null = null;
+                  let tagColor = 'hsl(152, 60%, 30%)';
 
-                    let bg = colors.card;
-                    let border = colors.border;
-                    let letterBg = colors.muted;
-                    let letterColor = colors.mutedForeground;
-                    let textColor = colors.foreground;
-                    let weight: '500' | '600' | '700' = '500';
-                    let tag: string | null = null;
-                    let tagColor = colors.mutedForeground;
+                  if (isRight) {
+                    bg = `${C_CORRECT}10`;
+                    border = `${C_CORRECT}35`;
+                    letterBg = C_CORRECT;
+                    letterColor = '#fff';
+                    weight = '700';
+                    tag = 'Gabarito';
+                    tagColor = 'hsl(152, 60%, 30%)';
+                  }
+                  if (isUser && !isRight) {
+                    bg = `${C_WRONG}08`;
+                    border = `${C_WRONG}35`;
+                    letterBg = C_WRONG;
+                    letterColor = '#fff';
+                    weight = '600';
+                    tag = 'Sua resposta';
+                    tagColor = 'hsl(0, 70%, 46%)';
+                  }
 
-                    if (isRight) {
-                      bg = `${C_CORRECT}10`;
-                      border = `${C_CORRECT}40`;
-                      letterBg = C_CORRECT;
-                      letterColor = '#fff';
-                      textColor = colors.foreground;
-                      weight = '700';
-                      tag = 'Gabarito';
-                      tagColor = C_CORRECT;
-                    }
-                    if (isUser && !isRight) {
-                      bg = `${C_WRONG}08`;
-                      border = `${C_WRONG}40`;
-                      letterBg = C_WRONG;
-                      letterColor = '#fff';
-                      textColor = colors.foreground;
-                      weight = '600';
-                      tag = 'Sua resposta';
-                      tagColor = C_WRONG;
-                    }
-
-                    return (
-                      <View
-                        key={opt.id}
-                        style={{
-                          flexDirection: 'row', alignItems: 'center', gap: 10,
-                          padding: 10, borderRadius: 10,
-                          borderWidth: 1.5, borderColor: border,
-                          backgroundColor: bg,
-                        }}
-                      >
-                        <View style={{
-                          width: 26, height: 26, borderRadius: 8, flexShrink: 0,
-                          backgroundColor: letterBg,
-                          alignItems: 'center', justifyContent: 'center',
-                        }}>
-                          <Text style={{ fontSize: 12, fontWeight: '800', color: letterColor }}>{letter}</Text>
-                        </View>
-                        <Text style={{ flex: 1, fontSize: 12.5, lineHeight: 17, fontWeight: weight, color: textColor }}>
-                          {opt.text}
-                        </Text>
-                        {tag && (
-                          <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, backgroundColor: `${tagColor}18` }}>
-                            <Text style={{ fontSize: 9, fontWeight: '700', color: tagColor }}>{tag}</Text>
-                          </View>
-                        )}
+                  return (
+                    <View
+                      key={opt.id}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 9, borderRadius: 9, borderWidth: 1, borderColor: border, backgroundColor: bg }}
+                    >
+                      <View style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, backgroundColor: letterBg, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 10.5, fontWeight: '800', color: letterColor }}>{letter}</Text>
                       </View>
-                    );
-                  })}
-                </View>
+                      <Text style={{ flex: 1, fontSize: 11.5, lineHeight: 15, fontWeight: weight, color: textColor }}>
+                        {opt.text}
+                      </Text>
+                      {tag && (
+                        <Text style={{ flexShrink: 0, fontSize: 9, fontWeight: '800', color: tagColor }}>{tag}</Text>
+                      )}
+                    </View>
+                  );
+                })}
               </View>
             </View>
           );
