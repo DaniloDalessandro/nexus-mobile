@@ -140,11 +140,6 @@ export default function InformacoesScreen() {
               <Text style={{ fontSize: 20, fontWeight: '800', color: 'white', lineHeight: 26 }}>
                 {quiz.title}
               </Text>
-              {(quiz.cargo || quiz.orgao) && (
-                <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)' }} numberOfLines={1}>
-                  {quiz.cargo}{quiz.orgao ? ` · ${quiz.orgao}` : ''}
-                </Text>
-              )}
             </View>
             {quiz.banca_sigla && (
               <View
