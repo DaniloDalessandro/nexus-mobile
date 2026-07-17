@@ -9,7 +9,7 @@ import {
 import { useLocalSearchParams, router } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
-  ChevronLeft, ChevronRight, Brain, Lightbulb,
+  ChevronLeft, ChevronRight, Brain, Sparkles, Lightbulb,
   TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, CheckCircle2,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -207,7 +207,7 @@ export default function FeedbackScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={{ fontSize: 14, fontWeight: '800', color: '#fff' }}>Análise do Prof. Nexus</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.20)', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 }}>
-                <Brain size={9} color="#fff" strokeWidth={2} />
+                <Sparkles size={9} color="#fff" strokeWidth={2} />
                 <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>IA</Text>
               </View>
             </View>
