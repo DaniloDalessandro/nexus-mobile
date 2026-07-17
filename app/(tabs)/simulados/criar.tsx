@@ -27,7 +27,6 @@ export default function CriarSimuladoScreen() {
   const { control, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       title: '',
-      description: '',
       nature: '',
       banca: '',
       cargo: '',
@@ -70,7 +69,6 @@ export default function CriarSimuladoScreen() {
 
     createMutation.mutate({
       title: data.title.trim(),
-      description: data.description?.trim() || undefined,
       nature: data.nature,
       banca: data.banca || undefined,
       cargo: data.cargo?.trim() || 'Não informado',
@@ -178,21 +176,7 @@ export default function CriarSimuladoScreen() {
             </View>
           </View>
 
-          <Controller
-            control={control}
-            name="description"
-            render={({ field }) => (
-              <AppInput
-                label="Descrição"
-                placeholder="Breve descrição do simulado (opcional)"
-                value={field.value}
-                onChangeText={field.onChange}
-                multiline
-                numberOfLines={3}
-              />
-            )}
-          />
-        </Card>
+          </Card>
 
         {/* Classificação */}
         <Card style={{ gap: 14, marginBottom: 14 }}>

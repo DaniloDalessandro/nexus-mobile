@@ -183,12 +183,6 @@ export default function InformacoesScreen() {
             </View>
           )}
 
-          {quiz.description ? (
-            <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.82)', lineHeight: 19 }}>
-              {quiz.description}
-            </Text>
-          ) : null}
-
           {quiz.creator_name && (
             <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
               Criado por {quiz.creator_name}

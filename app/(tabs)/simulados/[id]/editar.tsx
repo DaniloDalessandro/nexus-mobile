@@ -18,7 +18,6 @@ import { toastSuccess, toastError } from '@/components/ui/Toast';
 
 interface FormValues {
   title: string;
-  description: string;
   visibility: 'public' | 'private';
   is_indeterminate: boolean;
   start_date: string;
@@ -42,7 +41,6 @@ export default function EditarSimuladoScreen() {
   const { control, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<FormValues>({
     defaultValues: {
       title: '',
-      description: '',
       visibility: 'public',
       is_indeterminate: true,
       start_date: '',
@@ -59,7 +57,6 @@ export default function EditarSimuladoScreen() {
     if (quiz && !dataLoaded.current) {
       reset({
         title: quiz.title,
-        description: quiz.description ?? '',
         visibility: quiz.visibility,
         is_indeterminate: quiz.is_indeterminate,
         start_date: quiz.start_date ?? '',
@@ -156,13 +153,6 @@ export default function EditarSimuladoScreen() {
             rules={{ required: 'Título obrigatório' }}
             render={({ field }) => (
               <AppInput label="Título" value={field.value} onChangeText={field.onChange} error={errors.title?.message} accessibilityLabel="Título do simulado" />
-            )}
-          />
-          <Controller
-            control={control}
-            name="description"
-            render={({ field }) => (
-              <AppInput label="Descrição" value={field.value} onChangeText={field.onChange} multiline numberOfLines={3} accessibilityLabel="Descrição do simulado" />
             )}
           />
           <Controller
