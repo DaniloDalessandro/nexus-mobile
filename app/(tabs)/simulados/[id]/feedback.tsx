@@ -198,6 +198,15 @@ export default function FeedbackScreen() {
 
   const total = (perf?.correct_count ?? 0) + (perf?.wrong_count ?? 0) + (perf?.unanswered_count ?? 0);
   const correctPct = total > 0 ? Math.round(((perf?.correct_count ?? 0) / total) * 100) : 0;
+
+  const contextTitleMap: Record<string, string> = {
+    diagnostico: 'Histórico de tentativas',
+    fortes: 'Melhores disciplinas',
+    criticos: 'Desempenho por disciplina',
+    estudar: 'Prioridades de estudo',
+    plano: 'Resumo e meta',
+  };
+
   const contextCards = [
     { title: 'Aproveitamento', pct: Math.round(avgPct), color: avgColor, sub: `${perf?.correct_count ?? 0} acertos` },
     { title: 'Melhor nota', pct: Math.round(bestPct), color: pctColor(bestPct), sub: `em ${attempts} tentativa${attempts !== 1 ? 's' : ''}` },
@@ -235,12 +244,12 @@ export default function FeedbackScreen() {
             />
           </Svg>
           <View style={{ position: 'absolute', top: 0, left: 0, width: GAUGE_SIZE, height: GAUGE_SIZE, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 18, fontWeight: '900', lineHeight: 22, color: avgColor }}>{Math.round(avgPct)}%</Text>
+            <Text style={{ fontSize: 19, fontWeight: '900', lineHeight: 19, color: avgColor }}>{Math.round(avgPct)}%</Text>
             <Text style={{ fontSize: 7, color: colors.mutedForeground, textTransform: 'uppercase', letterSpacing: 0.6 }}>média</Text>
           </View>
         </View>
 
-        <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flex: 1, gap: 6, marginLeft: 10 }}>
           {/* Evolution badge */}
           {attempts > 1 ? (
             <View style={{
@@ -329,7 +338,7 @@ export default function FeedbackScreen() {
       {/* Reading card */}
       <ScrollView
         style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{ padding: 14 }}
+        contentContainerStyle={{ paddingVertical: 14, paddingHorizontal: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{
@@ -440,11 +449,11 @@ export default function FeedbackScreen() {
             {perf && (
               <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
                 <Text style={{ fontSize: 9, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.8, color: colors.mutedForeground, marginBottom: 8 }}>
-                  Seu desempenho
+                  {contextTitleMap[slide.key] ?? 'Seu desempenho'}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
                   {contextCards.map((c) => (
-                    <View key={c.title} style={{ width: 120, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10 }}>
+                    <View key={c.title} style={{ width: 132, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10 }}>
                       <Text style={{ fontSize: 10, fontWeight: '700', color: colors.mutedForeground, marginBottom: 6 }} numberOfLines={1}>{c.title}</Text>
                       <Text style={{ fontSize: 16, fontWeight: '900', color: c.color, marginBottom: 5 }}>{c.pct}%</Text>
                       <View style={{ height: 5, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', marginBottom: 6 }}>
