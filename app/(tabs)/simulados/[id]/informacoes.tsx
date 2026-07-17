@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -12,11 +11,8 @@ import {
   FileText,
   MapPin,
   Play,
-  ListChecks,
   BookOpen,
   BarChart2,
-  Brain,
-  BookMarked,
 } from 'lucide-react-native';
 
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
@@ -28,17 +24,12 @@ import { QuizDetailSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SimuladosAPI } from '@/api/simulados';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { useAuth } from '@/hooks/useAuth';
 import { formatDate } from '@/utils/date';
 import { formatPercent } from '@/utils/format';
-import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
-
 export default function InformacoesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useColorScheme();
-  const { isCreator, user } = useAuth();
   const insets = useSafeAreaInsets();
-  const [planSheetOpen, setPlanSheetOpen] = useState(false);
 
   const { data: quiz, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ['quiz', id],
@@ -83,7 +74,6 @@ export default function InformacoesScreen() {
     );
   }
 
-  const isOwner = quiz.creator_id === user?.id || quiz.origin === 'mine';
   const accentColor = quiz.nature_color ?? colors.primary;
   const pct = quiz.my_last_participation?.percentage ?? null;
 
@@ -311,76 +301,8 @@ export default function InformacoesScreen() {
             </Card>
           )}
 
-          <View style={{ gap: 8 }}>
-            <AppButton
-              variant="outline"
-              onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
-              accessibilityLabel="Participar do simulado"
-              icon={({ size, color }) => <Play size={size} color={color} />}
-            >
-              {pct !== null ? 'Tentar novamente' : 'Participar'}
-            </AppButton>
-
-            {quiz.my_last_participation && (
-              <AppButton
-                variant="outline"
-                onPress={() =>
-                  router.push(
-                    `/simulados/${quiz.id}/gabarito/${quiz.my_last_participation!.id}` as any,
-                  )
-                }
-                accessibilityLabel="Ver gabarito"
-                icon={({ size, color }) => <ListChecks size={size} color={color} />}
-              >
-                Ver Gabarito
-              </AppButton>
-            )}
-
-            {quiz.my_last_participation && (
-              <AppButton
-                onPress={() => router.push(`/simulados/${quiz.id}/feedback` as any)}
-                accessibilityLabel="Análise de Desempenho com IA"
-                style={{ backgroundColor: 'hsl(272, 62%, 44%)' }}
-                icon={({ size }) => <Brain size={size} color="white" />}
-              >
-                Análise de Desempenho com IA
-              </AppButton>
-            )}
-
-            <AppButton
-              variant="outline"
-              onPress={() => setPlanSheetOpen(true)}
-              accessibilityLabel="Plano de Estudos"
-              icon={({ size }) => <BookMarked size={size} color="#0891b2" />}
-            >
-              Plano de Estudos
-            </AppButton>
-
-            {isOwner && isCreator && (
-              <AppButton
-                variant="secondary"
-                onPress={() => router.push(`/simulados/${quiz.id}/editar`)}
-                accessibilityLabel="Editar simulado"
-              >
-                Editar simulado
-              </AppButton>
-            )}
-          </View>
         </View>
       </ScrollView>
-
-      <GeneratePlanSheet
-        visible={planSheetOpen}
-        onClose={() => setPlanSheetOpen(false)}
-        quizId={quiz.id}
-        quizTitle={quiz.title}
-        quizCargo={quiz.cargo}
-        quizOrgao={quiz.orgao}
-        quizDisciplineNames={quiz.disciplines?.map((d) => d.discipline_name)}
-        quizBancaName={quiz.banca_name ?? undefined}
-        quizBancaSigla={quiz.banca_sigla ?? undefined}
-        quizNatureName={quiz.nature_name ?? undefined}
-      />
 
       {/* Sticky primary CTA */}
       <View
