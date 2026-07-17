@@ -165,8 +165,8 @@ export default function GabaritoScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: 18, alignItems: 'center' }}
-        style={{ flexShrink: 0, height: 52, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}
+        contentContainerStyle={{ gap: 6, paddingHorizontal: 18, paddingVertical: 10 }}
+        style={{ flexShrink: 0, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}
       >
         {filters.map((f) => {
           const active = filter === f.key;
@@ -174,25 +174,22 @@ export default function GabaritoScreen() {
             <Pressable
               key={f.key}
               onPress={() => setFilter(f.key)}
-              style={({ pressed }) => ({
-                paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99,
-                borderWidth: 1.5,
-                borderColor: active ? 'transparent' : colors.border,
-                backgroundColor: active ? undefined : colors.card,
-                overflow: 'hidden',
-                opacity: pressed ? 0.8 : 1,
-              })}
+              style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
             >
               {active ? (
-                <LinearGradient colors={GRAD_BRAND} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                  style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 99 }} />
-              ) : null}
-              <Text style={{
-                fontSize: 12, fontWeight: '700',
-                color: active ? '#fff' : colors.mutedForeground,
-              }}>
-                {f.label}
-              </Text>
+                <LinearGradient
+                  colors={GRAD_BRAND}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: 'transparent' }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#fff' }}>{f.label}</Text>
+                </LinearGradient>
+              ) : (
+                <View style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground }}>{f.label}</Text>
+                </View>
+              )}
             </Pressable>
           );
         })}
