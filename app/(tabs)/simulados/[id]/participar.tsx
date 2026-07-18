@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Pressable,
+  TouchableOpacity,
   Alert,
   BackHandler,
   ScrollView,
@@ -11,7 +12,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Image as ExpoImage } from 'expo-image';
-import { X, Clock, BookOpen, ArrowLeft, ArrowRight, Flag, Maximize2 } from 'lucide-react-native';
+import { X, Clock, BookOpen, ArrowLeft, ArrowRight, Flag, ImageIcon } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ParticipationAPI } from '@/api/participation';
 import { SimuladosAPI } from '@/api/simulados';
@@ -42,6 +43,9 @@ export default function ParticiparScreen() {
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [finishing, setFinishing] = useState(false);
+  // Measured height of the flex options container so we can give each option an explicit px height.
+  // This is needed because TouchableOpacity/Pressable with flex:1 doesn't stretch in RN Fabric (new arch).
+  const [optionsContainerH, setOptionsContainerH] = useState(0);
 
   const { data: quiz } = useQuery({
     queryKey: ['quiz', id],
@@ -203,13 +207,95 @@ export default function ParticiparScreen() {
     const optionPaddingH = flexible ? 12 : 15;
     const optionPaddingV = flexible ? 0 : 15;
 
-    const inner = (
+    const badge = selected ? (
+      <LinearGradient
+        colors={GRAD_BRAND}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          width: badgeSize,
+          height: badgeSize,
+          borderRadius: badgeRadius,
+          flexShrink: 0,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: '#fff' }}>{letter}</Text>
+      </LinearGradient>
+    ) : (
+      <View
+        style={{
+          width: badgeSize,
+          height: badgeSize,
+          borderRadius: badgeRadius,
+          flexShrink: 0,
+          borderWidth: 1.5,
+          borderColor: colors.border,
+          backgroundColor: colors.muted,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: colors.mutedForeground }}>{letter}</Text>
+      </View>
+    );
+
+    const label = (
+      <Text
+        style={{
+          flexShrink: 1,
+          flexGrow: 1,
+          fontSize: textFontSize,
+          lineHeight: textFontSize * (flexible ? 1.3 : 1.4),
+          fontWeight: selected ? '600' : '500',
+          color: selected ? colors.foreground : TEXT_BODY,
+        }}
+      >
+        {opt.text}
+      </Text>
+    );
+
+    if (flexible) {
+      // No-image: Touchables don't stretch with flex:1 in RN Fabric (new arch).
+      // We measure the container height via onLayout and give each option an explicit px height.
+      const numOpts = sortedOptions.length;
+      const optH = optionsContainerH > 0
+        ? Math.floor((optionsContainerH - (numOpts - 1) * 6) / numOpts)
+        : undefined;
+      return (
+        <TouchableOpacity
+          key={opt.id}
+          onPress={() => handleSelect(current.id, opt.id)}
+          activeOpacity={0.82}
+          accessibilityRole="radio"
+          accessibilityState={{ selected }}
+          style={{
+            height: optH,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: optionGap,
+            paddingHorizontal: optionPaddingH,
+            borderRadius: optionRadius,
+            borderWidth: 1.5,
+            borderColor: selected ? PRIMARY_ON : colors.border,
+            backgroundColor: selected ? `rgba(${PRIMARY_RGBA}, 0.08)` : colors.card,
+          }}
+        >
+          {badge}
+          {label}
+        </TouchableOpacity>
+      );
+    }
+
+    // With-image: no flex needed — height comes from paddingVertical inside ScrollView.
+    return (
       <Pressable
+        key={opt.id}
         onPress={() => handleSelect(current.id, opt.id)}
         accessibilityRole="radio"
         accessibilityState={{ selected }}
         style={({ pressed }) => ({
-          flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
           gap: optionGap,
@@ -222,59 +308,9 @@ export default function ParticiparScreen() {
           opacity: pressed ? 0.82 : 1,
         })}
       >
-        {selected ? (
-          <LinearGradient
-            colors={GRAD_BRAND}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              width: badgeSize,
-              height: badgeSize,
-              borderRadius: badgeRadius,
-              flexShrink: 0,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: '#fff' }}>{letter}</Text>
-          </LinearGradient>
-        ) : (
-          <View
-            style={{
-              width: badgeSize,
-              height: badgeSize,
-              borderRadius: badgeRadius,
-              flexShrink: 0,
-              borderWidth: 1.5,
-              borderColor: colors.border,
-              backgroundColor: colors.muted,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: colors.mutedForeground }}>{letter}</Text>
-          </View>
-        )}
-        <Text
-          style={{
-            flexShrink: 1,
-            flexGrow: 1,
-            fontSize: textFontSize,
-            lineHeight: textFontSize * 1.35,
-            fontWeight: selected ? '600' : '500',
-            color: selected ? colors.foreground : TEXT_BODY,
-          }}
-        >
-          {opt.text}
-        </Text>
+        {badge}
+        {label}
       </Pressable>
-    );
-
-    // Wrap in flex:1 View so layout propagates reliably in RN Fabric
-    return (
-      <View key={opt.id} style={flexible ? { flex: 1 } : undefined}>
-        {inner}
-      </View>
     );
   };
 
@@ -445,8 +481,6 @@ export default function ParticiparScreen() {
                 paddingVertical: 5,
                 borderRadius: 99,
                 backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`,
-                borderWidth: 1,
-                borderColor: `rgba(${PRIMARY_RGBA}, 0.25)`,
               }}
             >
               <Text style={{ fontSize: 11, fontWeight: '700', color: PRIMARY }}>{current.discipline_name}</Text>
@@ -486,8 +520,8 @@ export default function ParticiparScreen() {
 
           {/* Caption */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12, flexShrink: 0 }}>
-            <Maximize2 size={10} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={{ fontSize: 10.5, color: colors.mutedForeground }}>Figura 1 — toque para ampliar</Text>
+            <ImageIcon size={12} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={{ fontSize: 10.5, color: colors.mutedForeground }}>Figura 1 — Mapa de biomas (toque para ampliar)</Text>
           </View>
 
           {/* Options — scrollable */}
@@ -501,7 +535,7 @@ export default function ParticiparScreen() {
         </View>
       ) : (
         /* WITHOUT IMAGE — options flex-fill remaining space */
-        <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 8, flexDirection: 'column', minHeight: 0 }}>
+        <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 14, flexDirection: 'column', minHeight: 0 }}>
           {/* Discipline badge */}
           {current.discipline_name && (
             <View
@@ -513,8 +547,6 @@ export default function ParticiparScreen() {
                 paddingVertical: 4,
                 borderRadius: 99,
                 backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`,
-                borderWidth: 1,
-                borderColor: `rgba(${PRIMARY_RGBA}, 0.25)`,
               }}
             >
               <Text style={{ fontSize: 10, fontWeight: '700', color: PRIMARY }}>{current.discipline_name}</Text>
@@ -535,8 +567,11 @@ export default function ParticiparScreen() {
             {current.text}
           </Text>
 
-          {/* Options — flex fill */}
-          <View style={{ flex: 1, gap: 6, minHeight: 0 }}>
+          {/* Options — flex fill, measured to give each option an explicit height */}
+          <View
+            style={{ flex: 1, gap: 6, minHeight: 0 }}
+            onLayout={e => setOptionsContainerH(e.nativeEvent.layout.height)}
+          >
             {sortedOptions.map((opt, idx) => renderOption(opt, idx, true))}
           </View>
         </View>
@@ -557,10 +592,11 @@ export default function ParticiparScreen() {
         }}
       >
         {/* Anterior */}
-        <Pressable
+        <TouchableOpacity
           onPress={() => setCurrentIndex((i) => Math.max(0, i - 1))}
           disabled={currentIndex === 0}
-          style={({ pressed }) => ({
+          activeOpacity={0.75}
+          style={{
             flex: 1,
             height: 42,
             borderWidth: 1.5,
@@ -571,25 +607,26 @@ export default function ParticiparScreen() {
             alignItems: 'center',
             justifyContent: 'center',
             gap: 7,
-            opacity: currentIndex === 0 ? 0.5 : pressed ? 0.75 : 1,
-          })}
+            opacity: currentIndex === 0 ? 0.5 : 1,
+          }}
         >
-          <ArrowLeft size={14} color={colors.foreground} strokeWidth={2.2} />
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground }}>Anterior</Text>
-        </Pressable>
+          <ArrowLeft size={14} color={currentIndex === 0 ? colors.mutedForeground : colors.foreground} strokeWidth={2.2} />
+          <Text style={{ fontSize: 13, fontWeight: '700', color: currentIndex === 0 ? colors.mutedForeground : colors.foreground }}>Anterior</Text>
+        </TouchableOpacity>
 
         {/* Próxima / Finalizar */}
         {isLast ? (
-          <Pressable
+          <TouchableOpacity
             onPress={handleFinishPress}
             disabled={finishing}
-            style={({ pressed }) => ({
+            activeOpacity={0.82}
+            style={{
               flex: 1.3,
               height: 42,
               borderRadius: 12,
               overflow: 'hidden',
-              opacity: pressed || finishing ? 0.82 : 1,
-            })}
+              opacity: finishing ? 0.82 : 1,
+            }}
           >
             <LinearGradient
               colors={GRAD_BRAND}
@@ -602,17 +639,17 @@ export default function ParticiparScreen() {
                 {finishing ? 'Finalizando...' : 'Finalizar'}
               </Text>
             </LinearGradient>
-          </Pressable>
+          </TouchableOpacity>
         ) : (
-          <Pressable
+          <TouchableOpacity
             onPress={() => setCurrentIndex((i) => Math.min(total - 1, i + 1))}
-            style={({ pressed }) => ({
+            activeOpacity={0.82}
+            style={{
               flex: 1.3,
               height: 42,
               borderRadius: 12,
               overflow: 'hidden',
-              opacity: pressed ? 0.82 : 1,
-            })}
+            }}
           >
             <LinearGradient
               colors={GRAD_BRAND}
@@ -623,7 +660,7 @@ export default function ParticiparScreen() {
               <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Próxima</Text>
               <ArrowRight size={14} color="#fff" strokeWidth={2.2} />
             </LinearGradient>
-          </Pressable>
+          </TouchableOpacity>
         )}
       </View>
     </View>
