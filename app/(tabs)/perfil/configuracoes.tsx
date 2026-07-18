@@ -1,6 +1,6 @@
 import { View, Text, Pressable, ScrollView, Switch as RNSwitch } from 'react-native';
 import { router } from 'expo-router';
-import { User, Bell, Shield, LogOut, ChevronRight, ArrowLeft } from 'lucide-react-native';
+import { User, Bell, Shield, LogOut, ChevronRight, ChevronLeft } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { logout } from '@/api/auth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,15 +36,20 @@ export default function ConfiguracoesScreen() {
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="Voltar"
+          hitSlop={8}
           style={({ pressed }) => ({
             position: 'absolute',
             left: 16,
-            bottom: 12,
-            padding: 8,
-            opacity: pressed ? 0.6 : 1,
+            bottom: 7,
+            width: 38,
+            height: 38,
+            borderRadius: 11,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.7 : 1,
           })}
         >
-          <ArrowLeft size={22} color={colors.foreground} />
+          <ChevronLeft size={22} color={colors.foreground} strokeWidth={2.5} />
         </Pressable>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.foreground }}>
           Configurações

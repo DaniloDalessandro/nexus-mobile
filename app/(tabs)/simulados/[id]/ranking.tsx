@@ -1,7 +1,8 @@
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Trophy, Users, ChevronLeft, Crown } from 'lucide-react-native';
+import { Trophy, Users, Crown } from 'lucide-react-native';
+import { BackButton } from '@/components/layout/BackButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Avatar } from '@/components/ui/Avatar';
 import { RankingSkeleton } from '@/components/ui/Skeletons';
@@ -37,10 +38,7 @@ export default function RankingScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable onPress={() => router.back()}
-              style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-            </Pressable>
+            <BackButton variant="gradient" />
             <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>Ranking</Text>
           </View>
         </LinearGradient>
@@ -55,10 +53,7 @@ export default function RankingScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable onPress={() => router.back()}
-              style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-            </Pressable>
+            <BackButton variant="gradient" />
             <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>Ranking</Text>
           </View>
         </LinearGradient>
@@ -94,18 +89,7 @@ export default function RankingScreen() {
           pointerEvents="none"
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38, height: 38, borderRadius: 11,
-              borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-              backgroundColor: 'rgba(255,255,255,0.12)',
-              alignItems: 'center', justifyContent: 'center',
-              opacity: pressed ? 0.8 : 1, flexShrink: 0,
-            })}
-          >
-            <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-          </Pressable>
+          <BackButton variant="gradient" />
           <View style={{ flex: 1 }}>
             {rankingData?.quiz?.title && (
               <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11 }} numberOfLines={1}>
