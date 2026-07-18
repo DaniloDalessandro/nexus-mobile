@@ -12,6 +12,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BookOpen,
+  ChevronLeft,
   ChevronRight,
   Trash2,
   Clock,
@@ -207,7 +208,24 @@ export default function PlanoEstudosListScreen() {
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <View style={{ gap: 2 }}>
+          <Pressable
+            onPress={() => router.back()}
+            style={({ pressed }) => ({
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              backgroundColor: 'rgba(255,255,255,0.15)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.8 : 1,
+              flexShrink: 0,
+            })}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+          >
+            <ChevronLeft size={22} color="#fff" />
+          </Pressable>
+          <View style={{ flex: 1, marginLeft: 12, gap: 2 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
               Plano de Estudos
             </Text>
