@@ -120,8 +120,18 @@ export default function ParticiparScreen() {
     try {
       const result = await ParticipationAPI.finish(id!, participationId);
       toastSuccess('Prova finalizada', `${result.percentage.toFixed(0)}% de acerto`);
+      const params = new URLSearchParams({
+        participationId,
+        percentage: String(result.percentage ?? 0),
+        correct: String(result.correct_count ?? 0),
+        wrong: String(result.wrong_count ?? 0),
+        unanswered: String(result.unanswered_count ?? 0),
+        total: String(result.total_questions ?? 0),
+        time: String(result.time_used_seconds ?? 0),
+      }).toString();
       router.replace({
-        pathname: `/simulados/${id}/gabarito/${participationId}` as any,
+        pathname: `/simulados/${id}/concluido` as any,
+        query: params,
       } as any);
     } catch (err: any) {
       toastError('Erro ao finalizar', err.message);

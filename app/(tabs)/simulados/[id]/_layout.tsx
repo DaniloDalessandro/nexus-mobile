@@ -6,6 +6,7 @@ export default function SimuladoDetailLayout() {
       <Stack.Screen name="informacoes" />
       <Stack.Screen name="editar" />
       <Stack.Screen name="participar" />
+      <Stack.Screen name="concluido" />
       <Stack.Screen name="ranking" />
       <Stack.Screen name="feedback" />
       <Stack.Screen name="convites" />
