@@ -9,8 +9,8 @@ import {
 import { useLocalSearchParams, router } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
-  ChevronLeft, ArrowLeft, ArrowRight,
-  Brain, Lightbulb, TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, CheckCircle2, Sparkles,
+  ArrowLeft, ArrowRight,
+  Brain, CalendarCheck, Lightbulb, TrendingUp, TrendingDown, AlertTriangle, BookOpen, Zap, Sparkles,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle } from 'react-native-svg';
@@ -23,7 +23,7 @@ import { SimuladosAPI } from '@/api/simulados';
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 
 const GAUGE_SIZE = 76;
-const GAUGE_R = 29;
+const GAUGE_R = 34;
 const GAUGE_CIRC = 2 * Math.PI * GAUGE_R;
 
 interface Slide {
@@ -49,7 +49,7 @@ const SLIDES: Slide[] = [
   {
     key: 'fortes',
     label: 'Pontos Fortes',
-    Icon: CheckCircle2,
+    Icon: CalendarCheck,
     accent: 'hsl(152, 60%, 38%)',
     soft: 'hsla(152, 60%, 45%, 0.12)',
     narration: 'Essas são as áreas onde você se destacou. Reconheça seus pontos positivos.',
@@ -85,7 +85,11 @@ const SLIDES: Slide[] = [
 ];
 
 function pctColor(p: number) {
-  return p >= 70 ? 'hsl(152, 60%, 38%)' : p >= 50 ? 'hsl(38, 92%, 42%)' : 'hsl(0, 72%, 52%)';
+  return p >= 70 ? 'hsl(152, 60%, 40%)' : p >= 50 ? 'hsl(38, 92%, 42%)' : 'hsl(0, 72%, 52%)';
+}
+
+function barColor(p: number) {
+  return p >= 70 ? 'hsl(152, 60%, 45%)' : p >= 50 ? 'hsl(38, 92%, 50%)' : 'hsl(0, 72%, 55%)';
 }
 
 function formatTime(seconds: number) {
@@ -93,6 +97,65 @@ function formatTime(seconds: number) {
   const m = Math.floor((seconds % 3600) / 60);
   if (h > 0) return `${h}h${m.toString().padStart(2, '0')}m`;
   return `${m}min`;
+}
+
+interface ContextCard {
+  title: string;
+  pct: number;
+  color: string;
+  bar: string;
+  sub: string;
+}
+
+function buildContextCards(slideKey: string, perf: any): ContextCard[] {
+  const total = (perf?.correct_count ?? 0) + (perf?.wrong_count ?? 0) + (perf?.unanswered_count ?? 0);
+  const avgPct = Math.round(perf?.percentage ?? 0);
+  const bestPct = Math.round(perf?.best_percentage ?? avgPct);
+  const attempts = perf?.attempts ?? 1;
+  const correctCount = perf?.correct_count ?? 0;
+  const wrongCount = perf?.wrong_count ?? 0;
+  const unansweredCount = perf?.unanswered_count ?? 0;
+  const correctPct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  const wrongPct = total > 0 ? Math.round((wrongCount / total) * 100) : 0;
+  const unansweredPct = total > 0 ? Math.round((unansweredCount / total) * 100) : 0;
+
+  switch (slideKey) {
+    case 'diagnostico':
+      return [
+        { title: 'Aproveitamento', pct: avgPct, color: pctColor(avgPct), bar: barColor(avgPct), sub: `${correctCount} acertos` },
+        { title: 'Melhor nota', pct: bestPct, color: pctColor(bestPct), bar: barColor(bestPct), sub: `em ${attempts} tentativa${attempts !== 1 ? 's' : ''}` },
+        { title: 'Acertos', pct: correctPct, color: pctColor(correctPct), bar: barColor(correctPct), sub: `${correctCount}/${total} questões` },
+      ];
+    case 'fortes':
+      return [
+        { title: 'Acertos', pct: correctPct, color: pctColor(correctPct), bar: barColor(correctPct), sub: `${correctCount}/${total} questões` },
+        { title: 'Aproveitamento', pct: avgPct, color: pctColor(avgPct), bar: barColor(avgPct), sub: `${correctCount} respostas certas` },
+      ];
+    case 'criticos':
+      return [
+        { title: 'Erros', pct: wrongPct, color: pctColor(100 - wrongPct), bar: barColor(100 - wrongPct), sub: `${wrongCount} respostas erradas` },
+        { title: 'Sem resposta', pct: unansweredPct, color: pctColor(50), bar: barColor(50), sub: `${unansweredCount} questões` },
+        { title: 'Aproveitamento', pct: avgPct, color: pctColor(avgPct), bar: barColor(avgPct), sub: 'média geral' },
+      ];
+    case 'estudar':
+      return [
+        { title: 'Acertos', pct: correctPct, color: pctColor(correctPct), bar: barColor(correctPct), sub: `${correctCount}/${total} questões` },
+        { title: 'Erros', pct: wrongPct, color: pctColor(100 - wrongPct), bar: barColor(100 - wrongPct), sub: `${wrongCount} respostas erradas` },
+        { title: 'Aproveitamento', pct: avgPct, color: pctColor(avgPct), bar: barColor(avgPct), sub: 'média geral' },
+      ];
+    case 'plano':
+      return [
+        { title: 'Aproveitamento', pct: avgPct, color: pctColor(avgPct), bar: barColor(avgPct), sub: `${correctCount} acertos` },
+        { title: 'Melhor nota', pct: bestPct, color: pctColor(bestPct), bar: barColor(bestPct), sub: `em ${attempts} tentativa${attempts !== 1 ? 's' : ''}` },
+        { title: 'Meta sugerida', pct: Math.min(100, avgPct + 10), color: 'hsl(217, 91%, 50%)', bar: 'hsl(217, 91%, 55%)', sub: 'próxima tentativa' },
+      ];
+    default:
+      return [
+        { title: 'Aproveitamento', pct: avgPct, color: pctColor(avgPct), bar: barColor(avgPct), sub: `${correctCount} acertos` },
+        { title: 'Melhor nota', pct: bestPct, color: pctColor(bestPct), bar: barColor(bestPct), sub: `em ${attempts} tentativa${attempts !== 1 ? 's' : ''}` },
+        { title: 'Acertos', pct: correctPct, color: pctColor(correctPct), bar: barColor(correctPct), sub: `${correctCount}/${total} questões` },
+      ];
+  }
 }
 
 export default function FeedbackScreen() {
@@ -155,7 +218,7 @@ export default function FeedbackScreen() {
             opacity: pressed ? 0.8 : 1, flexShrink: 0,
           })}
         >
-          <ChevronLeft size={17} color="#fff" strokeWidth={2.2} />
+          <ArrowLeft size={17} color="#fff" strokeWidth={2.2} />
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -202,8 +265,11 @@ export default function FeedbackScreen() {
   const avgColor = pctColor(avgPct);
   const gaugeDash = (avgPct / 100) * GAUGE_CIRC;
 
-  const total = (perf?.correct_count ?? 0) + (perf?.wrong_count ?? 0) + (perf?.unanswered_count ?? 0);
-  const correctPct = total > 0 ? Math.round(((perf?.correct_count ?? 0) / total) * 100) : 0;
+  const slide = SLIDES[activeSlide];
+  const SlideIcon = slide.Icon;
+  const content = slideContent[activeSlide];
+  const isLoadingSlide = feedbackMutation.isPending && !content;
+  const contextCards = perf ? buildContextCards(slide.key, perf) : [];
 
   const contextTitleMap: Record<string, string> = {
     diagnostico: 'Histórico de tentativas',
@@ -212,17 +278,6 @@ export default function FeedbackScreen() {
     estudar: 'Prioridades de estudo',
     plano: 'Resumo e meta',
   };
-
-  const contextCards = [
-    { title: 'Aproveitamento', pct: Math.round(avgPct), color: avgColor, sub: `${perf?.correct_count ?? 0} acertos` },
-    { title: 'Melhor nota', pct: Math.round(bestPct), color: pctColor(bestPct), sub: `em ${attempts} tentativa${attempts !== 1 ? 's' : ''}` },
-    { title: 'Acertos', pct: correctPct, color: pctColor(correctPct), sub: `${perf?.correct_count ?? 0}/${total} questões` },
-  ];
-
-  const slide = SLIDES[activeSlide];
-  const SlideIcon = slide.Icon;
-  const content = slideContent[activeSlide];
-  const isLoadingSlide = feedbackMutation.isPending && !content;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -238,12 +293,12 @@ export default function FeedbackScreen() {
         {/* Circular gauge — SVG donut */}
         <View style={{ width: GAUGE_SIZE, height: GAUGE_SIZE, flexShrink: 0 }}>
           <Svg width={GAUGE_SIZE} height={GAUGE_SIZE} style={{ position: 'absolute' }}>
-            <Circle cx={38} cy={38} r={GAUGE_R} fill="none" stroke={colors.muted} strokeWidth={8} />
+            <Circle cx={38} cy={38} r={GAUGE_R} fill="none" stroke={colors.muted} strokeWidth={7} />
             <Circle
               cx={38} cy={38} r={GAUGE_R}
               fill="none"
               stroke={avgColor}
-              strokeWidth={8}
+              strokeWidth={7}
               strokeDasharray={`${gaugeDash} ${GAUGE_CIRC}`}
               rotation={-90}
               origin="38, 38"
@@ -463,7 +518,7 @@ export default function FeedbackScreen() {
                       <Text style={{ fontSize: 10, fontWeight: '700', color: colors.mutedForeground, marginBottom: 6 }} numberOfLines={1}>{c.title}</Text>
                       <Text style={{ fontSize: 16, fontWeight: '900', color: c.color, marginBottom: 5 }}>{c.pct}%</Text>
                       <View style={{ height: 5, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', marginBottom: 6 }}>
-                        <View style={{ height: '100%', width: `${c.pct}%` as any, backgroundColor: c.color, borderRadius: 5 }} />
+                        <View style={{ height: '100%', width: `${c.pct}%` as any, backgroundColor: c.bar, borderRadius: 5 }} />
                       </View>
                       <Text style={{ fontSize: 9, color: colors.mutedForeground }}>{c.sub}</Text>
                     </View>
@@ -472,10 +527,12 @@ export default function FeedbackScreen() {
               </View>
             )}
 
-            {/* Generated by footer */}
+            {/* Attribution footer */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
               <Sparkles size={11} color={colors.primary} strokeWidth={2} />
-              <Text style={{ fontSize: 9.5, color: colors.mutedForeground }}>Gerado por Prof. Nexus · Inteligência Artificial</Text>
+              <Text style={{ fontSize: 9.5, color: colors.mutedForeground }}>
+                Gerado por Prof. Nexus · Inteligência Artificial
+              </Text>
             </View>
           </View>
         </View>
