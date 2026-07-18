@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Pressable, Modal, Alert, ActivityIndicator } from 'react-native';
-import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image as ExpoImage } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { ChevronDown, ChevronRight, Plus, Pencil, Trash2 } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
+import { goBackSafe } from '@/components/layout/BackButton';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppSelect } from '@/components/ui/AppSelect';
@@ -180,7 +180,7 @@ export default function EditarPerfilScreen() {
     onSuccess: () => {
       toastSuccess('Perfil atualizado');
       queryClient.invalidateQueries({ queryKey: ['me'] });
-      router.back();
+      goBackSafe('/(tabs)/perfil');
     },
     onError: (err: any) => toastError('Erro', err.message),
   });

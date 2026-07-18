@@ -14,6 +14,7 @@ import {
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useAuth } from '@/hooks/useAuth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Section {
@@ -780,26 +781,11 @@ export default function AjudaScreen() {
         end={{ x: 0.84, y: 0 }}
         style={{ paddingTop: insets.top + 16, paddingBottom: 24, paddingHorizontal: 20 }}
       >
-        {/* Back button */}
-        <TouchableOpacity
-          onPress={() => router.back()}
-          activeOpacity={0.8}
-          hitSlop={8}
-          style={{ marginBottom: 16, alignSelf: 'flex-start' }}
-        >
-          <ChevronLeft size={24} color="rgba(255,255,255,0.85)" />
-        </TouchableOpacity>
+        {/* Header row: voltar + título */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <BackButton variant="gradient" />
 
-        {/* Title */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{
-            width: 50, height: 50, borderRadius: 16,
-            backgroundColor: 'rgba(255,255,255,0.18)',
-            alignItems: 'center', justifyContent: 'center',
-          }}>
-            <HelpCircle size={26} color="#fff" />
-          </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.3 }}>
               Central de Ajuda
             </Text>

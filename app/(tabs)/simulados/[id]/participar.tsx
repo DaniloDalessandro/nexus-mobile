@@ -21,6 +21,7 @@ import { secondsToTimer } from '@/utils/date';
 import { QuestionPlay } from '@/types/question';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBackSafe } from '@/components/layout/BackButton';
 
 const GRAD_DEEP = ['hsl(260, 100%, 40%)', 'hsl(280, 100%, 50%)', 'hsl(320, 100%, 60%)'] as const;
 const GRAD_BRAND = ['hsl(260, 100%, 65%)', 'hsl(320, 100%, 75%)'] as const;
@@ -95,7 +96,7 @@ export default function ParticiparScreen() {
         'Seu progresso será mantido mas o timer continuará correndo.',
         [
           { text: 'Continuar', style: 'cancel' },
-          { text: 'Sair', style: 'destructive', onPress: () => router.back() },
+          { text: 'Sair', style: 'destructive', onPress: () => goBackSafe(`/simulados/${id}/informacoes`) },
         ],
       );
       return true;
@@ -119,8 +120,18 @@ export default function ParticiparScreen() {
     try {
       const result = await ParticipationAPI.finish(id!, participationId);
       toastSuccess('Prova finalizada', `${result.percentage.toFixed(0)}% de acerto`);
+      const params = new URLSearchParams({
+        participationId,
+        percentage: String(result.percentage ?? 0),
+        correct: String(result.correct_count ?? 0),
+        wrong: String(result.wrong_count ?? 0),
+        unanswered: String(result.unanswered_count ?? 0),
+        total: String(result.total_questions ?? 0),
+        time: String(result.time_used_seconds ?? 0),
+      }).toString();
       router.replace({
-        pathname: `/simulados/${id}/gabarito/${participationId}` as any,
+        pathname: `/simulados/${id}/concluido` as any,
+        query: params,
       } as any);
     } catch (err: any) {
       toastError('Erro ao finalizar', err.message);
@@ -331,7 +342,7 @@ export default function ParticiparScreen() {
             onPress={() =>
               Alert.alert('Sair da prova?', 'Seu progresso será mantido.', [
                 { text: 'Continuar', style: 'cancel' },
-                { text: 'Sair', style: 'destructive', onPress: () => router.back() },
+                { text: 'Sair', style: 'destructive', onPress: () => goBackSafe(`/simulados/${id}/informacoes`) },
               ])
             }
             style={({ pressed }) => ({

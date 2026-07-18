@@ -2,7 +2,6 @@ import {
   View,
   Text,
   SectionList,
-  Pressable,
   TouchableOpacity,
   Switch,
   Platform,
@@ -168,15 +167,12 @@ function ItemRow({
   }
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={item.onPress}
-      android_ripple={{ color: colors.muted }}
-      style={({ pressed }) => ({
-        backgroundColor: pressed ? colors.muted : 'transparent',
-      })}
+      activeOpacity={0.75}
     >
       {inner}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -244,7 +240,7 @@ export default function MenuScreen() {
             Icon: Shield,
             iconBg: 'rgba(239,68,68,0.12)',
             iconColor: '#dc2626',
-            onPress: () => {},
+            onPress: () => router.push('/privacidade-seguranca'),
             rightType: 'chevron',
           },
         ],
@@ -298,7 +294,7 @@ export default function MenuScreen() {
             Icon: FileText,
             iconBg: 'rgba(100,116,139,0.14)',
             iconColor: '#475569',
-            onPress: () => {},
+            onPress: () => router.push('/termos-de-uso'),
             rightType: 'chevron',
           },
           {

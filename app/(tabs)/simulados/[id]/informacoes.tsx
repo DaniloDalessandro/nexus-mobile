@@ -2,6 +2,7 @@ import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBackSafe } from '@/components/layout/BackButton';
 import { useQuery } from '@tanstack/react-query';
 import {
   Clock,
@@ -54,7 +55,7 @@ export default function InformacoesScreen() {
           title="Erro"
           description={(error as Error).message}
           actionLabel="Voltar"
-          onAction={() => router.back()}
+          onAction={() => goBackSafe('/(tabs)/simulados')}
         />
       </View>
     );
@@ -68,7 +69,7 @@ export default function InformacoesScreen() {
           icon={<BookOpen size={48} color={colors.mutedForeground} />}
           title="Simulado não encontrado"
           actionLabel="Voltar"
-          onAction={() => router.back()}
+          onAction={() => goBackSafe('/(tabs)/simulados')}
         />
       </View>
     );

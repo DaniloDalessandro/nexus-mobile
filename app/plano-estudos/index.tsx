@@ -12,7 +12,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BookOpen,
-  ChevronLeft,
   ChevronRight,
   Trash2,
   Clock,
@@ -22,6 +21,7 @@ import {
   Brain,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
 import { StudyPlanAPI } from '@/api/studyPlan';
 import { StudyPlanSummary } from '@/types/studyPlan';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -208,23 +208,7 @@ export default function PlanoEstudosListScreen() {
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 40,
-              height: 40,
-              borderRadius: 12,
-              backgroundColor: 'rgba(255,255,255,0.15)',
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.8 : 1,
-              flexShrink: 0,
-            })}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-          >
-            <ChevronLeft size={22} color="#fff" />
-          </Pressable>
+          <BackButton variant="gradient" fallbackHref="/(tabs)" />
           <View style={{ flex: 1, marginLeft: 12, gap: 2 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
               Plano de Estudos

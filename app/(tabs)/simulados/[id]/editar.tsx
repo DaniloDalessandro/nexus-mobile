@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
 import { Header } from '@/components/layout/Header';
+import { goBackSafe } from '@/components/layout/BackButton';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppSelect } from '@/components/ui/AppSelect';
@@ -83,7 +84,7 @@ export default function EditarSimuladoScreen() {
     onSuccess: () => {
       toastSuccess('Simulado atualizado');
       queryClient.invalidateQueries({ queryKey: ['quiz', id] });
-      router.back();
+      goBackSafe(`/simulados/${id}/informacoes`);
     },
     onError: (err: any) => toastError('Erro', err.message),
   });
