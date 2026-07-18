@@ -294,7 +294,7 @@ export default function MenuScreen() {
             Icon: FileText,
             iconBg: 'rgba(100,116,139,0.14)',
             iconColor: '#475569',
-            onPress: () => {},
+            onPress: () => router.push('/termos-de-uso'),
             rightType: 'chevron',
           },
           {
