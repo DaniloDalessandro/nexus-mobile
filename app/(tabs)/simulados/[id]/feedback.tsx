@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -164,6 +164,7 @@ export default function FeedbackScreen() {
   const insets = useSafeAreaInsets();
   const [activeSlide, setActiveSlide] = useState(0);
   const [slideContent, setSlideContent] = useState<Record<number, string>>({});
+  const scrollRef = useRef<ScrollView>(null);
 
   const { data: quiz } = useQuery({
     queryKey: ['quiz', id],
@@ -187,18 +188,23 @@ export default function FeedbackScreen() {
 
   const selectSlide = (idx: number) => {
     setActiveSlide(idx);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
     if (!slideContent[idx]) {
       feedbackMutation.mutate({ slideIdx: idx, prompt: SLIDES[idx].prompt });
     }
   };
 
-  const [autoLoaded, setAutoLoaded] = useState(false);
-  if (perf && !autoLoaded) {
-    setAutoLoaded(true);
-    if (!slideContent[0]) {
+  useEffect(() => {
+    if (perf && !slideContent[0]) {
       feedbackMutation.mutate({ slideIdx: 0, prompt: SLIDES[0].prompt });
     }
-  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [perf]);
+
+  // Scroll to top whenever content changes or slide switches
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [activeSlide, slideContent]);
 
   const header = (
     <LinearGradient
@@ -270,6 +276,10 @@ export default function FeedbackScreen() {
   const content = slideContent[activeSlide];
   const isLoadingSlide = feedbackMutation.isPending && !content;
   const contextCards = perf ? buildContextCards(slide.key, perf) : [];
+  const isFirst = activeSlide === 0;
+  const isLast = activeSlide === SLIDES.length - 1;
+  const prevColor = isFirst ? colors.mutedForeground : slide.accent;
+  const nextColor = isLast ? colors.mutedForeground : slide.accent;
 
   const contextTitleMap: Record<string, string> = {
     diagnostico: 'Histórico de tentativas',
@@ -346,60 +356,67 @@ export default function FeedbackScreen() {
 
           {/* Mini stats */}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={{ flex: 1, backgroundColor: colors.muted, borderRadius: 10, padding: 6, alignItems: 'center' }}>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: pctColor(bestPct) }}>{Math.round(bestPct)}%</Text>
-              <Text style={{ fontSize: 8, color: colors.mutedForeground, marginTop: 1 }}>Melhor</Text>
+            <View style={{ flex: 1, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingVertical: 7, paddingHorizontal: 6, alignItems: 'center' }}>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: pctColor(bestPct) }}>{Math.round(bestPct)}%</Text>
+              <Text style={{ fontSize: 9, color: colors.mutedForeground, marginTop: 2 }}>Melhor</Text>
             </View>
-            <View style={{ flex: 1, backgroundColor: colors.muted, borderRadius: 10, padding: 6, alignItems: 'center' }}>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: colors.primary }}>{attempts}</Text>
-              <Text style={{ fontSize: 8, color: colors.mutedForeground, marginTop: 1 }}>Tentativas</Text>
+            <View style={{ flex: 1, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingVertical: 7, paddingHorizontal: 6, alignItems: 'center' }}>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: colors.primary }}>{attempts}</Text>
+              <Text style={{ fontSize: 9, color: colors.mutedForeground, marginTop: 2 }}>Tentativas</Text>
             </View>
-            <View style={{ flex: 1, backgroundColor: colors.muted, borderRadius: 10, padding: 6, alignItems: 'center' }}>
-              <Text style={{ fontSize: 13, fontWeight: '900', color: colors.foreground }}>
+            <View style={{ flex: 1, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingVertical: 7, paddingHorizontal: 6, alignItems: 'center' }}>
+              <Text style={{ fontSize: 14, fontWeight: '900', color: colors.foreground }}>
                 {timeSeconds > 0 ? formatTime(timeSeconds) : '—'}
               </Text>
-              <Text style={{ fontSize: 8, color: colors.mutedForeground, marginTop: 1 }}>Tempo</Text>
+              <Text style={{ fontSize: 9, color: colors.mutedForeground, marginTop: 2 }}>Tempo</Text>
             </View>
           </View>
         </View>
       </View>
 
-      {/* Section tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: 16, paddingVertical: 10 }}
-        style={{ flexShrink: 0, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}
-      >
-        {SLIDES.map((sl, idx) => {
-          const active = activeSlide === idx;
-          const SIcon = sl.Icon;
-          return (
-            <Pressable
-              key={sl.key}
-              onPress={() => selectSlide(idx)}
-              style={({ pressed }) => ({
-                flexDirection: 'row', alignItems: 'center', gap: 6,
-                paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
-                borderWidth: 1,
-                borderColor: active ? sl.soft : colors.border,
-                backgroundColor: active ? sl.soft : colors.card,
-                opacity: pressed ? 0.8 : 1,
-              })}
-            >
-              <SIcon size={13} color={active ? sl.accent : colors.mutedForeground} strokeWidth={2} />
-              <Text style={{ fontSize: 11, fontWeight: '800', color: active ? sl.accent : colors.mutedForeground }}>
-                {sl.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {/* Section tabs — wrap in View to constrain height (horizontal ScrollView ignores height on Android) */}
+      <View style={{ flexShrink: 0, height: 54, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 6, paddingHorizontal: 16, height: '100%', alignItems: 'center' }}
+          style={{ flex: 1 }}
+        >
+          {SLIDES.map((sl, idx) => {
+            const active = activeSlide === idx;
+            const SIcon = sl.Icon;
+            return (
+              <Pressable
+                key={sl.key}
+                onPress={() => selectSlide(idx)}
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 6,
+                  paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99,
+                  borderWidth: 1.5,
+                  borderColor: active ? sl.accent : colors.border,
+                  backgroundColor: active ? sl.accent : 'transparent',
+                }}
+              >
+                {({ pressed }: { pressed: boolean }) => (
+                  <>
+                    <SIcon size={13} color={active ? '#fff' : colors.mutedForeground} strokeWidth={2} />
+                    <Text style={{ fontSize: 11.5, fontWeight: '800', color: active ? '#fff' : colors.mutedForeground, opacity: pressed ? 0.7 : 1 }}>
+                      {sl.label}
+                    </Text>
+                  </>
+                )}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* Reading card */}
       <ScrollView
+        key={activeSlide}
+        ref={scrollRef}
         style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={{ paddingVertical: 14, paddingHorizontal: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{
@@ -413,24 +430,29 @@ export default function FeedbackScreen() {
 
           <View style={{ padding: 16 }}>
             {/* Slide header */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
               <View style={{
-                width: 34, height: 34, borderRadius: 10,
+                width: 38, height: 38, borderRadius: 12,
                 backgroundColor: slide.soft,
                 alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                marginTop: 2,
               }}>
-                <SlideIcon size={18} color={slide.accent} strokeWidth={2} />
+                <SlideIcon size={19} color={slide.accent} strokeWidth={2} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '900', color: slide.accent }}>{slide.label}</Text>
-                  <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 }}>
-                    <Text style={{ fontSize: 10, color: colors.mutedForeground }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '900', color: slide.accent }}>{slide.label}</Text>
+                  <View style={{
+                    backgroundColor: colors.muted, borderRadius: 99,
+                    paddingHorizontal: 8, paddingVertical: 3,
+                    borderWidth: 1, borderColor: colors.border,
+                  }}>
+                    <Text style={{ fontSize: 10.5, fontWeight: '700', color: colors.mutedForeground }}>
                       {activeSlide + 1}/{SLIDES.length}
                     </Text>
                   </View>
                 </View>
-                <Text style={{ fontSize: 11, fontStyle: 'italic', color: colors.mutedForeground, marginTop: 2, lineHeight: 15 }}>
+                <Text style={{ fontSize: 11.5, fontStyle: 'italic', color: colors.mutedForeground, lineHeight: 16 }}>
                   "{slide.narration}"
                 </Text>
               </View>
@@ -447,38 +469,38 @@ export default function FeedbackScreen() {
                 {/* Principal insight box */}
                 <View style={{
                   flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-                  padding: 11, paddingHorizontal: 13, borderRadius: 12,
+                  padding: 12, paddingHorizontal: 14, borderRadius: 12,
                   backgroundColor: slide.soft,
                   borderLeftWidth: 3, borderLeftColor: slide.accent,
                   marginBottom: 16,
                 }}>
-                  <Lightbulb size={17} color={slide.accent} strokeWidth={2} style={{ marginTop: 1, flexShrink: 0 } as any} />
-                  <View style={{ flex: 1 }}>
+                  <Lightbulb size={18} color={slide.accent} strokeWidth={2} style={{ marginTop: 2, flexShrink: 0 } as any} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={{
-                      fontSize: 8.5, fontWeight: '900', textTransform: 'uppercase',
-                      letterSpacing: 0.8, color: slide.accent, marginBottom: 3,
+                      fontSize: 9, fontWeight: '900', textTransform: 'uppercase',
+                      letterSpacing: 1, color: slide.accent, marginBottom: 5,
                     }}>Principal insight</Text>
-                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: colors.foreground, lineHeight: 17 }}>
-                      {content.split('\n')[0].replace(/^[\-\•\*]\s*/, '').trim()}
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: colors.foreground, lineHeight: 18.5 }}>
+                      {content.split('\n').find(l => l.trim())?.replace(/^[\-\•\*#]+\s*/, '').replace(/\*\*/g, '').trim()}
                     </Text>
                   </View>
                 </View>
 
                 {/* Body text */}
-                <View style={{ gap: 2 }}>
+                <View style={{ gap: 0 }}>
                   {content.split('\n').slice(1).map((line, i) => {
                     if (!line.trim()) return null;
                     const isBullet = /^[\-\•\*]\s/.test(line.trim());
-                    const isHeading = /^#{1,3}\s/.test(line.trim()) || (line.trim().length < 50 && line.trim().endsWith(':'));
-                    const text = line.replace(/^[\-\•\*#]\s*/, '').replace(/:$/, '').trim();
+                    const isHeading = /^#{1,3}\s/.test(line.trim()) || (line.trim().length < 60 && line.trim().endsWith(':'));
+                    const text = line.replace(/^[\-\•\*#]+\s*/, '').replace(/:$/, '').replace(/\*\*/g, '').trim();
                     if (!text) return null;
 
                     if (isHeading) {
                       return (
                         <Text key={i} style={{
-                          fontSize: 9, fontWeight: '900', textTransform: 'uppercase',
-                          letterSpacing: 0.8, color: colors.mutedForeground,
-                          marginTop: 14, marginBottom: 8,
+                          fontSize: 9.5, fontWeight: '900', textTransform: 'uppercase',
+                          letterSpacing: 0.9, color: colors.mutedForeground,
+                          marginTop: 16, marginBottom: 8,
                         }}>
                           {text}
                         </Text>
@@ -487,13 +509,13 @@ export default function FeedbackScreen() {
                     if (isBullet) {
                       return (
                         <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 5 }}>
-                          <View style={{ marginTop: 7, width: 5, height: 5, borderRadius: 3, backgroundColor: slide.accent, flexShrink: 0 }} />
-                          <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: colors.foreground }}>{text}</Text>
+                          <View style={{ marginTop: 8, width: 5, height: 5, borderRadius: 3, backgroundColor: slide.accent, flexShrink: 0 }} />
+                          <Text style={{ flex: 1, fontSize: 13.5, lineHeight: 20, color: colors.foreground, fontWeight: '400' }}>{text}</Text>
                         </View>
                       );
                     }
                     return (
-                      <Text key={i} style={{ fontSize: 13, lineHeight: 19, color: colors.foreground, marginVertical: 4 }}>
+                      <Text key={i} style={{ fontSize: 13.5, lineHeight: 20, color: colors.foreground, marginVertical: 5 }}>
                         {text}
                       </Text>
                     );
@@ -538,39 +560,38 @@ export default function FeedbackScreen() {
       <View style={{
         flexShrink: 0, backgroundColor: colors.card,
         borderTopWidth: 1, borderTopColor: colors.border,
-        paddingHorizontal: 16, paddingTop: 10,
-        paddingBottom: insets.bottom > 0 ? insets.bottom + 10 : 22,
+        paddingHorizontal: 16, paddingTop: 12,
+        paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 20,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
       }}>
-        {(() => {
-          const isFirst = activeSlide === 0;
-          const btnColor = isFirst ? colors.mutedForeground : colors.foreground;
-          return (
-            <Pressable
-              onPress={() => !isFirst && selectSlide(activeSlide - 1)}
-              style={({ pressed }) => ({
-                flexDirection: 'row', alignItems: 'center', gap: 5,
-                height: 34, paddingHorizontal: 12, borderRadius: 9,
-                borderWidth: 1, borderColor: colors.border,
-                backgroundColor: colors.card,
-                opacity: pressed && !isFirst ? 0.75 : 1,
-              })}
-            >
-              <ArrowLeft size={14} color={btnColor} strokeWidth={2.2} />
-              <Text style={{ fontSize: 12, fontWeight: '600', color: btnColor }}>Anterior</Text>
-            </Pressable>
-          );
-        })()}
+        <Pressable
+          onPress={() => !isFirst && selectSlide(activeSlide - 1)}
+          style={{
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            height: 38, paddingHorizontal: 12, borderRadius: 10,
+            borderWidth: 1,
+            borderColor: isFirst ? colors.border : slide.accent,
+            backgroundColor: 'transparent',
+          }}
+        >
+          {({ pressed }: { pressed: boolean }) => (
+            <>
+              <ArrowLeft size={14} color={pressed && !isFirst ? `${prevColor}88` : prevColor} strokeWidth={2.5} />
+              <Text style={{ fontSize: 13, fontWeight: '700', color: pressed && !isFirst ? `${prevColor}88` : prevColor }}>Anterior</Text>
+            </>
+          )}
+        </Pressable>
 
         {/* Dot indicators */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {SLIDES.map((_, i) => (
             <Pressable
               key={i}
               onPress={() => selectSlide(i)}
+              hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
               style={{
-                height: 6,
-                width: i === activeSlide ? 18 : 6,
+                height: 7,
+                width: i === activeSlide ? 22 : 7,
                 borderRadius: 99,
                 backgroundColor: i === activeSlide ? slide.accent : colors.border,
               }}
@@ -578,25 +599,23 @@ export default function FeedbackScreen() {
           ))}
         </View>
 
-        {(() => {
-          const isLast = activeSlide === SLIDES.length - 1;
-          const btnColor = isLast ? colors.mutedForeground : colors.foreground;
-          return (
-            <Pressable
-              onPress={() => !isLast && selectSlide(activeSlide + 1)}
-              style={({ pressed }) => ({
-                flexDirection: 'row', alignItems: 'center', gap: 5,
-                height: 34, paddingHorizontal: 12, borderRadius: 9,
-                borderWidth: 1, borderColor: colors.border,
-                backgroundColor: colors.card,
-                opacity: pressed && !isLast ? 0.75 : 1,
-              })}
-            >
-              <Text style={{ fontSize: 12, fontWeight: '600', color: btnColor }}>Próximo</Text>
-              <ArrowRight size={14} color={btnColor} strokeWidth={2.2} />
-            </Pressable>
-          );
-        })()}
+        <Pressable
+          onPress={() => !isLast && selectSlide(activeSlide + 1)}
+          style={{
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            height: 38, paddingHorizontal: 12, borderRadius: 10,
+            borderWidth: 1,
+            borderColor: isLast ? colors.border : slide.accent,
+            backgroundColor: 'transparent',
+          }}
+        >
+          {({ pressed }: { pressed: boolean }) => (
+            <>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: pressed && !isLast ? `${nextColor}88` : nextColor }}>Próximo</Text>
+              <ArrowRight size={14} color={pressed && !isLast ? `${nextColor}88` : nextColor} strokeWidth={2.5} />
+            </>
+          )}
+        </Pressable>
       </View>
     </View>
   );
