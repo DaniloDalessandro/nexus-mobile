@@ -9,9 +9,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackButton, goBackSafe } from '@/components/layout/BackButton';
 import {
-  ArrowLeft, FileText, Upload, Check, ChevronRight, AlertCircle, Brain, X,
+  FileText, Upload, Check, AlertCircle, Brain, X,
   Sparkles, Building2, Calendar, Clock, BookOpen, XCircle, CheckCircle2,
-  Layers,
+  Layers, ChevronRight,
 } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
@@ -22,26 +22,30 @@ const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(3
 const MAX_PDF_MB = 20;
 const MAX_PDF_BYTES = MAX_PDF_MB * 1024 * 1024;
 
-// Habilita LayoutAnimation no Android (precisa ser chamado uma vez)
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
+// Benefits shown at the bottom of the upload step
 const BENEFITS = [
-  { icon: Building2, label: 'Identifica banca e órgão' },
-  { icon: Layers,    label: 'Extrai cargos automaticamente' },
-  { icon: BookOpen,  label: 'Gera disciplinas e tópicos' },
-  { icon: Calendar,  label: 'Sugere cronograma personalizado' },
+  { color: '#7c3aed', bg: 'rgba(124,58,237,0.12)', label: 'Analisa o edital e monta um cronograma por disciplina' },
+  { color: '#2563eb', bg: 'rgba(37,99,235,0.12)',  label: 'Prioriza o conteúdo com maior peso na prova' },
+  { color: '#16a34a', bg: 'rgba(22,163,74,0.12)',  label: 'Distribui a carga horária semanal de forma equilibrada' },
+  { color: '#0891b2', bg: 'rgba(8,145,178,0.12)',  label: 'Plano pronto para seguir em minutos' },
 ] as const;
 
 type Step = 'upload' | 'analyzing' | 'select_cargo' | 'generating' | 'done' | 'error';
 
-const STEP_META: Record<Exclude<Step, 'error'>, { label: string; index: number; total: number }> = {
-  upload:       { label: 'Enviar edital',     index: 1, total: 3 },
-  analyzing:    { label: 'Analisando IA',     index: 1, total: 3 },
-  select_cargo: { label: 'Escolher cargo',   index: 2, total: 3 },
-  generating:   { label: 'Gerando plano',    index: 3, total: 3 },
-  done:         { label: 'Concluído',        index: 3, total: 3 },
+const STEP_SUBTITLE: Record<Exclude<Step, 'error'>, string> = {
+  upload:       'Faça o upload do edital em PDF',
+  analyzing:    'Analisando o edital com IA...',
+  select_cargo: 'Escolha o cargo para o plano',
+  generating:   'Gerando seu plano personalizado...',
+  done:         'Plano de estudos criado!',
+};
+
+const STEP_INDEX: Record<Exclude<Step, 'error'>, number> = {
+  upload: 1, analyzing: 1, select_cargo: 2, generating: 3, done: 3,
 };
 
 function formatBytes(bytes: number): string {
@@ -56,21 +60,21 @@ function cargoInitial(cargo: string): string {
 }
 
 export default function GerarPlanoScreen() {
-  const { colors } = useColorScheme();
+  const { colors, isDark } = useColorScheme();
   const insets = useSafeAreaInsets();
 
-  const [step, setStep] = useState<Step>('upload');
-  const [pdfUri, setPdfUri]       = useState('');
-  const [pdfName, setPdfName]     = useState('');
-  const [pdfSize, setPdfSize]     = useState(0);
-  const [analyzeJobId, setAnalyzeJobId] = useState('');
-  const [analyzeResult, setAnalyzeResult] = useState<AnalyzeResult | null>(null);
-  const [selectedCargo, setSelectedCargo] = useState('');
-  const [planId, setPlanId]       = useState('');
-  const [progress, setProgress]   = useState(0);
-  const [message, setMessage]     = useState('');
-  const [error, setError]         = useState('');
-  const [pickError, setPickError] = useState('');
+  const [step, setStep]                       = useState<Step>('upload');
+  const [pdfUri, setPdfUri]                   = useState('');
+  const [pdfName, setPdfName]                 = useState('');
+  const [pdfSize, setPdfSize]                 = useState(0);
+  const [analyzeJobId, setAnalyzeJobId]       = useState('');
+  const [analyzeResult, setAnalyzeResult]     = useState<AnalyzeResult | null>(null);
+  const [selectedCargo, setSelectedCargo]     = useState('');
+  const [planId, setPlanId]                   = useState('');
+  const [progress, setProgress]               = useState(0);
+  const [message, setMessage]                 = useState('');
+  const [error, setError]                     = useState('');
+  const [pickError, setPickError]             = useState('');
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -79,38 +83,21 @@ export default function GerarPlanoScreen() {
   }, []);
 
   const stopPolling = () => {
-    if (pollRef.current) {
-      clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
+    if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
   };
 
   const reset = () => {
     stopPolling();
-    setStep('upload');
-    setPdfUri('');
-    setPdfName('');
-    setPdfSize(0);
-    setAnalyzeJobId('');
-    setAnalyzeResult(null);
-    setSelectedCargo('');
-    setPlanId('');
-    setProgress(0);
-    setMessage('');
-    setError('');
-    setPickError('');
+    setStep('upload'); setPdfUri(''); setPdfName(''); setPdfSize(0);
+    setAnalyzeJobId(''); setAnalyzeResult(null); setSelectedCargo('');
+    setPlanId(''); setProgress(0); setMessage(''); setError(''); setPickError('');
   };
 
-  const animateLayout = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-  };
+  const animateLayout = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
   const removeFile = () => {
     animateLayout();
-    setPdfUri('');
-    setPdfName('');
-    setPdfSize(0);
-    setPickError('');
+    setPdfUri(''); setPdfName(''); setPdfSize(0); setPickError('');
   };
 
   // ── PDF pick ────────────────────────────────────────────────────────────────
@@ -124,7 +111,6 @@ export default function GerarPlanoScreen() {
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
 
-      // Validação de extensão / mime type
       const nameLower = (asset.name ?? '').toLowerCase();
       const mimeOk = (asset.mimeType ?? '').includes('pdf');
       const extOk = nameLower.endsWith('.pdf');
@@ -134,7 +120,6 @@ export default function GerarPlanoScreen() {
         return;
       }
 
-      // Validação de tamanho (asset.size pode ser null em alguns Androids)
       const size = asset.size ?? 0;
       if (size && size > MAX_PDF_BYTES) {
         animateLayout();
@@ -238,7 +223,6 @@ export default function GerarPlanoScreen() {
 
   const cancelProgress = () => {
     stopPolling();
-    // volta para etapa relevante
     if (step === 'generating' && analyzeResult) {
       setStep('select_cargo');
     } else {
@@ -248,411 +232,340 @@ export default function GerarPlanoScreen() {
     setMessage('');
   };
 
-  // ── Renders ──────────────────────────────────────────────────────────────────
+  // ── STEP 1: Upload ──────────────────────────────────────────────────────────
   const renderUpload = () => (
-    <View style={{ flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 18 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Intro / Hero card */}
+    <ScrollView
+      contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 16 }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {/* Drop zone / File card */}
+      {pdfUri ? (
+        /* ── Arquivo selecionado ── */
         <View style={{
+          borderRadius: 16,
+          borderWidth: 1.5,
+          borderColor: `${colors.primary}50`,
           backgroundColor: colors.card,
-          borderRadius: 20,
-          padding: 18,
-          borderWidth: 1,
-          borderColor: colors.border,
-          gap: 14,
+          padding: 16,
+          gap: 12,
           shadowColor: '#000',
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.08,
-          shadowRadius: 16,
-          elevation: 3,
+          shadowOffset: { width: 0, height: 3 },
+          shadowOpacity: 0.06,
+          shadowRadius: 10,
+          elevation: 2,
         }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <LinearGradient
               colors={['#7c3aed', '#a855f7']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
+              style={{ width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <FileText size={24} color="white" strokeWidth={2} />
+            </LinearGradient>
+
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }} numberOfLines={2}>
+                {pdfName}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                {pdfSize > 0 && (
+                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{formatBytes(pdfSize)}</Text>
+                )}
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>·</Text>
+                <Text style={{ fontSize: 12, color: '#16a34a', fontWeight: '700' }}>PDF</Text>
+              </View>
+            </View>
+
+            <View style={{
+              width: 28, height: 28, borderRadius: 14,
+              backgroundColor: 'rgba(22,163,74,0.14)',
+              alignItems: 'center', justifyContent: 'center',
+            }}>
+              <CheckCircle2 size={16} color="#16a34a" strokeWidth={2.4} />
+            </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.border }}>
+            <TouchableOpacity
+              onPress={pickPDF}
+              activeOpacity={0.75}
               style={{
-                width: 46, height: 46, borderRadius: 14,
-                alignItems: 'center', justifyContent: 'center',
+                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                paddingVertical: 10, borderRadius: 10,
+                backgroundColor: `${colors.primary}10`,
               }}
             >
-              <Sparkles size={22} color="white" strokeWidth={2.2} />
-            </LinearGradient>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}>
-                Plano de estudos com IA
-              </Text>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                A IA lê o edital e monta um plano personalizado
-              </Text>
-            </View>
-          </View>
-
-          <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19 }}>
-            Envie o PDF do edital do concurso. Em poucos segundos a IA identifica os
-            cargos disponíveis e gera um plano com disciplinas, tópicos e carga
-            horária sugerida.
-          </Text>
-
-          {/* Benefits chips */}
-          <View style={{ gap: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.border }}>
-            {BENEFITS.map((b, i) => {
-              const Icon = b.icon;
-              return (
-                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8 }}>
-                  <View style={{
-                    width: 28, height: 28, borderRadius: 8,
-                    backgroundColor: 'rgba(124,58,237,0.10)',
-                    alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <Icon size={14} color="#7c3aed" strokeWidth={2.2} />
-                  </View>
-                  <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.foreground }}>
-                    {b.label}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Drop zone OR File card */}
-        {pdfUri ? (
-          <View
-            style={{
-              borderRadius: 18,
-              borderWidth: 1.5,
-              borderColor: `${colors.primary}40`,
-              backgroundColor: colors.card,
-              padding: 16,
-              gap: 12,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.06,
-              shadowRadius: 12,
-              elevation: 2,
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              {/* PDF icon */}
-              <LinearGradient
-                colors={['#7c3aed', '#a855f7']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{
-                  width: 52, height: 52, borderRadius: 14,
-                  alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                <FileText size={26} color="white" strokeWidth={2} />
-              </LinearGradient>
-
-              <View style={{ flex: 1, gap: 3 }}>
-                <Text
-                  style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}
-                  numberOfLines={2}
-                >
-                  {pdfName}
-                </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                    {pdfSize ? formatBytes(pdfSize) : 'Pronto'}
-                  </Text>
-                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>·</Text>
-                  <Text style={{ fontSize: 12, color: '#16a34a', fontWeight: '700' }}>PDF</Text>
-                </View>
-              </View>
-
-              {/* Success indicator */}
-              <View style={{
-                width: 30, height: 30, borderRadius: 15,
-                backgroundColor: 'rgba(22,163,74,0.14)',
-                alignItems: 'center', justifyContent: 'center',
-              }}>
-                <CheckCircle2 size={18} color="#16a34a" strokeWidth={2.4} />
-              </View>
-            </View>
-
-            {/* Action buttons */}
-            <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.border }}>
-              <TouchableOpacity
-                onPress={pickPDF}
-                activeOpacity={0.75}
-                accessibilityRole="button"
-                accessibilityLabel="Trocar arquivo"
-                style={{
-                  flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                  paddingVertical: 11, borderRadius: 12,
-                  backgroundColor: `${colors.primary}10`,
-                }}
-              >
-                <Upload size={15} color={colors.primary} strokeWidth={2.2} />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>Trocar arquivo</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={removeFile}
-                activeOpacity={0.75}
-                accessibilityRole="button"
-                accessibilityLabel="Remover arquivo"
-                style={{
-                  flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                  paddingVertical: 11, borderRadius: 12,
-                  backgroundColor: 'rgba(239,68,68,0.08)',
-                }}
-              >
-                <XCircle size={15} color="#dc2626" strokeWidth={2.2} />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>Remover</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ) : (
-          <Pressable
-            onPress={pickPDF}
-            accessibilityRole="button"
-            accessibilityLabel="Selecionar PDF do edital"
-            style={({ pressed }) => ({
-              borderWidth: 2,
-              borderStyle: 'dashed',
-              borderColor: pressed ? colors.primary : colors.border,
-              borderRadius: 20,
-              paddingVertical: 36,
-              paddingHorizontal: 24,
-              alignItems: 'center',
-              gap: 14,
-              backgroundColor: pressed ? `${colors.primary}08` : colors.muted,
-              opacity: pressed ? 0.92 : 1,
-            })}
-          >
-            <View style={{
-              width: 72, height: 72, borderRadius: 22,
-              backgroundColor: colors.card,
-              alignItems: 'center', justifyContent: 'center',
-              borderWidth: 1, borderColor: colors.border,
-              shadowColor: '#7c3aed',
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.12,
-              shadowRadius: 14,
-              elevation: 3,
-            }}>
-              <Upload size={32} color={colors.primary} strokeWidth={2} />
-            </View>
-
-            <View style={{ alignItems: 'center', gap: 4 }}>
-              <Text style={{ fontSize: 17, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}>
-                Selecionar PDF do edital
-              </Text>
-              <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center', lineHeight: 18 }}>
-                Toque para escolher o arquivo do edital
-              </Text>
-            </View>
-
-            <View style={{
-              flexDirection: 'row', alignItems: 'center', gap: 6,
-              paddingHorizontal: 12, paddingVertical: 5,
-              borderRadius: 999, backgroundColor: colors.card,
-              borderWidth: 1, borderColor: colors.border,
-            }}>
-              <FileText size={12} color={colors.mutedForeground} />
-              <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>
-                PDF · até {MAX_PDF_MB} MB
-              </Text>
-            </View>
-          </Pressable>
-        )}
-
-        {/* Inline error */}
-        {pickError ? (
-          <View style={{
-            flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-            padding: 14, borderRadius: 12,
-            backgroundColor: 'rgba(239,68,68,0.08)',
-            borderWidth: 1, borderColor: 'rgba(239,68,68,0.22)',
-          }}>
-            <AlertCircle size={18} color="#dc2626" style={{ marginTop: 1, flexShrink: 0 }} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>
-                Não foi possível usar este arquivo
-              </Text>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2, lineHeight: 17 }}>
-                {pickError}
-              </Text>
-            </View>
+              <Upload size={14} color={colors.primary} strokeWidth={2.2} />
+              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>Trocar arquivo</Text>
+            </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => { animateLayout(); setPickError(''); }}
-              hitSlop={8}
-              activeOpacity={0.6}
+              onPress={removeFile}
+              activeOpacity={0.75}
+              style={{
+                flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                paddingVertical: 10, borderRadius: 10,
+                backgroundColor: 'rgba(239,68,68,0.08)',
+              }}
             >
-              <X size={15} color={colors.mutedForeground} />
+              <XCircle size={14} color="#dc2626" strokeWidth={2.2} />
+              <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>Remover</Text>
             </TouchableOpacity>
           </View>
-        ) : null}
-      </ScrollView>
-
-      {/* Fixed footer "Continuar" button */}
-      <View style={{
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: insets.bottom + 12,
-        backgroundColor: colors.background,
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-      }}>
+        </View>
+      ) : (
+        /* ── Drop zone ── */
         <Pressable
-          onPress={pdfUri ? startAnalyze : undefined}
-          disabled={!pdfUri}
+          onPress={pickPDF}
           accessibilityRole="button"
-          accessibilityLabel="Continuar para análise do edital"
-          accessibilityState={{ disabled: !pdfUri }}
+          accessibilityLabel="Selecionar PDF do edital"
           style={({ pressed }) => ({
-            borderRadius: 14,
-            overflow: 'hidden',
-            opacity: !pdfUri ? 0.5 : pressed ? 0.88 : 1,
+            borderWidth: 1.5,
+            borderStyle: 'dashed',
+            borderColor: pressed ? colors.primary : isDark ? 'rgba(255,255,255,0.2)' : '#c4c4d4',
+            borderRadius: 16,
+            paddingVertical: 28,
+            paddingHorizontal: 24,
+            alignItems: 'center',
+            gap: 8,
+            backgroundColor: pressed
+              ? `${colors.primary}08`
+              : isDark ? 'rgba(255,255,255,0.03)' : '#f8f7fd',
           })}
         >
-          <LinearGradient
-            colors={pdfUri ? GRAD : [colors.muted, colors.muted]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              paddingVertical: 16,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <Brain size={18} color="white" strokeWidth={2} />
-            <Text style={{ color: pdfUri ? 'white' : colors.mutedForeground, fontWeight: '700', fontSize: 16 }}>
-              Continuar
-            </Text>
-            <ChevronRight size={18} color={pdfUri ? 'white' : colors.mutedForeground} strokeWidth={2.5} />
-          </LinearGradient>
+          <Upload size={28} color={isDark ? 'rgba(255,255,255,0.4)' : '#a78bdd'} strokeWidth={1.6} />
+
+          <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground, letterSpacing: -0.2, marginTop: 4 }}>
+            Arraste o edital aqui
+          </Text>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+            ou toque para selecionar · apenas PDF
+          </Text>
         </Pressable>
+      )}
+
+      {/* Inline error */}
+      {pickError ? (
+        <View style={{
+          flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+          padding: 14, borderRadius: 12,
+          backgroundColor: 'rgba(239,68,68,0.08)',
+          borderWidth: 1, borderColor: 'rgba(239,68,68,0.22)',
+        }}>
+          <AlertCircle size={17} color="#dc2626" style={{ marginTop: 1, flexShrink: 0 }} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>
+              Não foi possível usar este arquivo
+            </Text>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2, lineHeight: 17 }}>
+              {pickError}
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => { animateLayout(); setPickError(''); }} hitSlop={8} activeOpacity={0.6}>
+            <X size={14} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
+      {/* Analisar Edital button */}
+      <TouchableOpacity
+        onPress={pdfUri ? startAnalyze : undefined}
+        disabled={!pdfUri}
+        activeOpacity={0.82}
+        accessibilityRole="button"
+        accessibilityLabel="Analisar edital"
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          borderRadius: 14,
+          paddingVertical: 15,
+          backgroundColor: pdfUri
+            ? (isDark ? 'rgba(124,58,237,0.85)' : '#7c3aed')
+            : (isDark ? 'rgba(255,255,255,0.08)' : '#e9e8f0'),
+          opacity: pdfUri ? 1 : 0.7,
+        }}
+      >
+        <Sparkles
+          size={17}
+          color={pdfUri ? '#fff' : colors.mutedForeground}
+          strokeWidth={2}
+        />
+        <Text style={{
+          fontSize: 15,
+          fontWeight: '700',
+          color: pdfUri ? '#fff' : colors.mutedForeground,
+          letterSpacing: -0.1,
+        }}>
+          Analisar Edital
+        </Text>
+      </TouchableOpacity>
+
+      {/* "O QUE A IA FAZ POR VOCÊ" */}
+      <View style={{ marginTop: 4, gap: 12 }}>
+        <Text style={{
+          fontSize: 11, fontWeight: '700',
+          color: colors.mutedForeground,
+          letterSpacing: 0.8,
+          textTransform: 'uppercase',
+        }}>
+          O que a IA faz por você
+        </Text>
+
+        {BENEFITS.map((b, i) => (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{
+              width: 32, height: 32, borderRadius: 10,
+              backgroundColor: b.bg,
+              alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0,
+            }}>
+              {i === 0 && <BookOpen size={15} color={b.color} strokeWidth={2} />}
+              {i === 1 && <Layers   size={15} color={b.color} strokeWidth={2} />}
+              {i === 2 && <Clock    size={15} color={b.color} strokeWidth={2} />}
+              {i === 3 && <Calendar size={15} color={b.color} strokeWidth={2} />}
+            </View>
+            <Text style={{ flex: 1, fontSize: 13, color: colors.foreground, lineHeight: 18 }}>
+              {b.label}
+            </Text>
+          </View>
+        ))}
       </View>
-    </View>
+    </ScrollView>
   );
 
+  // ── STEP 2/4: Progresso (analyzing / generating) ────────────────────────────
   const renderProgress = (label: string) => (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 22 }}>
-      <View style={{ position: 'relative' }}>
-        <ActivityIndicator size="large" color={colors.primary} />
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 28 }}>
+      {/* Spinner com anel gradiente */}
+      <View style={{ position: 'relative', width: 80, height: 80, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{
+          width: 80, height: 80, borderRadius: 40,
+          backgroundColor: `${colors.primary}12`,
+          alignItems: 'center', justifyContent: 'center',
+          borderWidth: 2, borderColor: `${colors.primary}20`,
+        }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
       </View>
 
+      {/* Mensagem */}
+      <View style={{ alignItems: 'center', gap: 8, width: '100%' }}>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: colors.foreground, textAlign: 'center', letterSpacing: -0.2 }}>
+          {message || label}
+        </Text>
+        <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center', lineHeight: 19 }}>
+          Isso pode levar alguns segundos.{'\n'}Mantenha o app aberto.
+        </Text>
+      </View>
+
+      {/* Progress bar */}
       <View style={{ width: '100%', gap: 8 }}>
-        <View style={{ height: 8, backgroundColor: colors.muted, borderRadius: 4, overflow: 'hidden' }}>
-          <View style={{ width: `${progress}%`, height: '100%', backgroundColor: colors.primary, borderRadius: 4 }} />
+        <View style={{ height: 6, backgroundColor: colors.muted, borderRadius: 3, overflow: 'hidden' }}>
+          <LinearGradient
+            colors={['hsl(252,72%,50%)', 'hsl(322,82%,56%)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{ width: `${Math.max(progress, 4)}%`, height: '100%', borderRadius: 3 }}
+          />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.mutedForeground }}>{progress}%</Text>
+          <Text style={{ fontSize: 12, fontWeight: '600', color: colors.primary }}>{progress}%</Text>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{label}</Text>
         </View>
       </View>
 
-      <View style={{ alignItems: 'center', gap: 6, paddingHorizontal: 12 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, textAlign: 'center' }}>
-          {message || label}
-        </Text>
-        <Text style={{ fontSize: 12, color: colors.mutedForeground, textAlign: 'center' }}>
-          Isso pode levar alguns segundos. Mantenha o app aberto.
-        </Text>
-      </View>
-
+      {/* Cancelar */}
       <TouchableOpacity
         onPress={cancelProgress}
         activeOpacity={0.8}
         style={{
           flexDirection: 'row', alignItems: 'center', gap: 6,
-          paddingHorizontal: 16, paddingVertical: 10,
+          paddingHorizontal: 20, paddingVertical: 10,
           borderRadius: 12, borderWidth: 1, borderColor: colors.border,
           backgroundColor: colors.card,
         }}
       >
-        <X size={15} color={colors.mutedForeground} />
-        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.mutedForeground }}>
-          Cancelar
-        </Text>
+        <X size={14} color={colors.mutedForeground} />
+        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.mutedForeground }}>Cancelar</Text>
       </TouchableOpacity>
     </View>
   );
 
+  // ── STEP 3: Selecionar Cargo ─────────────────────────────────────────────────
   const renderSelectCargo = () => {
     const cargos = analyzeResult?.cargos ?? [];
     return (
       <ScrollView
-        contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: insets.bottom + 40 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Resumo do edital */}
         {analyzeResult && (
           <View style={{
-            backgroundColor: colors.muted,
-            borderRadius: 14,
-            padding: 14,
-            borderWidth: 1,
-            borderColor: colors.border,
-            gap: 8,
+            borderRadius: 14, padding: 14, gap: 8,
+            backgroundColor: colors.card,
+            borderWidth: 1, borderColor: colors.border,
             marginBottom: 4,
           }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Building2 size={14} color={colors.primary} />
-              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, flex: 1 }}>
+              <View style={{
+                width: 32, height: 32, borderRadius: 10,
+                backgroundColor: `${colors.primary}12`,
+                alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Building2 size={15} color={colors.primary} strokeWidth={2} />
+              </View>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, flex: 1 }} numberOfLines={1}>
                 {analyzeResult.orgao || 'Órgão não identificado'}
               </Text>
             </View>
-            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-              {analyzeResult.concurso || 'Concurso'}
-            </Text>
-            {analyzeResult.banca ? (
+            {!!analyzeResult.concurso && (
+              <Text style={{ fontSize: 12, color: colors.mutedForeground, lineHeight: 17 }}>
+                {analyzeResult.concurso}
+              </Text>
+            )}
+            {!!analyzeResult.banca && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={{ fontSize: 11, color: colors.mutedForeground }}>Banca:</Text>
-                <Text style={{ fontSize: 11, fontWeight: '600', color: colors.foreground }}>
-                  {analyzeResult.banca}
-                </Text>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: colors.foreground }}>{analyzeResult.banca}</Text>
               </View>
-            ) : null}
+            )}
           </View>
         )}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.foreground, flex: 1 }}>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, flex: 1 }}>
             {cargos.length} {cargos.length === 1 ? 'cargo encontrado' : 'cargos encontrados'}
           </Text>
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-            Toque para selecionar
-          </Text>
+          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>Toque para selecionar</Text>
         </View>
 
         {cargos.map((c: CargoConcurso) => {
           const isSelected = selectedCargo === c.cargo;
           return (
-            <Pressable
+            <TouchableOpacity
               key={c.cargo}
               onPress={() => setSelectedCargo(c.cargo)}
-              style={({ pressed }) => ({
+              activeOpacity={0.8}
+              style={{
                 borderWidth: 1.5,
                 borderColor: isSelected ? colors.primary : colors.border,
                 borderRadius: 14,
                 padding: 14,
                 gap: 8,
-                backgroundColor: isSelected ? `${colors.primary}10` : colors.card,
-                opacity: pressed ? 0.88 : 1,
-              })}
+                backgroundColor: isSelected ? `${colors.primary}0D` : colors.card,
+              }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                {/* Avatar por inicial */}
                 <View style={{
                   width: 40, height: 40, borderRadius: 12,
-                  backgroundColor: isSelected ? colors.primary : `${colors.primary}18`,
+                  backgroundColor: isSelected ? colors.primary : `${colors.primary}15`,
                   alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <Text style={{
-                    fontSize: 16, fontWeight: '800',
-                    color: isSelected ? 'white' : colors.primary,
-                  }}>
+                  <Text style={{ fontSize: 16, fontWeight: '800', color: isSelected ? 'white' : colors.primary }}>
                     {cargoInitial(c.cargo)}
                   </Text>
                 </View>
@@ -661,130 +574,149 @@ export default function GerarPlanoScreen() {
                   <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }} numberOfLines={2}>
                     {c.cargo}
                   </Text>
-                  {c.escolaridade ? (
+                  {!!c.escolaridade && (
                     <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{c.escolaridade}</Text>
-                  ) : null}
+                  )}
                 </View>
 
                 {isSelected && <Check size={18} color={colors.primary} strokeWidth={2.5} />}
               </View>
 
               {(c.salario || c.vagas_total || c.carga_horaria) && (
-                <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 4, paddingLeft: 52 }}>
-                  {c.salario ? (
+                <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', paddingLeft: 52, marginTop: 2 }}>
+                  {!!c.salario && (
                     <Text style={{ fontSize: 12, color: '#16a34a', fontWeight: '700' }}>{c.salario}</Text>
-                  ) : null}
-                  {c.vagas_total ? (
+                  )}
+                  {!!c.vagas_total && (
                     <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{c.vagas_total} vagas</Text>
-                  ) : null}
-                  {c.carga_horaria ? (
+                  )}
+                  {!!c.carga_horaria && (
                     <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{c.carga_horaria}</Text>
-                  ) : null}
+                  )}
                 </View>
               )}
-            </Pressable>
+            </TouchableOpacity>
           );
         })}
 
-        {cargos.length === 0 ? (
-          <View style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
-            <AlertCircle size={40} color={colors.mutedForeground} style={{ opacity: 0.4 }} />
-            <Text style={{ fontSize: 14, color: colors.mutedForeground, textAlign: 'center' }}>
-              Nenhum cargo identificado. Tente outro edital.
+        {cargos.length === 0 && (
+          <View style={{ alignItems: 'center', paddingVertical: 40, gap: 12 }}>
+            <View style={{
+              width: 64, height: 64, borderRadius: 20,
+              backgroundColor: colors.muted,
+              alignItems: 'center', justifyContent: 'center',
+            }}>
+              <AlertCircle size={30} color={colors.mutedForeground} />
+            </View>
+            <Text style={{ fontSize: 14, color: colors.mutedForeground, textAlign: 'center', lineHeight: 20 }}>
+              Nenhum cargo identificado.{'\n'}Tente com outro edital.
             </Text>
           </View>
-        ) : null}
+        )}
 
-        {selectedCargo && cargos.length > 0 ? (
-          <Pressable
+        {selectedCargo && cargos.length > 0 && (
+          <TouchableOpacity
             onPress={startGenerate}
-            style={({ pressed }) => ({ borderRadius: 14, overflow: 'hidden', opacity: pressed ? 0.88 : 1, marginTop: 8 })}
+            activeOpacity={0.85}
+            style={{ borderRadius: 14, overflow: 'hidden', marginTop: 8 }}
           >
             <LinearGradient
               colors={GRAD}
               start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+              end={{ x: 1, y: 0 }}
               style={{
-                paddingVertical: 16,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
+                paddingVertical: 15,
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
               }}
             >
               <Brain size={18} color="white" strokeWidth={2} />
-              <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>
+              <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>
                 Gerar Plano de Estudos
               </Text>
             </LinearGradient>
-          </Pressable>
-        ) : null}
+          </TouchableOpacity>
+        )}
       </ScrollView>
     );
   };
 
+  // ── STEP 5: Concluído ────────────────────────────────────────────────────────
   const renderDone = () => (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 22 }}>
+    <ScrollView
+      contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 24 }}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Success icon */}
       <View style={{
         width: 88, height: 88, borderRadius: 44,
-        backgroundColor: 'rgba(22,163,74,0.14)',
+        backgroundColor: 'rgba(22,163,74,0.12)',
         alignItems: 'center', justifyContent: 'center',
-        borderWidth: 3, borderColor: 'rgba(22,163,74,0.22)',
+        borderWidth: 3, borderColor: 'rgba(22,163,74,0.2)',
       }}>
         <Check size={44} color="#16a34a" strokeWidth={2.5} />
       </View>
+
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontSize: 22, fontWeight: '800', color: colors.foreground }}>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: colors.foreground, textAlign: 'center', letterSpacing: -0.3 }}>
           Plano criado!
         </Text>
-        <Text style={{ fontSize: 14, color: colors.mutedForeground, textAlign: 'center', lineHeight: 20 }}>
-          Seu plano de estudos personalizado está pronto, com disciplinas, tópicos e
-          sugestão de carga horária. Comece a estudar agora mesmo.
+        <Text style={{ fontSize: 14, color: colors.mutedForeground, textAlign: 'center', lineHeight: 21 }}>
+          Seu plano de estudos personalizado está pronto,
+          com disciplinas, tópicos e carga horária sugerida.
         </Text>
       </View>
 
+      {/* KPIs */}
       <View style={{
-        flexDirection: 'row', gap: 24, paddingVertical: 16,
-        paddingHorizontal: 20, borderRadius: 14,
-        backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border,
+        flexDirection: 'row', gap: 0,
+        paddingVertical: 16, paddingHorizontal: 20,
+        borderRadius: 16, backgroundColor: colors.card,
+        borderWidth: 1, borderColor: colors.border,
+        width: '100%',
       }}>
-        <View style={{ alignItems: 'center', gap: 2 }}>
-          <BookOpen size={16} color={colors.primary} />
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>Plano</Text>
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>personalizado</Text>
-        </View>
-        <View style={{ alignItems: 'center', gap: 2 }}>
-          <Clock size={16} color={colors.primary} />
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>Carga</Text>
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>sugerida</Text>
-        </View>
-        <View style={{ alignItems: 'center', gap: 2 }}>
-          <Calendar size={16} color={colors.primary} />
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>Tópicos</Text>
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>organizados</Text>
-        </View>
+        {[
+          { icon: BookOpen, label: 'Plano',     sub: 'personalizado' },
+          { icon: Clock,    label: 'Carga',     sub: 'sugerida' },
+          { icon: Calendar, label: 'Tópicos',   sub: 'organizados' },
+        ].map((item, i) => {
+          const Icon = item.icon;
+          return (
+            <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4,
+              borderRightWidth: i < 2 ? 1 : 0, borderRightColor: colors.border,
+            }}>
+              <View style={{
+                width: 32, height: 32, borderRadius: 10,
+                backgroundColor: `${colors.primary}12`,
+                alignItems: 'center', justifyContent: 'center',
+              }}>
+                <Icon size={15} color={colors.primary} strokeWidth={2} />
+              </View>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>{item.label}</Text>
+              <Text style={{ fontSize: 11, color: colors.mutedForeground }}>{item.sub}</Text>
+            </View>
+          );
+        })}
       </View>
 
-      <Pressable
+      {/* CTA */}
+      <TouchableOpacity
         onPress={() => router.replace(`/plano-estudos/${planId}` as any)}
-        style={({ pressed }) => ({ borderRadius: 14, overflow: 'hidden', opacity: pressed ? 0.88 : 1, width: '100%' })}
+        activeOpacity={0.85}
+        style={{ borderRadius: 14, overflow: 'hidden', width: '100%' }}
       >
         <LinearGradient
           colors={GRAD}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          end={{ x: 1, y: 0 }}
           style={{
-            paddingVertical: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
+            paddingVertical: 15,
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
           }}
         >
-          <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>Ver Plano de Estudos</Text>
+          <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Ver Plano de Estudos</Text>
           <ChevronRight size={18} color="white" strokeWidth={2.5} />
         </LinearGradient>
-      </Pressable>
+      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={() => router.replace('/plano-estudos' as any)}
@@ -795,23 +727,22 @@ export default function GerarPlanoScreen() {
           Voltar para meus planos
         </Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 
+  // ── Erro ────────────────────────────────────────────────────────────────────
   const renderError = () => (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 20 }}>
       <View style={{
         width: 80, height: 80, borderRadius: 40,
-        backgroundColor: 'rgba(239,68,68,0.12)',
+        backgroundColor: 'rgba(239,68,68,0.10)',
         alignItems: 'center', justifyContent: 'center',
         borderWidth: 2, borderColor: 'rgba(239,68,68,0.18)',
       }}>
         <AlertCircle size={40} color="#dc2626" strokeWidth={2} />
       </View>
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.foreground }}>
-          Ocorreu um erro
-        </Text>
+        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.foreground }}>Ocorreu um erro</Text>
         <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center', lineHeight: 20 }}>
           {error || 'Tente novamente.'}
         </Text>
@@ -819,23 +750,26 @@ export default function GerarPlanoScreen() {
       <TouchableOpacity
         onPress={reset}
         activeOpacity={0.8}
-        style={{
-          backgroundColor: colors.primary,
-          borderRadius: 14,
-          paddingVertical: 14,
-          paddingHorizontal: 32,
-        }}
+        style={{ borderRadius: 14, overflow: 'hidden' }}
       >
-        <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Tentar novamente</Text>
+        <LinearGradient
+          colors={GRAD}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={{ paddingVertical: 14, paddingHorizontal: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Tentar novamente</Text>
+        </LinearGradient>
       </TouchableOpacity>
     </View>
   );
 
-  const currentMeta = STEP_META[step as Exclude<Step, 'error'>];
+  const subtitle = STEP_SUBTITLE[step as Exclude<Step, 'error'>] ?? '';
+  const stepIndex = STEP_INDEX[step as Exclude<Step, 'error'>] ?? 1;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* Header */}
+      {/* ── Header ── */}
       <LinearGradient
         colors={GRAD}
         start={{ x: 0.16, y: 1 }}
@@ -864,34 +798,32 @@ export default function GerarPlanoScreen() {
           />
 
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
-              Gerar Plano de Estudos
+            <Text style={{ fontSize: 17, fontWeight: '800', color: 'white', letterSpacing: -0.3 }} numberOfLines={1}>
+              Gerar Plano de Estudos com IA
             </Text>
-            {currentMeta && (
-              <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', fontWeight: '600' }}>
-                Etapa {currentMeta.index} de {currentMeta.total} · {currentMeta.label}
+            {subtitle ? (
+              <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', fontWeight: '500' }} numberOfLines={1}>
+                {subtitle}
               </Text>
-            )}
+            ) : null}
           </View>
         </View>
 
-        {/* Step indicator dots */}
-        {currentMeta && step !== 'error' && (
-          <View style={{ flexDirection: 'row', gap: 6, marginTop: 14 }}>
+        {/* Progress bar — 3 segmentos */}
+        {step !== 'error' && (
+          <View style={{ flexDirection: 'row', gap: 5, marginTop: 14 }}>
             {[1, 2, 3].map((i) => {
-              const active = i === currentMeta.index;
-              const done = i < currentMeta.index;
+              const active = i === stepIndex;
+              const done   = i < stepIndex;
               return (
                 <View
                   key={i}
                   style={{
-                    flex: 1,
-                    height: 4,
-                    borderRadius: 2,
+                    flex: 1, height: 3, borderRadius: 2,
                     backgroundColor: active
                       ? 'rgba(255,255,255,0.95)'
                       : done
-                        ? 'rgba(255,255,255,0.55)'
+                        ? 'rgba(255,255,255,0.5)'
                         : 'rgba(255,255,255,0.18)',
                   }}
                 />
@@ -901,14 +833,14 @@ export default function GerarPlanoScreen() {
         )}
       </LinearGradient>
 
-      {/* Content */}
+      {/* ── Content ── */}
       <View style={{ flex: 1 }}>
-        {step === 'upload'         && renderUpload()}
-        {step === 'analyzing'      && renderProgress('Analisando o edital com IA...')}
-        {step === 'select_cargo'   && renderSelectCargo()}
-        {step === 'generating'     && renderProgress('Gerando plano personalizado...')}
-        {step === 'done'           && renderDone()}
-        {step === 'error'          && renderError()}
+        {step === 'upload'       && renderUpload()}
+        {step === 'analyzing'    && renderProgress('Analisando o edital com IA...')}
+        {step === 'select_cargo' && renderSelectCargo()}
+        {step === 'generating'   && renderProgress('Gerando plano personalizado...')}
+        {step === 'done'         && renderDone()}
+        {step === 'error'        && renderError()}
       </View>
     </View>
   );
