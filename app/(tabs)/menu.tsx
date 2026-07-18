@@ -289,7 +289,7 @@ export default function MenuScreen() {
             Icon: HelpCircle,
             iconBg: 'rgba(14,165,233,0.14)',
             iconColor: '#0284c7',
-            onPress: () => {},
+            onPress: () => router.push('/ajuda'),
             rightType: 'chevron',
           },
           {
