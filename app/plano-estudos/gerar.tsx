@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
 import {
   ArrowLeft, FileText, Upload, Check, ChevronRight, AlertCircle, Brain, X,
   Sparkles, Building2, Calendar, Clock, BookOpen, XCircle, CheckCircle2,
@@ -842,7 +843,8 @@ export default function GerarPlanoScreen() {
         style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable
+          <BackButton
+            variant="gradient"
             onPress={() => {
               if (step === 'analyzing' || step === 'generating') {
                 Alert.alert(
@@ -857,16 +859,7 @@ export default function GerarPlanoScreen() {
                 router.back();
               }
             }}
-            style={({ pressed }) => ({
-              width: 38, height: 38, borderRadius: 11,
-              backgroundColor: 'rgba(255,255,255,0.14)',
-              borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-              alignItems: 'center', justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <ArrowLeft size={18} color="white" />
-          </Pressable>
+          />
 
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>

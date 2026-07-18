@@ -10,6 +10,7 @@ import {
 } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
 
 const GRAD_DEEP = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 
@@ -254,14 +255,9 @@ export default function TermosDeUsoScreen() {
         end={{ x: 0.84, y: 0 }}
         style={{ paddingTop: insets.top + 16, paddingBottom: 24, paddingHorizontal: 20 }}
       >
-        <TouchableOpacity
-          onPress={() => router.back()}
-          activeOpacity={0.8}
-          hitSlop={8}
-          style={{ marginBottom: 16, alignSelf: 'flex-start' }}
-        >
-          <ChevronLeft size={24} color="rgba(255,255,255,0.85)" />
-        </TouchableOpacity>
+        <View style={{ marginBottom: 16 }}>
+          <BackButton variant="gradient" />
+        </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{

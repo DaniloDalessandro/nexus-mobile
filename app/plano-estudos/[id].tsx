@@ -11,7 +11,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  ChevronLeft,
   Check,
   Clock,
   BookOpen,
@@ -25,6 +24,7 @@ import {
   Brain,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
 import { StudyPlanAPI } from '@/api/studyPlan';
 import { StudyPlanDiscipline, StudyPlanTopic } from '@/types/studyPlan';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -275,9 +275,9 @@ export default function PlanoEstudosDetailScreen() {
           end={{ x: 0.7, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 80 }}
         >
-          <Pressable onPress={() => router.back()} style={{ marginBottom: 16 }}>
-            <ChevronLeft size={28} color="#fff" />
-          </Pressable>
+          <View style={{ marginBottom: 16 }}>
+            <BackButton variant="gradient" />
+          </View>
         </LinearGradient>
         <View style={{ padding: 20, gap: 12 }}>
           {[1, 2, 3].map((i) => (
@@ -322,20 +322,7 @@ export default function PlanoEstudosDetailScreen() {
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-            <Pressable
-              onPress={() => router.back()}
-              style={({ pressed }) => ({
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                backgroundColor: 'rgba(255,255,255,0.15)',
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: pressed ? 0.8 : 1,
-              })}
-            >
-              <ChevronLeft size={22} color="#fff" />
-            </Pressable>
+            <BackButton variant="gradient" />
             <Pressable
               onPress={handleDelete}
               style={({ pressed }) => ({

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, Check, X } from 'lucide-react-native';
+import { Check, X } from 'lucide-react-native';
+import { BackButton } from '@/components/layout/BackButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, Pattern, Rect, Line } from 'react-native-svg';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -40,9 +41,7 @@ export default function GabaritoScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable onPress={() => router.back()} style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-            </Pressable>
+            <BackButton variant="gradient" />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
@@ -57,9 +56,7 @@ export default function GabaritoScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable onPress={() => router.back()} style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-            </Pressable>
+            <BackButton variant="gradient" />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
@@ -79,9 +76,7 @@ export default function GabaritoScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Pressable onPress={() => router.back()} style={{ width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
-              <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-            </Pressable>
+            <BackButton variant="gradient" />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
@@ -131,18 +126,7 @@ export default function GabaritoScreen() {
 
         {/* Back + title */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              width: 38, height: 38, borderRadius: 11,
-              borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-              backgroundColor: 'rgba(255,255,255,0.12)',
-              alignItems: 'center', justifyContent: 'center',
-              opacity: pressed ? 0.8 : 1, flexShrink: 0,
-            })}
-          >
-            <ChevronLeft size={18} color="#fff" strokeWidth={2.2} />
-          </Pressable>
+          <BackButton variant="gradient" />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: -0.01 }} numberOfLines={1}>
               Gabarito

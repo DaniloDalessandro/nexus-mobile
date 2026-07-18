@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ParticipationAPI } from '@/api/participation';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
 import { SimuladosAPI } from '@/api/simulados';
 
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
@@ -214,18 +215,7 @@ export default function FeedbackScreen() {
       style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 12, flexShrink: 0 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => ({
-            width: 34, height: 34, borderRadius: 10,
-            borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-            backgroundColor: 'rgba(255,255,255,0.12)',
-            alignItems: 'center', justifyContent: 'center',
-            opacity: pressed ? 0.8 : 1, flexShrink: 0,
-          })}
-        >
-          <ArrowLeft size={17} color="#fff" strokeWidth={2.2} />
-        </Pressable>
+        <BackButton variant="gradient" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={{ fontSize: 14, fontWeight: '800', color: '#fff' }}>Análise do Prof. Nexus</Text>
