@@ -1,65 +1,116 @@
-import { View, Text, Pressable } from 'react-native';
-import { MoreVertical, Clock, Calendar, TrendingUp, Play, Briefcase, RotateCw } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import {
+  MoreVertical, Play, Globe, Lock,
+  BookOpen, BookmarkCheck,
+} from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { formatDate } from '@/utils/date';
-import { formatPercent } from '@/utils/format';
 import { MyQuiz } from '@/types/quiz';
-import React from 'react';
 
-// gradient-brand: 135deg purple → magenta → pink
-const GRAD_BRAND = ['#7b52f5', '#c825d0', '#e83890'] as const;
+const GRAD_BRAND = ['hsl(260,100%,65%)', 'hsl(280,100%,55%)', 'hsl(320,100%,60%)'] as const;
+
+function isQuizActive(quiz: MyQuiz) {
+  if (!quiz.is_active) return false;
+  const now = Date.now();
+  const s = quiz.start_date ? new Date(quiz.start_date).getTime() : null;
+  const e = quiz.end_date   ? new Date(quiz.end_date).getTime()   : null;
+  if (s && now < s) return false;
+  if (e && now > e) return false;
+  return true;
+}
+
+function cleanTitle(title: string) {
+  return title
+    .replace(/\s*[-–—]?\s*Edital\b.*?[\d]+\/[\d]+.*/i, '')
+    .replace(/\s*[-–—]+\s*$/, '')
+    .trim();
+}
 
 interface QuizCardProps {
   quiz: MyQuiz;
-  compact?: boolean;
   onPress?: () => void;
   onParticipate?: () => void;
   onMenuPress?: () => void;
   action?: React.ReactNode;
 }
 
-export function QuizCard({ quiz, compact, onPress, onParticipate, onMenuPress, action }: QuizCardProps) {
-  const { colors } = useColorScheme();
-  const accentColor = quiz.nature_color ?? colors.primary;
-  const pct = quiz.my_last_participation?.percentage ?? null;
+type Tab = 'info' | 'regras' | 'disciplinas';
+
+export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: QuizCardProps) {
+  const { colors, isDark } = useColorScheme();
+  const [tab, setTab] = useState<Tab>('info');
+
+  const active    = isQuizActive(quiz);
+  const published = quiz.status === 'published';
+  const isOwner   = quiz.origin === 'mine';
+  const pct       = quiz.my_last_participation?.percentage ?? null;
+  const title     = cleanTitle(quiz.title);
+
+  // Accent bar
+  const accentColors: [string, string] =
+    active && published ? ['#4338ca', '#a855f7'] :
+    quiz.status === 'draft' ? ['#f59e0b', '#fbbf24'] :
+    [colors.border, colors.border];
+
+  // Score color
   const scoreColor =
-    pct === null ? null
-    : pct >= 70 ? colors.success
-    : pct >= 50 ? colors.warning
-    : colors.destructive;
+    pct === null        ? null :
+    pct >= 70           ? '#16a34a' :
+    pct >= 50           ? '#ca8a04' :
+                          '#dc2626';
 
-  const ctaLabel = pct !== null ? 'Continuar' : 'Participar';
-  const showStartBtn = !action;
-  const isIncorporated = quiz.origin === 'incorporated';
-
-  // Remaining attempts
-  const remainingAttempts =
-    quiz.allowed_attempts !== null && quiz.allowed_attempts > 0
-      ? quiz.allowed_attempts - quiz.my_attempts_used
-      : null;
-
-  // Info pills — only when not compact
-  const showInfoPills = !compact;
-
-  const InfoPill = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string }) => (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingVertical: 4,
-        paddingHorizontal: 8,
-        borderRadius: 8,
-        backgroundColor: colors.muted,
-      }}
-    >
-      <Icon size={11} color={colors.mutedForeground} />
-      <Text style={{ fontSize: 10, color: colors.mutedForeground, fontWeight: '600' }} numberOfLines={1}>
-        {value}
-      </Text>
+  // Pill helper
+  const Pill = ({
+    bg, border, textColor, label, Icon,
+  }: {
+    bg: string; border: string; textColor: string; label: string; Icon?: React.ElementType;
+  }) => (
+    <View style={{
+      flexDirection: 'row', alignItems: 'center', gap: 3,
+      paddingHorizontal: 8, paddingVertical: 3,
+      borderRadius: 99, backgroundColor: bg, borderWidth: 1, borderColor: border,
+    }}>
+      {Icon && <Icon size={10} color={textColor} />}
+      <Text style={{ fontSize: 10, fontWeight: '700', color: textColor }}>{label}</Text>
     </View>
   );
+
+  // Stat cell
+  const Stat = ({ label, value }: { label: string; value: string | React.ReactNode }) => (
+    <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+      <Text style={{
+        fontSize: 9, fontWeight: '600', color: colors.mutedForeground,
+        textTransform: 'uppercase', letterSpacing: 0.6,
+      }}>
+        {label}
+      </Text>
+      {typeof value === 'string'
+        ? <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>{value}</Text>
+        : value}
+    </View>
+  );
+
+  // Tab label
+  const disciplines = quiz.disciplines ?? [];
+
+  const TAB_LABELS: Record<Tab, string> = {
+    info: 'Informações',
+    regras: 'Regras',
+    disciplinas: `Disciplinas${disciplines.length > 0 ? ` · ${disciplines.length}` : ''}`,
+  };
+
+  const terminoText = quiz.is_indeterminate
+    ? '∞ Sem prazo'
+    : quiz.end_date
+      ? formatDate(quiz.end_date)
+      : '—';
+  const terminoColor = !quiz.is_indeterminate && !active && published
+    ? '#dc2626'
+    : quiz.is_indeterminate
+      ? '#2563eb'
+      : colors.foreground;
 
   return (
     <View style={{
@@ -68,195 +119,244 @@ export function QuizCard({ quiz, compact, onPress, onParticipate, onMenuPress, a
       borderWidth: 1,
       borderColor: colors.border,
       overflow: 'hidden',
-      shadowColor: 'hsl(280, 60%, 40%)',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.12,
-      shadowRadius: 16,
-      elevation: 3,
-      position: 'relative',
+      elevation: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.07,
+      shadowRadius: 8,
     }}>
-      {/* Left accent border — only for incorporated quizzes */}
-      {isIncorporated && (
-        <LinearGradient
-          colors={GRAD_BRAND}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 4,
-            zIndex: 1,
-          }}
-        />
-      )}
+      {/* ── Accent bar ── */}
+      <LinearGradient
+        colors={accentColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ height: 4 }}
+      />
 
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="link"
-        accessibilityLabel={`Abrir simulado ${quiz.title}`}
-        style={({ pressed }) => ({
-          opacity: pressed ? 0.88 : 1,
-        })}
-      >
-        <View style={{ padding: 15 }}>
-          {/* Header: badges + menu */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 9 }}>
-            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', flex: 1 }}>
-              {quiz.nature_name && (
-                <View style={{
-                  backgroundColor: 'hsl(240, 60%, 95%)',
-                  paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99,
-                }}>
-                  <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
-                    {quiz.nature_name}
-                  </Text>
-                </View>
-              )}
-              {quiz.banca_sigla && (
-                <View style={{
-                  backgroundColor: `${colors.primary}18`,
-                  paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99,
-                }}>
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: colors.primary }}>
-                    {quiz.banca_sigla}
-                  </Text>
-                </View>
-              )}
-              {quiz.origin === 'mine' && (
-                <View style={{
-                  paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99,
-                  backgroundColor: 'rgba(22,163,74,0.12)',
-                }}>
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: '#16a34a' }}>Meu</Text>
-                </View>
-              )}
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-              <View style={{
-                backgroundColor: 'hsl(240, 20%, 96%)',
-                paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99,
-              }}>
-                <Text style={{ fontSize: 10, fontWeight: '700', color: colors.mutedForeground }}>
-                  {quiz.question_count}Q
-                </Text>
-              </View>
-              {onMenuPress && (
-                <Pressable
-                  onPress={onMenuPress}
-                  accessibilityRole="button"
-                  accessibilityLabel="Mais opções"
-                  style={({ pressed }) => ({
-                    width: 28, height: 28, borderRadius: 8,
-                    backgroundColor: pressed ? 'hsl(240, 20%, 94%)' : 'transparent',
-                    alignItems: 'center', justifyContent: 'center',
-                  })}
-                  hitSlop={8}
-                >
-                  <MoreVertical size={16} color={colors.mutedForeground} />
-                </Pressable>
-              )}
-            </View>
-          </View>
-
-          {/* Title */}
-          <Text
-            style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 19 }}
-            numberOfLines={2}
-          >
-            {quiz.title}
+      {/* ── Header: title + cargo | status + menu ── */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10 }}>
+        {/* Title + cargo — tappable for navigation */}
+        <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground, lineHeight: 18 }} numberOfLines={2}>
+            {title}
           </Text>
-
-          {/* Cargo */}
-          {!compact && !!quiz.cargo && (
-            <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }} numberOfLines={1}>
-              {quiz.cargo}{quiz.orgao ? ` · ${quiz.orgao}` : ''}
+          {!!quiz.cargo && (
+            <Text style={{ fontSize: 11, color: colors.mutedForeground }} numberOfLines={1}>
+              {quiz.cargo}
             </Text>
           )}
+        </TouchableOpacity>
 
-          {/* Info pills row — Início, Término, Cargo, Tentativas */}
-          {showInfoPills && (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
-              <InfoPill
-                icon={Calendar}
-                label="Início"
-                value={quiz.start_date ? formatDate(quiz.start_date) : '—'}
-              />
-              <InfoPill
-                icon={Calendar}
-                label="Término"
-                value={quiz.is_indeterminate ? 'Indeterminado' : quiz.end_date ? formatDate(quiz.end_date) : '—'}
-              />
-              {!!quiz.cargo && (
-                <InfoPill
-                  icon={Briefcase}
-                  label="Cargo"
-                  value={quiz.cargo}
+        {/* Status pill + menu */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0, marginTop: -2 }}>
+          {quiz.status === 'draft' && (
+            <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: isDark ? 'rgba(245,158,11,0.15)' : '#fef3c7', borderWidth: 1, borderColor: isDark ? 'rgba(245,158,11,0.3)' : '#fde68a' }}>
+              <Text style={{ fontSize: 9, fontWeight: '700', color: isDark ? '#fbbf24' : '#b45309' }}>Rascunho</Text>
+            </View>
+          )}
+          {published && !active && (
+            <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border }}>
+              <Text style={{ fontSize: 9, fontWeight: '700', color: colors.mutedForeground }}>Encerrado</Text>
+            </View>
+          )}
+          {onMenuPress && (
+            <TouchableOpacity
+              onPress={onMenuPress}
+              hitSlop={8}
+              style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <MoreVertical size={16} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+
+      {/* ── Divider ── */}
+      <View style={{ marginHorizontal: 14, height: 1, backgroundColor: colors.border, opacity: 0.4 }} />
+
+      {/* ── Tabs ── */}
+      <View style={{ paddingHorizontal: 14, paddingTop: 10 }}>
+        {/* Switcher */}
+        <View style={{ flexDirection: 'row', backgroundColor: colors.muted, borderRadius: 8, padding: 2 }}>
+          {(['info', 'regras', 'disciplinas'] as Tab[]).map((t) => (
+            <TouchableOpacity
+              key={t}
+              onPress={() => setTab(t)}
+              activeOpacity={0.75}
+              style={{
+                flex: 1,
+                paddingVertical: 5,
+                borderRadius: 6,
+                alignItems: 'center',
+                backgroundColor: tab === t ? colors.card : 'transparent',
+                elevation: tab === t ? 1 : 0,
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: tab === t ? 0.06 : 0,
+                shadowRadius: 2,
+              }}
+            >
+              <Text style={{ fontSize: 10, fontWeight: '600', color: tab === t ? colors.foreground : colors.mutedForeground }}>
+                {TAB_LABELS[t]}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Tab content — fixed height so card doesn't jump */}
+        <View style={{ height: 84, justifyContent: 'center' }}>
+          {tab === 'info' && (
+            <View style={{ gap: 10 }}>
+              <View style={{ flexDirection: 'row' }}>
+                <Stat label="Tipo" value={quiz.nature_name || '—'} />
+                <Stat label="Questões" value={String(quiz.question_count)} />
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <Stat label="Início" value={quiz.start_date ? formatDate(quiz.start_date) : '—'} />
+                <Stat
+                  label="Término"
+                  value={
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: terminoColor }}>
+                      {terminoText}
+                    </Text>
+                  }
                 />
-              )}
-              <InfoPill
-                icon={RotateCw}
+              </View>
+            </View>
+          )}
+
+          {tab === 'regras' && (
+            <View style={{ flexDirection: 'row' }}>
+              <Stat label="Banca" value={quiz.banca_sigla || '—'} />
+              <Stat label="Pontuação" value={quiz.scoring_mode === 'negative' ? 'Negativa' : 'Padrão'} />
+              <Stat
                 label="Tentativas"
-                value={quiz.allowed_attempts === null ? '∞' : `${quiz.allowed_attempts}`}
+                value={
+                  quiz.allowed_attempts == null
+                    ? '∞ Ilimit.'
+                    : `${quiz.my_attempts_used}/${quiz.allowed_attempts}`
+                }
               />
             </View>
           )}
 
-          {/* Meta row */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 13 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
-              {scoreColor && pct !== null ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <TrendingUp size={12} color={scoreColor} />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: scoreColor }}>
-                    {formatPercent(pct)}
-                  </Text>
-                </View>
-              ) : remainingAttempts !== null ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Clock size={12} color={colors.warning} />
-                  <Text style={{ fontSize: 12, color: colors.warning, fontWeight: '600' }} numberOfLines={1}>
-                    {remainingAttempts} tentativa{remainingAttempts !== 1 ? 's' : ''} restante{remainingAttempts !== 1 ? 's' : ''}
-                  </Text>
-                </View>
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Calendar size={12} color={colors.mutedForeground} />
-                  <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: '500' }} numberOfLines={1}>
-                    {quiz.is_indeterminate ? 'Sem prazo' : quiz.end_date ? `Até ${formatDate(quiz.end_date)}` : '—'}
-                  </Text>
-                </View>
-              )}
-            </View>
-
-            {action ? action : showStartBtn ? (
-              <Pressable
-                onPress={onParticipate ?? onPress}
-                accessibilityRole="button"
-                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
-              >
-                <LinearGradient
-                  colors={GRAD_BRAND}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{
-                    height: 36,
-                    paddingHorizontal: 16,
-                    borderRadius: 11,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <Play size={13} color="#fff" fill="#fff" strokeWidth={0} />
-                  <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{ctaLabel}</Text>
-                </LinearGradient>
-              </Pressable>
-            ) : null}
-          </View>
+          {tab === 'disciplinas' && (
+            disciplines.length === 0 ? (
+              <Text style={{ fontSize: 11, color: colors.mutedForeground, textAlign: 'center' }}>
+                Nenhuma disciplina cadastrada
+              </Text>
+            ) : (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+                {disciplines.map((d) => (
+                  <View
+                    key={d.discipline_id}
+                    style={{
+                      paddingHorizontal: 8, paddingVertical: 3,
+                      borderRadius: 99, backgroundColor: colors.muted,
+                      borderWidth: 1, borderColor: colors.border,
+                    }}
+                  >
+                    <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
+                      {d.discipline_name}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )
+          )}
         </View>
-      </Pressable>
+      </View>
+
+      {/* ── Divider ── */}
+      <View style={{ marginHorizontal: 14, height: 1, backgroundColor: colors.border, opacity: 0.4 }} />
+
+      {/* ── Origin + Visibility + score badge ── */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, paddingVertical: 9 }}>
+        {isOwner ? (
+          <Pill
+            bg={isDark ? 'rgba(22,163,74,0.15)' : '#dcfce7'}
+            border={isDark ? 'rgba(22,163,74,0.3)' : '#86efac'}
+            textColor="#16a34a"
+            label="Criador"
+            Icon={BookOpen}
+          />
+        ) : (
+          <Pill
+            bg={isDark ? 'rgba(124,58,237,0.15)' : '#ede9fe'}
+            border={isDark ? 'rgba(124,58,237,0.3)' : '#c4b5fd'}
+            textColor="#7c3aed"
+            label="Convidado"
+            Icon={BookmarkCheck}
+          />
+        )}
+
+        {quiz.visibility === 'public' ? (
+          <Pill
+            bg={isDark ? 'rgba(29,78,216,0.15)' : '#dbeafe'}
+            border={isDark ? 'rgba(29,78,216,0.3)' : '#93c5fd'}
+            textColor={isDark ? '#60a5fa' : '#1d4ed8'}
+            label="Público"
+            Icon={Globe}
+          />
+        ) : (
+          <Pill
+            bg={colors.muted}
+            border={colors.border}
+            textColor={colors.mutedForeground}
+            label="Privado"
+            Icon={Lock}
+          />
+        )}
+
+        {/* Score badge — shown when user has participated */}
+        {pct !== null && scoreColor && (
+          <View style={{ marginLeft: 'auto' }}>
+            <Pill
+              bg={
+                pct >= 70 ? (isDark ? 'rgba(22,163,74,0.15)' : '#dcfce7') :
+                pct >= 50 ? (isDark ? 'rgba(202,138,4,0.15)'  : '#fef9c3') :
+                            (isDark ? 'rgba(220,38,38,0.15)'  : '#fee2e2')
+              }
+              border={
+                pct >= 70 ? (isDark ? 'rgba(22,163,74,0.3)' : '#86efac') :
+                pct >= 50 ? (isDark ? 'rgba(202,138,4,0.3)'  : '#fde047') :
+                            (isDark ? 'rgba(220,38,38,0.3)'  : '#fca5a5')
+              }
+              textColor={scoreColor}
+              label={`${pct.toFixed(0)}%`}
+            />
+          </View>
+        )}
+      </View>
+
+      {/* ── CTA Footer ── */}
+      <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
+        {action ?? (
+          <TouchableOpacity
+            onPress={active ? (onParticipate ?? onPress) : undefined}
+            disabled={!active}
+            activeOpacity={0.85}
+            style={{ borderRadius: 10, overflow: 'hidden' }}
+          >
+            <LinearGradient
+              colors={active ? GRAD_BRAND : ([colors.muted, colors.muted] as [string, string])}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={{ height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            >
+              <Play
+                size={13}
+                color={active ? '#fff' : colors.mutedForeground}
+                fill={active ? '#fff' : colors.mutedForeground}
+                strokeWidth={0}
+              />
+              <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : colors.mutedForeground }}>
+                {!active ? 'Encerrado' : pct !== null ? 'Continuar' : 'Participar'}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
