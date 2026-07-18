@@ -780,15 +780,27 @@ export default function AjudaScreen() {
         end={{ x: 0.84, y: 0 }}
         style={{ paddingTop: insets.top + 16, paddingBottom: 24, paddingHorizontal: 20 }}
       >
-        {/* Back button */}
-        <TouchableOpacity
-          onPress={() => router.back()}
-          activeOpacity={0.8}
-          hitSlop={8}
-          style={{ marginBottom: 16, alignSelf: 'flex-start' }}
-        >
-          <ChevronLeft size={24} color="rgba(255,255,255,0.85)" />
-        </TouchableOpacity>
+        {/* Back button — alinhado ao centro do ícone do título */}
+        <View style={{
+          marginBottom: 16,
+          width: 50,
+          alignItems: 'center',
+        }}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            activeOpacity={0.8}
+            hitSlop={8}
+            style={{
+              width: 50,
+              height: 50,
+              borderRadius: 16,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <ChevronLeft size={24} color="rgba(255,255,255,0.85)" />
+          </TouchableOpacity>
+        </View>
 
         {/* Title */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
