@@ -803,15 +803,6 @@ export default function AjudaScreen() {
             <ChevronLeft size={20} color="rgba(255,255,255,0.92)" strokeWidth={2.4} />
           </TouchableOpacity>
 
-          <View style={{
-            width: 50, height: 50, borderRadius: 16,
-            backgroundColor: 'rgba(255,255,255,0.18)',
-            alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0,
-          }}>
-            <HelpCircle size={26} color="#fff" />
-          </View>
-
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.3 }}>
               Central de Ajuda
