@@ -240,7 +240,7 @@ export default function MenuScreen() {
             Icon: Shield,
             iconBg: 'rgba(239,68,68,0.12)',
             iconColor: '#dc2626',
-            onPress: () => {},
+            onPress: () => router.push('/privacidade-seguranca'),
             rightType: 'chevron',
           },
         ],
