@@ -276,7 +276,7 @@ export default function PlanoEstudosDetailScreen() {
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 80 }}
         >
           <View style={{ marginBottom: 16 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref="/plano-estudos" />
           </View>
         </LinearGradient>
         <View style={{ padding: 20, gap: 12 }}>
@@ -322,7 +322,7 @@ export default function PlanoEstudosDetailScreen() {
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref="/plano-estudos" />
             <Pressable
               onPress={handleDelete}
               style={({ pressed }) => ({

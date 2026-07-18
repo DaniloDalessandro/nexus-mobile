@@ -1,8 +1,8 @@
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Trophy, Users, Crown } from 'lucide-react-native';
-import { BackButton } from '@/components/layout/BackButton';
+import { BackButton, goBackSafe } from '@/components/layout/BackButton';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Avatar } from '@/components/ui/Avatar';
 import { RankingSkeleton } from '@/components/ui/Skeletons';
@@ -38,7 +38,7 @@ export default function RankingScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref="/(tabs)/simulados" />
             <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>Ranking</Text>
           </View>
         </LinearGradient>
@@ -53,11 +53,11 @@ export default function RankingScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref="/(tabs)/simulados" />
             <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>Ranking</Text>
           </View>
         </LinearGradient>
-        <EmptyState title="Erro" description={(error as Error).message} actionLabel="Voltar" onAction={() => router.back()} />
+        <EmptyState title="Erro" description={(error as Error).message} actionLabel="Voltar" onAction={() => goBackSafe('/(tabs)/simulados')} />
       </View>
     );
   }
@@ -89,7 +89,7 @@ export default function RankingScreen() {
           pointerEvents="none"
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <BackButton variant="gradient" />
+          <BackButton variant="gradient" fallbackHref="/(tabs)/simulados" />
           <View style={{ flex: 1 }}>
             {rankingData?.quiz?.title && (
               <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11 }} numberOfLines={1}>

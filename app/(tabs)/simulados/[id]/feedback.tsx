@@ -6,7 +6,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
   ArrowLeft, ArrowRight,
@@ -18,7 +18,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ParticipationAPI } from '@/api/participation';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BackButton } from '@/components/layout/BackButton';
+import { BackButton, goBackSafe } from '@/components/layout/BackButton';
 import { SimuladosAPI } from '@/api/simulados';
 
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
@@ -215,7 +215,7 @@ export default function FeedbackScreen() {
       style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 12, flexShrink: 0 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <BackButton variant="gradient" />
+        <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text style={{ fontSize: 14, fontWeight: '800', color: '#fff' }}>Análise do Prof. Nexus</Text>
@@ -249,7 +249,7 @@ export default function FeedbackScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         {header}
-        <EmptyState title="Erro" description={(error as Error).message} actionLabel="Voltar" onAction={() => router.back()} />
+        <EmptyState title="Erro" description={(error as Error).message} actionLabel="Voltar" onAction={() => goBackSafe(`/simulados/${id}/informacoes`)} />
       </View>
     );
   }

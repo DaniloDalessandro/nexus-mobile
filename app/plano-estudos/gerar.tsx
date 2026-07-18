@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BackButton } from '@/components/layout/BackButton';
+import { BackButton, goBackSafe } from '@/components/layout/BackButton';
 import {
   ArrowLeft, FileText, Upload, Check, ChevronRight, AlertCircle, Brain, X,
   Sparkles, Building2, Calendar, Clock, BookOpen, XCircle, CheckCircle2,
@@ -845,18 +845,20 @@ export default function GerarPlanoScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton
             variant="gradient"
+            fallbackHref="/plano-estudos"
             onPress={() => {
+              const goBack = () => goBackSafe('/plano-estudos');
               if (step === 'analyzing' || step === 'generating') {
                 Alert.alert(
                   'Cancelar processo?',
                   'A análise/geração em andamento será interrompida.',
                   [
                     { text: 'Continuar', style: 'cancel' },
-                    { text: 'Cancelar', style: 'destructive', onPress: () => { stopPolling(); router.back(); } },
+                    { text: 'Cancelar', style: 'destructive', onPress: () => { stopPolling(); goBack(); } },
                   ],
                 );
               } else {
-                router.back();
+                goBack();
               }
             }}
           />

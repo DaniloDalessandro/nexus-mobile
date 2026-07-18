@@ -41,7 +41,7 @@ export default function GabaritoScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
@@ -56,7 +56,7 @@ export default function GabaritoScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
@@ -76,7 +76,7 @@ export default function GabaritoScreen() {
         <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BackButton variant="gradient" />
+            <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
@@ -126,7 +126,7 @@ export default function GabaritoScreen() {
 
         {/* Back + title */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <BackButton variant="gradient" />
+          <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: -0.01 }} numberOfLines={1}>
               Gabarito

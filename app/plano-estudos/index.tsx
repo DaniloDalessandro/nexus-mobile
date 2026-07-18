@@ -208,7 +208,7 @@ export default function PlanoEstudosListScreen() {
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <BackButton variant="gradient" />
+          <BackButton variant="gradient" fallbackHref="/(tabs)" />
           <View style={{ flex: 1, marginLeft: 12, gap: 2 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
               Plano de Estudos

@@ -57,7 +57,7 @@ export default function ResetPasswordScreen() {
     >
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }}>
         <View style={{ alignSelf: 'flex-start' }}>
-          <BackButton variant="light" />
+          <BackButton variant="light" fallbackHref="/(auth)/login" />
         </View>
       </View>
       <ScrollView
