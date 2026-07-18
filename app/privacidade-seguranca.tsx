@@ -80,7 +80,7 @@ export default function PrivacidadeSegurancaScreen() {
       ],
       cta: {
         label: 'Trocar minha senha',
-        onPress: () => router.push('/(tabs)/perfil/trocar-senha'),
+        onPress: () => router.push('/trocar-senha'),
       },
     },
     {
