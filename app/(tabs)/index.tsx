@@ -442,7 +442,6 @@ export default function DashboardScreen() {
                 <QuizCard
                   key={quiz.id}
                   quiz={quiz}
-                  compact
                   onPress={() => router.push(`/simulados/${quiz.id}/informacoes`)}
                   onMenuPress={() => { setMenuQuiz(quiz); setMenuOpen(true); }}
                 />
