@@ -175,7 +175,7 @@ export default function PerfilScreen() {
 
           {/* Editar perfil */}
           <TouchableOpacity
-            onPress={() => router.push('/(tabs)/perfil/editar')}
+            onPress={() => router.push('/editar-perfil')}
             activeOpacity={0.8}
             style={{
               width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -217,7 +217,7 @@ export default function PerfilScreen() {
             title="Trocar senha"
             description="Alterar senha da conta"
             right={<ChevronRight size={20} color={colors.mutedForeground} />}
-            onPress={() => router.push('/(tabs)/perfil/trocar-senha')}
+            onPress={() => router.push('/trocar-senha')}
             hasBorder
             colors={colors}
           />
