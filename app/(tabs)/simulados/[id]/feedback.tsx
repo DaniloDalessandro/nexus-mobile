@@ -187,7 +187,7 @@ export default function FeedbackScreen() {
 
   const selectSlide = (idx: number) => {
     setActiveSlide(idx);
-    if (!slideContent[idx] && !feedbackMutation.isPending) {
+    if (!slideContent[idx]) {
       feedbackMutation.mutate({ slideIdx: idx, prompt: SLIDES[idx].prompt });
     }
   };
@@ -437,12 +437,12 @@ export default function FeedbackScreen() {
             </View>
 
             {/* AI Content */}
-            {isLoadingSlide ? (
+            {isLoadingSlide || !content ? (
               <View style={{ paddingVertical: 32, alignItems: 'center', gap: 12 }}>
                 <ActivityIndicator color={slide.accent} />
                 <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Analisando seu desempenho...</Text>
               </View>
-            ) : content ? (
+            ) : (
               <>
                 {/* Principal insight box */}
                 <View style={{
@@ -499,41 +499,37 @@ export default function FeedbackScreen() {
                     );
                   })}
                 </View>
+
+                {/* Context cards */}
+                {perf && (
+                  <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+                    <Text style={{ fontSize: 9, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.8, color: colors.mutedForeground, marginBottom: 8 }}>
+                      {contextTitleMap[slide.key] ?? 'Seu desempenho'}
+                    </Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
+                      {contextCards.map((c) => (
+                        <View key={c.title} style={{ width: 132, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10 }}>
+                          <Text style={{ fontSize: 10, fontWeight: '700', color: colors.mutedForeground, marginBottom: 6 }} numberOfLines={1}>{c.title}</Text>
+                          <Text style={{ fontSize: 16, fontWeight: '900', color: c.color, marginBottom: 5 }}>{c.pct}%</Text>
+                          <View style={{ height: 5, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', marginBottom: 6 }}>
+                            <View style={{ height: '100%', width: `${c.pct}%` as any, backgroundColor: c.bar, borderRadius: 5 }} />
+                          </View>
+                          <Text style={{ fontSize: 9, color: colors.mutedForeground }}>{c.sub}</Text>
+                        </View>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+
+                {/* Attribution footer */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+                  <Sparkles size={11} color={colors.primary} strokeWidth={2} />
+                  <Text style={{ fontSize: 9.5, color: colors.mutedForeground }}>
+                    Gerado por Prof. Nexus · Inteligência Artificial
+                  </Text>
+                </View>
               </>
-            ) : (
-              <View style={{ paddingVertical: 24, alignItems: 'center' }}>
-                <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Toque para carregar a análise deste tópico.</Text>
-              </View>
             )}
-
-            {/* Context cards */}
-            {perf && (
-              <View style={{ marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
-                <Text style={{ fontSize: 9, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.8, color: colors.mutedForeground, marginBottom: 8 }}>
-                  {contextTitleMap[slide.key] ?? 'Seu desempenho'}
-                </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
-                  {contextCards.map((c) => (
-                    <View key={c.title} style={{ width: 132, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 10 }}>
-                      <Text style={{ fontSize: 10, fontWeight: '700', color: colors.mutedForeground, marginBottom: 6 }} numberOfLines={1}>{c.title}</Text>
-                      <Text style={{ fontSize: 16, fontWeight: '900', color: c.color, marginBottom: 5 }}>{c.pct}%</Text>
-                      <View style={{ height: 5, backgroundColor: colors.border, borderRadius: 5, overflow: 'hidden', marginBottom: 6 }}>
-                        <View style={{ height: '100%', width: `${c.pct}%` as any, backgroundColor: c.bar, borderRadius: 5 }} />
-                      </View>
-                      <Text style={{ fontSize: 9, color: colors.mutedForeground }}>{c.sub}</Text>
-                    </View>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-
-            {/* Attribution footer */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
-              <Sparkles size={11} color={colors.primary} strokeWidth={2} />
-              <Text style={{ fontSize: 9.5, color: colors.mutedForeground }}>
-                Gerado por Prof. Nexus · Inteligência Artificial
-              </Text>
-            </View>
           </View>
         </View>
       </ScrollView>
@@ -543,23 +539,28 @@ export default function FeedbackScreen() {
         flexShrink: 0, backgroundColor: colors.card,
         borderTopWidth: 1, borderTopColor: colors.border,
         paddingHorizontal: 16, paddingTop: 10,
-        paddingBottom: Math.max(insets.bottom, 12) + 10,
+        paddingBottom: insets.bottom > 0 ? insets.bottom + 10 : 22,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
       }}>
-        <Pressable
-          onPress={() => selectSlide(Math.max(0, activeSlide - 1))}
-          disabled={activeSlide === 0}
-          style={({ pressed }) => ({
-            flexDirection: 'row', alignItems: 'center', gap: 5,
-            height: 34, paddingHorizontal: 12, borderRadius: 9,
-            borderWidth: 1, borderColor: colors.border,
-            backgroundColor: colors.card,
-            opacity: pressed ? 0.75 : 1,
-          })}
-        >
-          <ArrowLeft size={14} color={activeSlide === 0 ? 'hsl(240, 20%, 80%)' : colors.foreground} strokeWidth={2.2} />
-          <Text style={{ fontSize: 12, fontWeight: '600', color: activeSlide === 0 ? 'hsl(240, 20%, 80%)' : colors.foreground }}>Anterior</Text>
-        </Pressable>
+        {(() => {
+          const isFirst = activeSlide === 0;
+          const btnColor = isFirst ? colors.mutedForeground : colors.foreground;
+          return (
+            <Pressable
+              onPress={() => !isFirst && selectSlide(activeSlide - 1)}
+              style={({ pressed }) => ({
+                flexDirection: 'row', alignItems: 'center', gap: 5,
+                height: 34, paddingHorizontal: 12, borderRadius: 9,
+                borderWidth: 1, borderColor: colors.border,
+                backgroundColor: colors.card,
+                opacity: pressed && !isFirst ? 0.75 : 1,
+              })}
+            >
+              <ArrowLeft size={14} color={btnColor} strokeWidth={2.2} />
+              <Text style={{ fontSize: 12, fontWeight: '600', color: btnColor }}>Anterior</Text>
+            </Pressable>
+          );
+        })()}
 
         {/* Dot indicators */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -571,26 +572,31 @@ export default function FeedbackScreen() {
                 height: 6,
                 width: i === activeSlide ? 18 : 6,
                 borderRadius: 99,
-                backgroundColor: i === activeSlide ? slide.accent : 'hsl(240, 20%, 82%)',
+                backgroundColor: i === activeSlide ? slide.accent : colors.border,
               }}
             />
           ))}
         </View>
 
-        <Pressable
-          onPress={() => selectSlide(Math.min(SLIDES.length - 1, activeSlide + 1))}
-          disabled={activeSlide === SLIDES.length - 1}
-          style={({ pressed }) => ({
-            flexDirection: 'row', alignItems: 'center', gap: 5,
-            height: 34, paddingHorizontal: 12, borderRadius: 9,
-            borderWidth: 1, borderColor: colors.border,
-            backgroundColor: colors.card,
-            opacity: pressed ? 0.75 : 1,
-          })}
-        >
-          <Text style={{ fontSize: 12, fontWeight: '600', color: activeSlide === SLIDES.length - 1 ? 'hsl(240, 20%, 80%)' : colors.foreground }}>Próximo</Text>
-          <ArrowRight size={14} color={activeSlide === SLIDES.length - 1 ? 'hsl(240, 20%, 80%)' : colors.foreground} strokeWidth={2.2} />
-        </Pressable>
+        {(() => {
+          const isLast = activeSlide === SLIDES.length - 1;
+          const btnColor = isLast ? colors.mutedForeground : colors.foreground;
+          return (
+            <Pressable
+              onPress={() => !isLast && selectSlide(activeSlide + 1)}
+              style={({ pressed }) => ({
+                flexDirection: 'row', alignItems: 'center', gap: 5,
+                height: 34, paddingHorizontal: 12, borderRadius: 9,
+                borderWidth: 1, borderColor: colors.border,
+                backgroundColor: colors.card,
+                opacity: pressed && !isLast ? 0.75 : 1,
+              })}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '600', color: btnColor }}>Próximo</Text>
+              <ArrowRight size={14} color={btnColor} strokeWidth={2.2} />
+            </Pressable>
+          );
+        })()}
       </View>
     </View>
   );
