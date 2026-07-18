@@ -2,7 +2,6 @@ import {
   View,
   Text,
   SectionList,
-  Pressable,
   TouchableOpacity,
   Switch,
   Platform,
@@ -168,15 +167,12 @@ function ItemRow({
   }
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={item.onPress}
-      android_ripple={{ color: colors.muted }}
-      style={({ pressed }) => ({
-        backgroundColor: pressed ? colors.muted : 'transparent',
-      })}
+      activeOpacity={0.75}
     >
       {inner}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
