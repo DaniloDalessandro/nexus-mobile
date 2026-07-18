@@ -21,6 +21,7 @@ import { secondsToTimer } from '@/utils/date';
 import { QuestionPlay } from '@/types/question';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBackSafe } from '@/components/layout/BackButton';
 
 const GRAD_DEEP = ['hsl(260, 100%, 40%)', 'hsl(280, 100%, 50%)', 'hsl(320, 100%, 60%)'] as const;
 const GRAD_BRAND = ['hsl(260, 100%, 65%)', 'hsl(320, 100%, 75%)'] as const;
@@ -95,7 +96,7 @@ export default function ParticiparScreen() {
         'Seu progresso será mantido mas o timer continuará correndo.',
         [
           { text: 'Continuar', style: 'cancel' },
-          { text: 'Sair', style: 'destructive', onPress: () => router.back() },
+          { text: 'Sair', style: 'destructive', onPress: () => goBackSafe(`/simulados/${id}/informacoes`) },
         ],
       );
       return true;
@@ -331,7 +332,7 @@ export default function ParticiparScreen() {
             onPress={() =>
               Alert.alert('Sair da prova?', 'Seu progresso será mantido.', [
                 { text: 'Continuar', style: 'cancel' },
-                { text: 'Sair', style: 'destructive', onPress: () => router.back() },
+                { text: 'Sair', style: 'destructive', onPress: () => goBackSafe(`/simulados/${id}/informacoes`) },
               ])
             }
             style={({ pressed }) => ({

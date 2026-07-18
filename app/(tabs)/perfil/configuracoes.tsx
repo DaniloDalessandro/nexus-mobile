@@ -4,6 +4,7 @@ import { User, Bell, Shield, LogOut, ChevronRight, ChevronLeft } from 'lucide-re
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { logout } from '@/api/auth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { goBackSafe } from '@/components/layout/BackButton';
 import { useState } from 'react';
 
 export default function ConfiguracoesScreen() {
@@ -33,7 +34,7 @@ export default function ConfiguracoesScreen() {
         }}
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBackSafe('/(tabs)/perfil')}
           accessibilityRole="button"
           accessibilityLabel="Voltar"
           hitSlop={8}

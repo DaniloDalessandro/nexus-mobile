@@ -12,10 +12,32 @@ interface BackButtonProps extends Omit<PressableProps, 'onPress'> {
    * - `dark`      → sobre fundo escuro (ícone branco)
    */
   variant?: 'gradient' | 'solid' | 'light' | 'dark';
-  /** Override da ação de voltar (default: router.back()) */
+  /**
+   * Override da ação de voltar.
+   * Se não informado, usa `goBackSafe()` (router.back com fallback).
+   */
   onPress?: () => void;
+  /**
+   * Rota de fallback caso não haja histórico para voltar
+   * (ex.: tela acessada via deep link ou replace).
+   * Defaults: '/(tabs)' para usuários autenticados.
+   */
+  fallbackHref?: string;
   /** Tamanho do ícone */
   size?: number;
+}
+
+/**
+ * Volta para a tela anterior quando há histórico; caso contrário,
+ * faz replace para uma rota de fallback. Evita o bug de "back não volta"
+ * em telas acessadas via deep link ou após router.replace.
+ */
+export function goBackSafe(fallbackHref: string = '/(tabs)') {
+  if (router.canGoBack?.()) {
+    router.back();
+  } else {
+    router.replace(fallbackHref as any);
+  }
 }
 
 /**
@@ -26,6 +48,7 @@ interface BackButtonProps extends Omit<PressableProps, 'onPress'> {
 export function BackButton({
   variant = 'gradient',
   onPress,
+  fallbackHref = '/(tabs)',
   size = 22,
   ...rest
 }: BackButtonProps) {
@@ -58,7 +81,7 @@ export function BackButton({
 
   return (
     <Pressable
-      onPress={onPress ?? (() => router.back())}
+      onPress={onPress ?? (() => goBackSafe(fallbackHref))}
       accessibilityRole="button"
       accessibilityLabel="Voltar"
       hitSlop={8}

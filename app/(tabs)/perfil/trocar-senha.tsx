@@ -1,8 +1,8 @@
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { Lock } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
+import { goBackSafe } from '@/components/layout/BackButton';
 import { AppPasswordInput } from '@/components/ui/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -28,7 +28,7 @@ export default function TrocarSenhaScreen() {
     try {
       await changePassword(data.old_password, data.new_password, data.confirm_password);
       toastSuccess('Senha alterada', 'Sua senha foi atualizada com sucesso');
-      router.back();
+      goBackSafe('/(tabs)/perfil');
     } catch (err: any) {
       toastError('Erro', err.message ?? 'Não foi possível alterar a senha');
     }
