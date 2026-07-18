@@ -1,5 +1,5 @@
 import { View, Text, Pressable } from 'react-native';
-import { MoreVertical, Clock, Calendar, TrendingUp, Play } from 'lucide-react-native';
+import { MoreVertical, Clock, Calendar, TrendingUp, Play, Briefcase, RotateCw } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { formatDate } from '@/utils/date';
@@ -38,6 +38,28 @@ export function QuizCard({ quiz, compact, onPress, onParticipate, onMenuPress, a
     quiz.allowed_attempts !== null && quiz.allowed_attempts > 0
       ? quiz.allowed_attempts - quiz.my_attempts_used
       : null;
+
+  // Info pills — only when not compact
+  const showInfoPills = !compact;
+
+  const InfoPill = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string }) => (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingVertical: 4,
+        paddingHorizontal: 8,
+        borderRadius: 8,
+        backgroundColor: colors.muted,
+      }}
+    >
+      <Icon size={11} color={colors.mutedForeground} />
+      <Text style={{ fontSize: 10, color: colors.mutedForeground, fontWeight: '600' }} numberOfLines={1}>
+        {value}
+      </Text>
+    </View>
+  );
 
   return (
     <View style={{
@@ -147,10 +169,38 @@ export function QuizCard({ quiz, compact, onPress, onParticipate, onMenuPress, a
           </Text>
 
           {/* Cargo */}
-          {!!quiz.cargo && !compact && (
+          {!compact && !!quiz.cargo && (
             <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }} numberOfLines={1}>
               {quiz.cargo}{quiz.orgao ? ` · ${quiz.orgao}` : ''}
             </Text>
+          )}
+
+          {/* Info pills row — Início, Término, Cargo, Tentativas */}
+          {showInfoPills && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
+              <InfoPill
+                icon={Calendar}
+                label="Início"
+                value={quiz.start_date ? formatDate(quiz.start_date) : '—'}
+              />
+              <InfoPill
+                icon={Calendar}
+                label="Término"
+                value={quiz.is_indeterminate ? 'Indeterminado' : quiz.end_date ? formatDate(quiz.end_date) : '—'}
+              />
+              {!!quiz.cargo && (
+                <InfoPill
+                  icon={Briefcase}
+                  label="Cargo"
+                  value={quiz.cargo}
+                />
+              )}
+              <InfoPill
+                icon={RotateCw}
+                label="Tentativas"
+                value={quiz.allowed_attempts === null ? '∞' : `${quiz.allowed_attempts}`}
+              />
+            </View>
           )}
 
           {/* Meta row */}
