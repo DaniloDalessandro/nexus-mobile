@@ -43,9 +43,6 @@ export default function ParticiparScreen() {
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [finishing, setFinishing] = useState(false);
-  // Measured height of the flex options container so we can give each option an explicit px height.
-  // This is needed because TouchableOpacity/Pressable with flex:1 doesn't stretch in RN Fabric (new arch).
-  const [optionsContainerH, setOptionsContainerH] = useState(0);
 
   const { data: quiz } = useQuery({
     queryKey: ['quiz', id],
@@ -257,12 +254,6 @@ export default function ParticiparScreen() {
     );
 
     if (flexible) {
-      // No-image: Touchables don't stretch with flex:1 in RN Fabric (new arch).
-      // We measure the container height via onLayout and give each option an explicit px height.
-      const numOpts = sortedOptions.length;
-      const optH = optionsContainerH > 0
-        ? Math.floor((optionsContainerH - (numOpts - 1) * 6) / numOpts)
-        : undefined;
       return (
         <TouchableOpacity
           key={opt.id}
@@ -271,11 +262,11 @@ export default function ParticiparScreen() {
           accessibilityRole="radio"
           accessibilityState={{ selected }}
           style={{
-            height: optH,
             flexDirection: 'row',
             alignItems: 'center',
             gap: optionGap,
             paddingHorizontal: optionPaddingH,
+            paddingVertical: 13,
             borderRadius: optionRadius,
             borderWidth: 1.5,
             borderColor: selected ? PRIMARY_ON : colors.border,
@@ -567,11 +558,8 @@ export default function ParticiparScreen() {
             {current.text}
           </Text>
 
-          {/* Options — flex fill, measured to give each option an explicit height */}
-          <View
-            style={{ flex: 1, gap: 6, minHeight: 0 }}
-            onLayout={e => setOptionsContainerH(e.nativeEvent.layout.height)}
-          >
+          {/* Options */}
+          <View style={{ gap: 6 }}>
             {sortedOptions.map((opt, idx) => renderOption(opt, idx, true))}
           </View>
         </View>
