@@ -217,7 +217,7 @@ export default function MenuScreen() {
             Icon: User,
             iconBg: 'rgba(107,56,242,0.14)',
             iconColor: '#6b38f2',
-            onPress: () => router.push('/(tabs)/perfil/editar'),
+            onPress: () => router.push('/editar-perfil'),
             rightType: 'chevron',
           },
         ],
@@ -231,7 +231,7 @@ export default function MenuScreen() {
             Icon: Lock,
             iconBg: 'rgba(245,158,11,0.14)',
             iconColor: '#b45309',
-            onPress: () => router.push('/(tabs)/perfil/trocar-senha'),
+            onPress: () => router.push('/trocar-senha'),
             rightType: 'chevron',
           },
           {

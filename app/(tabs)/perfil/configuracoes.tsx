@@ -73,7 +73,7 @@ export default function ConfiguracoesScreen() {
         >
           {/* Minha Conta */}
           <Pressable
-            onPress={() => router.push('/(tabs)/perfil/editar')}
+            onPress={() => router.push('/editar-perfil')}
             accessibilityRole="button"
             style={({ pressed }) => ({
               flexDirection: 'row',
