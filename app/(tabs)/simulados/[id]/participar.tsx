@@ -11,7 +11,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Image as ExpoImage } from 'expo-image';
-import { X, Clock, BookOpen, ChevronLeft, ChevronRight, Flag } from 'lucide-react-native';
+import { X, Clock, BookOpen, ArrowLeft, ArrowRight, Flag, Maximize2 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ParticipationAPI } from '@/api/participation';
 import { SimuladosAPI } from '@/api/simulados';
@@ -21,8 +21,8 @@ import { QuestionPlay } from '@/types/question';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
-const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
+const GRAD_DEEP = ['hsl(260, 100%, 40%)', 'hsl(280, 100%, 50%)', 'hsl(320, 100%, 60%)'] as const;
+const GRAD_BRAND = ['hsl(260, 100%, 65%)', 'hsl(320, 100%, 75%)'] as const;
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 export default function ParticiparScreen() {
@@ -134,9 +134,9 @@ export default function ParticiparScreen() {
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <LinearGradient
           colors={GRAD_DEEP}
-          start={{ x: 0.16, y: 1 }}
-          end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 14 }}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 12 }}
         >
           <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff' }}>Carregando prova...</Text>
         </LinearGradient>
@@ -169,35 +169,73 @@ export default function ParticiparScreen() {
 
   const sortedOptions = [...current.options].sort((a, b) => a.order_index - b.order_index);
   const hasImage = !!current.image;
-  const PRIMARY = 'hsl(260, 100%, 60%)';
+  const PRIMARY = 'hsl(260, 100%, 65%)';
+
+  const renderOption = (opt: typeof sortedOptions[0], idx: number, flexible: boolean) => {
+    const selected = answers[current.id] === opt.id;
+    const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
+
+    // Without image: smaller badge (24×24), smaller text (12.5px), flex fills height
+    // With image: larger badge (30×30), larger text (14.5px), fixed padding
+    const badgeSize = flexible ? 24 : 30;
+    const badgeRadius = flexible ? 7 : 9;
+    const badgeFontSize = flexible ? 12 : 14;
+    const textFontSize = flexible ? 12.5 : 14.5;
+    const optionGap = flexible ? 10 : 13;
+    const optionRadius = flexible ? 11 : 14;
+    const optionPaddingH = flexible ? 12 : 15;
+    const optionPaddingV = flexible ? 0 : 15;
+
+    return (
+      <Pressable
+        key={opt.id}
+        onPress={() => handleSelect(current.id, opt.id)}
+        accessibilityRole="radio"
+        accessibilityState={{ selected }}
+        style={({ pressed }) => ({
+          ...(flexible ? { flex: 1 } : {}),
+          flexDirection: 'row', alignItems: 'center', gap: optionGap,
+          paddingHorizontal: optionPaddingH, paddingVertical: optionPaddingV,
+          borderRadius: optionRadius, borderWidth: 1.5,
+          borderColor: selected ? PRIMARY : colors.border,
+          backgroundColor: selected ? `${PRIMARY}1A` : colors.card,
+          opacity: pressed ? 0.82 : 1,
+        })}
+      >
+        <View style={{
+          width: badgeSize, height: badgeSize, borderRadius: badgeRadius, flexShrink: 0,
+          borderWidth: selected ? 0 : 1.5,
+          borderColor: colors.border,
+          backgroundColor: selected ? PRIMARY : colors.muted,
+          alignItems: 'center', justifyContent: 'center',
+        }}>
+          <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: selected ? '#fff' : colors.mutedForeground }}>
+            {letter}
+          </Text>
+        </View>
+        <Text style={{
+          flex: 1, fontSize: textFontSize, lineHeight: textFontSize * 1.3,
+          fontWeight: selected ? '600' : '400',
+          color: colors.foreground,
+        }}>
+          {opt.text}
+        </Text>
+      </Pressable>
+    );
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {/* Header */}
+      {/* ── Header ── */}
       <LinearGradient
         colors={GRAD_DEEP}
-        start={{ x: 0.16, y: 1 }}
-        end={{ x: 0.84, y: 0 }}
-        style={{
-          paddingTop: insets.top + 12,
-          paddingHorizontal: 18,
-          paddingBottom: 12,
-          overflow: 'hidden',
-        }}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: hasImage ? 16 : 12, overflow: 'hidden', flexShrink: 0 }}
       >
-        {/* Glow */}
-        <View
-          style={{
-            position: 'absolute', top: -80, right: -50,
-            width: 200, height: 200,
-            backgroundColor: 'rgba(255,255,255,0.16)',
-            borderRadius: 100,
-          }}
-          pointerEvents="none"
-        />
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          {/* X close button */}
+        <View style={{ position: 'absolute', top: -80, right: -50, width: 200, height: 200, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 100 }} pointerEvents="none" />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, position: 'relative', zIndex: 1 }}>
+          {/* X button — translucent */}
           <Pressable
             onPress={() => Alert.alert('Sair da prova?', 'Seu progresso será mantido.', [
               { text: 'Continuar', style: 'cancel' },
@@ -207,19 +245,16 @@ export default function ParticiparScreen() {
               width: 38, height: 38, borderRadius: 11,
               borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
               backgroundColor: 'rgba(255,255,255,0.12)',
-              alignItems: 'center', justifyContent: 'center',
-              opacity: pressed ? 0.8 : 1, flexShrink: 0,
+              alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              opacity: pressed ? 0.7 : 1,
             })}
           >
-            <X size={18} color="#fff" strokeWidth={2.2} />
+            <X size={17} color="#fff" strokeWidth={2.5} />
           </Pressable>
 
-          {/* Title */}
+          {/* Title + subtitle */}
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text
-              style={{ fontSize: 15, fontWeight: '800', color: '#fff', letterSpacing: -0.01 }}
-              numberOfLines={1}
-            >
+            <Text style={{ fontSize: 15, fontWeight: '800', color: '#fff', letterSpacing: -0.15 }} numberOfLines={1}>
               {quiz?.title ?? 'Prova'}
             </Text>
             {(quiz?.cargo || quiz?.banca_sigla) && (
@@ -229,14 +264,14 @@ export default function ParticiparScreen() {
             )}
           </View>
 
-          {/* Timer */}
+          {/* Timer / Finalizar */}
           {timeRemaining !== null ? (
             <View style={{
               flexDirection: 'row', alignItems: 'center', gap: 6,
               paddingHorizontal: 12, paddingVertical: 8,
               borderRadius: 12, backgroundColor: timerBgColor, flexShrink: 0,
             }}>
-              <Clock size={15} color="#fff" strokeWidth={2.2} />
+              <Clock size={14} color="#fff" strokeWidth={2.2} />
               <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14, fontVariant: ['tabular-nums'] }}>
                 {secondsToTimer(timeRemaining)}
               </Text>
@@ -247,28 +282,30 @@ export default function ParticiparScreen() {
               disabled={finishing}
               style={({ pressed }) => ({
                 paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
-                backgroundColor: 'rgba(255,255,255,0.18)', flexShrink: 0,
+                backgroundColor: 'rgba(255,255,255,0.16)', flexShrink: 0,
                 opacity: pressed || finishing ? 0.7 : 1,
               })}
             >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>Finalizar</Text>
+              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Finalizar</Text>
             </Pressable>
           )}
         </View>
       </LinearGradient>
 
-      {/* Progress — with image: just bar; without image: bar + dots */}
+      {/* ── Progress sub-header ── */}
       <View style={{
         paddingHorizontal: 18,
         paddingTop: hasImage ? 16 : 10,
         paddingBottom: hasImage ? 12 : 8,
-        backgroundColor: colors.card,
-        borderBottomWidth: 1, borderBottomColor: colors.border,
+        backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border,
         flexShrink: 0,
       }}>
+        {/* Counter row */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-            Questão <Text style={{ color: colors.foreground, fontWeight: '700' }}>{currentIndex + 1}</Text> de {total}
+            Questão{' '}
+            <Text style={{ color: colors.foreground, fontWeight: '700' }}>{currentIndex + 1}</Text>
+            {' '}de {total}
           </Text>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{answeredCount} respondidas</Text>
         </View>
@@ -283,13 +320,13 @@ export default function ParticiparScreen() {
           />
         </View>
 
-        {/* Question dots — only shown when no image */}
+        {/* Question dots — only when no image */}
         {!hasImage && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 8 }}
-            style={{ marginHorizontal: -18, paddingHorizontal: 18 }}
+            style={{ marginHorizontal: -18, paddingHorizontal: 18, paddingBottom: 2 }}
           >
             {questions.map((q, idx) => {
               const answered = !!answers[q.id];
@@ -301,14 +338,14 @@ export default function ParticiparScreen() {
                   style={{
                     width: 34, height: 34, borderRadius: 11,
                     borderWidth: 1.5,
-                    borderColor: active ? PRIMARY : answered ? `${colors.primary}55` : colors.border,
-                    backgroundColor: active ? PRIMARY : answered ? `${colors.primary}18` : colors.card,
+                    borderColor: active ? PRIMARY : answered ? `${PRIMARY}60` : colors.border,
+                    backgroundColor: active ? PRIMARY : answered ? `${PRIMARY}18` : colors.card,
                     alignItems: 'center', justifyContent: 'center',
                   }}
                 >
                   <Text style={{
                     fontWeight: '700', fontSize: 13,
-                    color: active ? '#fff' : answered ? colors.primary : colors.mutedForeground,
+                    color: active ? '#fff' : answered ? PRIMARY : colors.mutedForeground,
                   }}>
                     {idx + 1}
                   </Text>
@@ -319,174 +356,99 @@ export default function ParticiparScreen() {
         )}
       </View>
 
-      {/* Question area — fills remaining space */}
+      {/* ── Question area ── */}
       {hasImage ? (
-        /* WITH IMAGE: discipline + text + image + caption + scrollable options */
-        <View style={{ flex: 1, overflow: 'hidden', paddingHorizontal: 18, paddingTop: 16, paddingBottom: 0, flexDirection: 'column' }}>
+        /* WITH IMAGE — fixed layout with scrollable options */
+        <View style={{ flex: 1, overflow: 'hidden', paddingHorizontal: 18, paddingTop: 16, flexDirection: 'column' }}>
+          {/* Discipline badge */}
           {current.discipline_name && (
             <View style={{
               alignSelf: 'flex-start', marginBottom: 12, flexShrink: 0,
               paddingHorizontal: 12, paddingVertical: 5, borderRadius: 99,
-              backgroundColor: `${colors.primary}18`,
+              backgroundColor: `${PRIMARY}1A`,
+              borderWidth: 1, borderColor: `${PRIMARY}40`,
             }}>
-              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: PRIMARY }}>
                 {current.discipline_name}
               </Text>
             </View>
           )}
 
-          <Text style={{
-            fontSize: 14, lineHeight: 20, fontWeight: '500',
-            color: colors.foreground, marginBottom: 12, flexShrink: 0,
-          }}>
+          {/* Question text */}
+          <Text style={{ fontSize: 14, lineHeight: 14 * 1.45, fontWeight: '500', color: colors.foreground, marginBottom: 12, flexShrink: 0 }}>
             {current.text}
           </Text>
 
-          {/* Image */}
+          {/* Image — fixed height 130, solid border */}
           <View style={{
-            flexShrink: 0, width: '100%', height: 130,
-            borderRadius: 14, overflow: 'hidden',
+            width: '100%', height: 130, borderRadius: 14, overflow: 'hidden',
             borderWidth: 1.5, borderColor: colors.border,
-            backgroundColor: colors.muted, marginBottom: 6,
+            backgroundColor: colors.muted, flexShrink: 0,
           }}>
             <ExpoImage
               source={{ uri: current.image! }}
               style={{ width: '100%', height: '100%' }}
-              contentFit="contain"
+              contentFit="cover"
             />
           </View>
 
-          <Text style={{
-            flexShrink: 0, fontSize: 10.5, color: colors.mutedForeground,
-            marginBottom: 12,
-          }}>
-            Toque na imagem para ampliar
-          </Text>
+          {/* Image caption */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, marginBottom: 12, flexShrink: 0 }}>
+            <Maximize2 size={10} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={{ fontSize: 10.5, color: colors.mutedForeground }}>
+              Figura 1 — toque para ampliar
+            </Text>
+          </View>
 
-          {/* Scrollable options */}
+          {/* Options — scrollable */}
           <ScrollView
             style={{ flex: 1 }}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8, paddingBottom: 8 }}
+            contentContainerStyle={{ gap: 8, paddingBottom: 12 }}
           >
-            {sortedOptions.map((opt, idx) => {
-              const selected = answers[current.id] === opt.id;
-              const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
-              return (
-                <Pressable
-                  key={opt.id}
-                  onPress={() => handleSelect(current.id, opt.id)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  style={({ pressed }) => ({
-                    flexDirection: 'row', alignItems: 'center', gap: 13,
-                    paddingHorizontal: 15, paddingVertical: 15,
-                    borderRadius: 14, borderWidth: 1.5,
-                    borderColor: selected ? PRIMARY : colors.border,
-                    backgroundColor: selected ? `${colors.primary}0D` : colors.card,
-                    opacity: pressed ? 0.88 : 1,
-                  })}
-                >
-                  <View style={{
-                    width: 30, height: 30, borderRadius: 9, flexShrink: 0,
-                    borderWidth: 1.5,
-                    borderColor: selected ? 'transparent' : colors.border,
-                    backgroundColor: selected ? PRIMARY : colors.muted,
-                    alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <Text style={{ fontWeight: '800', fontSize: 14, color: selected ? '#fff' : colors.mutedForeground }}>
-                      {letter}
-                    </Text>
-                  </View>
-                  <Text style={{
-                    flex: 1, fontSize: 14.5, lineHeight: 20,
-                    fontWeight: selected ? '600' : '500',
-                    color: selected ? colors.foreground : colors.foreground,
-                  }}>
-                    {opt.text}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {sortedOptions.map((opt, idx) => renderOption(opt, idx, false))}
           </ScrollView>
         </View>
       ) : (
-        /* WITHOUT IMAGE: discipline + text + options that fill remaining space */
-        <View style={{ flex: 1, overflow: 'hidden', paddingHorizontal: 18, paddingTop: 14, paddingBottom: 0, flexDirection: 'column' }}>
+        /* WITHOUT IMAGE — options flex-fill remaining space */
+        <View style={{ flex: 1, overflow: 'hidden', paddingHorizontal: 18, paddingTop: 14, paddingBottom: 8, flexDirection: 'column' }}>
+          {/* Discipline badge */}
           {current.discipline_name && (
             <View style={{
               alignSelf: 'flex-start', marginBottom: 8, flexShrink: 0,
               paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99,
-              backgroundColor: `${colors.primary}18`,
+              backgroundColor: `${PRIMARY}1A`,
+              borderWidth: 1, borderColor: `${PRIMARY}40`,
             }}>
-              <Text style={{ fontSize: 10, fontWeight: '700', color: colors.primary }}>
+              <Text style={{ fontSize: 10, fontWeight: '700', color: PRIMARY }}>
                 {current.discipline_name}
               </Text>
             </View>
           )}
 
-          <Text style={{
-            fontSize: 13.5, lineHeight: 19, fontWeight: '500',
-            color: colors.foreground, marginBottom: 10, flexShrink: 0,
-          }}>
+          {/* Question text */}
+          <Text style={{ fontSize: 13.5, lineHeight: 13.5 * 1.4, fontWeight: '500', color: colors.foreground, marginBottom: 10, flexShrink: 0 }}>
             {current.text}
           </Text>
 
-          {/* Options expand to fill remaining space */}
-          <View style={{ flex: 1, flexDirection: 'column', gap: 6 }}>
-            {sortedOptions.map((opt, idx) => {
-              const selected = answers[current.id] === opt.id;
-              const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
-              return (
-                <Pressable
-                  key={opt.id}
-                  onPress={() => handleSelect(current.id, opt.id)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  style={({ pressed }) => ({
-                    flex: 1,
-                    flexDirection: 'row', alignItems: 'center', gap: 10,
-                    paddingHorizontal: 12,
-                    borderRadius: 11, borderWidth: 1.5,
-                    borderColor: selected ? PRIMARY : colors.border,
-                    backgroundColor: selected ? `${colors.primary}0D` : colors.card,
-                    opacity: pressed ? 0.88 : 1,
-                  })}
-                >
-                  <View style={{
-                    width: 24, height: 24, borderRadius: 7, flexShrink: 0,
-                    borderWidth: 1.5,
-                    borderColor: selected ? 'transparent' : colors.border,
-                    backgroundColor: selected ? PRIMARY : colors.muted,
-                    alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    <Text style={{ fontWeight: '800', fontSize: 12, color: selected ? '#fff' : colors.mutedForeground }}>
-                      {letter}
-                    </Text>
-                  </View>
-                  <Text style={{
-                    flex: 1, fontSize: 12.5, lineHeight: 17,
-                    fontWeight: selected ? 600 : 500,
-                    color: colors.foreground,
-                  }}>
-                    {opt.text}
-                  </Text>
-                </Pressable>
-              );
-            })}
+          {/* Options flex-fill remaining space */}
+          <View style={{ flex: 1, gap: 6 }}>
+            {sortedOptions.map((opt, idx) => renderOption(opt, idx, true))}
           </View>
         </View>
       )}
 
-      {/* Navigation footer */}
+      {/* ── Navigation footer ── */}
       <View style={{
         flexDirection: 'row', gap: 10,
-        paddingHorizontal: 18, paddingTop: 8,
+        paddingHorizontal: 18,
+        paddingTop: hasImage ? 10 : 8,
         paddingBottom: Math.max(insets.bottom, 8) + 8,
         backgroundColor: colors.card,
         borderTopWidth: 1, borderTopColor: colors.border,
         flexShrink: 0,
       }}>
+        {/* Anterior — ghost */}
         <Pressable
           onPress={() => setCurrentIndex((i) => Math.max(0, i - 1))}
           disabled={currentIndex === 0}
@@ -495,27 +457,25 @@ export default function ParticiparScreen() {
             borderWidth: 1.5, borderColor: colors.border,
             borderRadius: 12, backgroundColor: colors.card,
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-            opacity: currentIndex === 0 ? 0.4 : pressed ? 0.8 : 1,
+            opacity: currentIndex === 0 ? 0.35 : pressed ? 0.75 : 1,
           })}
         >
-          <ChevronLeft size={15} color={colors.foreground} strokeWidth={2.2} />
+          <ArrowLeft size={14} color={colors.foreground} strokeWidth={2.2} />
           <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground }}>Anterior</Text>
         </Pressable>
 
+        {/* Próxima / Finalizar — filled gradient */}
         {isLast ? (
           <Pressable
             onPress={handleFinishPress}
             disabled={finishing}
-            style={({ pressed }) => ({
-              flex: 1.3, height: 42, borderRadius: 12,
-              overflow: 'hidden', opacity: pressed || finishing ? 0.85 : 1,
-            })}
+            style={({ pressed }) => ({ flex: 1.3, height: 42, borderRadius: 12, overflow: 'hidden', opacity: pressed || finishing ? 0.82 : 1 })}
           >
             <LinearGradient
               colors={GRAD_BRAND}
               start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12 }}
+              end={{ x: 1, y: 0 }}
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               <Flag size={14} color="#fff" strokeWidth={2} />
               <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>
@@ -526,19 +486,16 @@ export default function ParticiparScreen() {
         ) : (
           <Pressable
             onPress={() => setCurrentIndex((i) => Math.min(total - 1, i + 1))}
-            style={({ pressed }) => ({
-              flex: 1.3, height: 42, borderRadius: 12,
-              overflow: 'hidden', opacity: pressed ? 0.85 : 1,
-            })}
+            style={({ pressed }) => ({ flex: 1.3, height: 42, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.82 : 1 })}
           >
             <LinearGradient
               colors={GRAD_BRAND}
               start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12 }}
+              end={{ x: 1, y: 0 }}
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
-              <ChevronRight size={15} color="#fff" strokeWidth={2.2} />
               <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Próxima</Text>
+              <ArrowRight size={14} color="#fff" strokeWidth={2.2} />
             </LinearGradient>
           </Pressable>
         )}
