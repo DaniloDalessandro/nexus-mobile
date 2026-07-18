@@ -420,20 +420,21 @@ export default function ParticiparScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8 }}
-            style={{ marginHorizontal: -18, paddingHorizontal: 18, paddingBottom: 2 }}
+            contentContainerStyle={{ gap: 6, paddingHorizontal: 18, paddingBottom: 2 }}
+            style={{ marginHorizontal: -18 }}
           >
             {questions.map((q, idx) => {
               const answered = !!answers[q.id];
               const active = idx === currentIndex;
               return (
-                <Pressable
+                <TouchableOpacity
                   key={q.id}
                   onPress={() => setCurrentIndex(idx)}
+                  activeOpacity={0.75}
                   style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 11,
+                    width: 32,
+                    height: 32,
+                    borderRadius: 10,
                     borderWidth: 1.5,
                     borderColor: active ? PRIMARY_ON : answered ? `rgba(${PRIMARY_RGBA}, 0.3)` : colors.border,
                     backgroundColor: active ? PRIMARY_ON : answered ? `rgba(${PRIMARY_RGBA}, 0.1)` : colors.card,
@@ -444,13 +445,13 @@ export default function ParticiparScreen() {
                   <Text
                     style={{
                       fontWeight: '700',
-                      fontSize: 13,
+                      fontSize: 12,
                       color: active ? '#fff' : answered ? PRIMARY_ON : colors.mutedForeground,
                     }}
                   >
                     {idx + 1}
                   </Text>
-                </Pressable>
+                </TouchableOpacity>
               );
             })}
           </ScrollView>
