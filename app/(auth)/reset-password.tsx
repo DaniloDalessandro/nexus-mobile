@@ -5,11 +5,13 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Brain } from 'lucide-react-native';
+import { Brain, ArrowLeft } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppInput, AppPasswordInput } from '@/components/ui/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { resetPassword } from '@/api/auth';
@@ -22,6 +24,7 @@ type FormData = z.infer<typeof resetPasswordSchema>;
 export default function ResetPasswordScreen() {
   const params = useLocalSearchParams<{ token?: string }>();
   const [tokenFromUrl] = useState(params.token ?? '');
+  const insets = useSafeAreaInsets();
 
   const {
     control,
@@ -52,8 +55,18 @@ export default function ResetPasswordScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1 bg-background"
     >
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }}>
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, alignSelf: 'flex-start', padding: 8 })}
+        >
+          <ArrowLeft size={22} color="#4338ca" />
+        </Pressable>
+      </View>
       <ScrollView
-        contentContainerClassName="flex-1 justify-center px-6 py-12"
+        contentContainerClassName="flex-grow justify-center px-6 pb-12"
         keyboardShouldPersistTaps="handled"
       >
         <View className="items-center mb-8">
