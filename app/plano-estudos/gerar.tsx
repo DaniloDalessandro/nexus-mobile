@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   View, Text, ScrollView, Pressable, ActivityIndicator, TouchableOpacity, Alert,
+  LayoutAnimation, Platform, UIManager,
 } from 'react-native';
 import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
@@ -8,7 +9,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft, FileText, Upload, Check, ChevronRight, AlertCircle, Brain, X,
-  Sparkles, Building2, Calendar, Clock, BookOpen,
+  Sparkles, Building2, Calendar, Clock, BookOpen, XCircle, CheckCircle2,
+  Layers,
 } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
@@ -18,6 +20,18 @@ const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(3
 
 const MAX_PDF_MB = 20;
 const MAX_PDF_BYTES = MAX_PDF_MB * 1024 * 1024;
+
+// Habilita LayoutAnimation no Android (precisa ser chamado uma vez)
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+const BENEFITS = [
+  { icon: Building2, label: 'Identifica banca e órgão' },
+  { icon: Layers,    label: 'Extrai cargos automaticamente' },
+  { icon: BookOpen,  label: 'Gera disciplinas e tópicos' },
+  { icon: Calendar,  label: 'Sugere cronograma personalizado' },
+] as const;
 
 type Step = 'upload' | 'analyzing' | 'select_cargo' | 'generating' | 'done' | 'error';
 
@@ -55,6 +69,7 @@ export default function GerarPlanoScreen() {
   const [progress, setProgress]   = useState(0);
   const [message, setMessage]     = useState('');
   const [error, setError]         = useState('');
+  const [pickError, setPickError] = useState('');
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -82,10 +97,24 @@ export default function GerarPlanoScreen() {
     setProgress(0);
     setMessage('');
     setError('');
+    setPickError('');
+  };
+
+  const animateLayout = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  };
+
+  const removeFile = () => {
+    animateLayout();
+    setPdfUri('');
+    setPdfName('');
+    setPdfSize(0);
+    setPickError('');
   };
 
   // ── PDF pick ────────────────────────────────────────────────────────────────
   const pickPDF = async () => {
+    setPickError('');
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: ['application/pdf', 'application/octet-stream'],
@@ -94,21 +123,31 @@ export default function GerarPlanoScreen() {
       if (result.canceled || !result.assets?.[0]) return;
       const asset = result.assets[0];
 
-      // Validação de tamanho (asset.size pode ser null em alguns Androids)
-      const size = asset.size ?? 0;
-      if (size > MAX_PDF_BYTES) {
-        Alert.alert(
-          'Arquivo muito grande',
-          `O edital tem ${formatBytes(size)}. O limite é ${MAX_PDF_MB} MB.`,
-        );
+      // Validação de extensão / mime type
+      const nameLower = (asset.name ?? '').toLowerCase();
+      const mimeOk = (asset.mimeType ?? '').includes('pdf');
+      const extOk = nameLower.endsWith('.pdf');
+      if (!mimeOk && !extOk) {
+        animateLayout();
+        setPickError('Formato não suportado. Selecione um arquivo .pdf.');
         return;
       }
 
+      // Validação de tamanho (asset.size pode ser null em alguns Androids)
+      const size = asset.size ?? 0;
+      if (size && size > MAX_PDF_BYTES) {
+        animateLayout();
+        setPickError(`Arquivo muito grande (${formatBytes(size)}). O limite é ${MAX_PDF_MB} MB.`);
+        return;
+      }
+
+      animateLayout();
       setPdfUri(asset.uri);
       setPdfName(asset.name || 'edital.pdf');
       setPdfSize(size);
     } catch {
-      Alert.alert('Erro', 'Não foi possível selecionar o arquivo.');
+      animateLayout();
+      setPickError('Não foi possível acessar o arquivo. Tente novamente.');
     }
   };
 
@@ -119,6 +158,7 @@ export default function GerarPlanoScreen() {
     setProgress(0);
     setMessage('Enviando edital...');
     setError('');
+    setPickError('');
     stopPolling();
 
     try {
@@ -209,106 +249,271 @@ export default function GerarPlanoScreen() {
 
   // ── Renders ──────────────────────────────────────────────────────────────────
   const renderUpload = () => (
-    <ScrollView
-      contentContainerStyle={{ padding: 20, gap: 20 }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Intro card */}
-      <View style={{
-        backgroundColor: colors.card,
-        borderRadius: 16,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: colors.border,
-        gap: 10,
-      }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{
-            width: 38, height: 38, borderRadius: 12,
-            backgroundColor: 'rgba(124,58,237,0.12)',
-            alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Sparkles size={18} color="#7c3aed" />
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 18 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Intro / Hero card */}
+        <View style={{
+          backgroundColor: colors.card,
+          borderRadius: 20,
+          padding: 18,
+          borderWidth: 1,
+          borderColor: colors.border,
+          gap: 14,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+          elevation: 3,
+        }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <LinearGradient
+              colors={['#7c3aed', '#a855f7']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                width: 46, height: 46, borderRadius: 14,
+                alignItems: 'center', justifyContent: 'center',
+              }}
+            >
+              <Sparkles size={22} color="white" strokeWidth={2.2} />
+            </LinearGradient>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}>
+                Plano de estudos com IA
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                A IA lê o edital e monta um plano personalizado
+              </Text>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>
-              Plano de estudos com IA
-            </Text>
-            <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 1 }}>
-              A IA lê o edital e monta um plano personalizado
-            </Text>
+
+          <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19 }}>
+            Envie o PDF do edital do concurso. Em poucos segundos a IA identifica os
+            cargos disponíveis e gera um plano com disciplinas, tópicos e carga
+            horária sugerida.
+          </Text>
+
+          {/* Benefits chips */}
+          <View style={{ gap: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.border }}>
+            {BENEFITS.map((b, i) => {
+              const Icon = b.icon;
+              return (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8 }}>
+                  <View style={{
+                    width: 28, height: 28, borderRadius: 8,
+                    backgroundColor: 'rgba(124,58,237,0.10)',
+                    alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <Icon size={14} color="#7c3aed" strokeWidth={2.2} />
+                  </View>
+                  <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.foreground }}>
+                    {b.label}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         </View>
-        <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19 }}>
-          Envie o PDF do edital. A IA identifica órgão, banca e cargos disponíveis,
-          e gera um plano com disciplinas, tópicos e carga horária sugerida.
-        </Text>
-      </View>
 
-      {/* Upload area */}
-      <Pressable
-        onPress={pickPDF}
-        style={({ pressed }) => ({
-          borderWidth: 2,
-          borderStyle: 'dashed',
-          borderColor: pdfUri ? colors.primary : colors.border,
-          borderRadius: 16,
-          padding: 28,
-          alignItems: 'center',
-          gap: 12,
-          backgroundColor: pdfUri ? `${colors.primary}10` : colors.muted,
-          opacity: pressed ? 0.8 : 1,
-        })}
-      >
+        {/* Drop zone OR File card */}
         {pdfUri ? (
-          <>
-            <View style={{
-              width: 56, height: 56, borderRadius: 14,
-              backgroundColor: `${colors.primary}18`,
-              alignItems: 'center', justifyContent: 'center',
-            }}>
-              <FileText size={28} color={colors.primary} strokeWidth={1.8} />
-            </View>
-            <View style={{ alignItems: 'center', gap: 4 }}>
-              <Text
-                style={{ fontSize: 14, fontWeight: '700', color: colors.primary, textAlign: 'center' }}
-                numberOfLines={1}
+          <View
+            style={{
+              borderRadius: 18,
+              borderWidth: 1.5,
+              borderColor: `${colors.primary}40`,
+              backgroundColor: colors.card,
+              padding: 16,
+              gap: 12,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.06,
+              shadowRadius: 12,
+              elevation: 2,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              {/* PDF icon */}
+              <LinearGradient
+                colors={['#7c3aed', '#a855f7']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: 52, height: 52, borderRadius: 14,
+                  alignItems: 'center', justifyContent: 'center',
+                }}
               >
-                {pdfName}
-              </Text>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                {pdfSize ? formatBytes(pdfSize) : 'Pronto para enviar'} · Toque para trocar
-              </Text>
+                <FileText size={26} color="white" strokeWidth={2} />
+              </LinearGradient>
+
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text
+                  style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}
+                  numberOfLines={2}
+                >
+                  {pdfName}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                    {pdfSize ? formatBytes(pdfSize) : 'Pronto'}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>·</Text>
+                  <Text style={{ fontSize: 12, color: '#16a34a', fontWeight: '700' }}>PDF</Text>
+                </View>
+              </View>
+
+              {/* Success indicator */}
+              <View style={{
+                width: 30, height: 30, borderRadius: 15,
+                backgroundColor: 'rgba(22,163,74,0.14)',
+                alignItems: 'center', justifyContent: 'center',
+              }}>
+                <CheckCircle2 size={18} color="#16a34a" strokeWidth={2.4} />
+              </View>
             </View>
-          </>
+
+            {/* Action buttons */}
+            <View style={{ flexDirection: 'row', gap: 10, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.border }}>
+              <TouchableOpacity
+                onPress={pickPDF}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Trocar arquivo"
+                style={{
+                  flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                  paddingVertical: 11, borderRadius: 12,
+                  backgroundColor: `${colors.primary}10`,
+                }}
+              >
+                <Upload size={15} color={colors.primary} strokeWidth={2.2} />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>Trocar arquivo</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={removeFile}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Remover arquivo"
+                style={{
+                  flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                  paddingVertical: 11, borderRadius: 12,
+                  backgroundColor: 'rgba(239,68,68,0.08)',
+                }}
+              >
+                <XCircle size={15} color="#dc2626" strokeWidth={2.2} />
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>Remover</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         ) : (
-          <>
+          <Pressable
+            onPress={pickPDF}
+            accessibilityRole="button"
+            accessibilityLabel="Selecionar PDF do edital"
+            style={({ pressed }) => ({
+              borderWidth: 2,
+              borderStyle: 'dashed',
+              borderColor: pressed ? colors.primary : colors.border,
+              borderRadius: 20,
+              paddingVertical: 36,
+              paddingHorizontal: 24,
+              alignItems: 'center',
+              gap: 14,
+              backgroundColor: pressed ? `${colors.primary}08` : colors.muted,
+              opacity: pressed ? 0.92 : 1,
+            })}
+          >
             <View style={{
-              width: 56, height: 56, borderRadius: 14,
+              width: 72, height: 72, borderRadius: 22,
               backgroundColor: colors.card,
               alignItems: 'center', justifyContent: 'center',
+              borderWidth: 1, borderColor: colors.border,
+              shadowColor: '#7c3aed',
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.12,
+              shadowRadius: 14,
+              elevation: 3,
             }}>
-              <Upload size={28} color={colors.mutedForeground} strokeWidth={1.6} />
+              <Upload size={32} color={colors.primary} strokeWidth={2} />
             </View>
+
             <View style={{ alignItems: 'center', gap: 4 }}>
-              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}>
                 Selecionar PDF do edital
               </Text>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                Apenas .pdf · até {MAX_PDF_MB} MB
+              <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center', lineHeight: 18 }}>
+                Toque para escolher o arquivo do edital
               </Text>
             </View>
-          </>
-        )}
-      </Pressable>
 
-      {pdfUri ? (
+            <View style={{
+              flexDirection: 'row', alignItems: 'center', gap: 6,
+              paddingHorizontal: 12, paddingVertical: 5,
+              borderRadius: 999, backgroundColor: colors.card,
+              borderWidth: 1, borderColor: colors.border,
+            }}>
+              <FileText size={12} color={colors.mutedForeground} />
+              <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>
+                PDF · até {MAX_PDF_MB} MB
+              </Text>
+            </View>
+          </Pressable>
+        )}
+
+        {/* Inline error */}
+        {pickError ? (
+          <View style={{
+            flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+            padding: 14, borderRadius: 12,
+            backgroundColor: 'rgba(239,68,68,0.08)',
+            borderWidth: 1, borderColor: 'rgba(239,68,68,0.22)',
+          }}>
+            <AlertCircle size={18} color="#dc2626" style={{ marginTop: 1, flexShrink: 0 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>
+                Não foi possível usar este arquivo
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2, lineHeight: 17 }}>
+                {pickError}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => { animateLayout(); setPickError(''); }}
+              hitSlop={8}
+              activeOpacity={0.6}
+            >
+              <X size={15} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </ScrollView>
+
+      {/* Fixed footer "Continuar" button */}
+      <View style={{
+        paddingHorizontal: 20,
+        paddingTop: 12,
+        paddingBottom: insets.bottom + 12,
+        backgroundColor: colors.background,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+      }}>
         <Pressable
-          onPress={startAnalyze}
-          style={({ pressed }) => ({ borderRadius: 14, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
+          onPress={pdfUri ? startAnalyze : undefined}
+          disabled={!pdfUri}
+          accessibilityRole="button"
+          accessibilityLabel="Continuar para análise do edital"
+          accessibilityState={{ disabled: !pdfUri }}
+          style={({ pressed }) => ({
+            borderRadius: 14,
+            overflow: 'hidden',
+            opacity: !pdfUri ? 0.5 : pressed ? 0.88 : 1,
+          })}
         >
           <LinearGradient
-            colors={GRAD}
+            colors={pdfUri ? GRAD : [colors.muted, colors.muted]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
@@ -320,13 +525,14 @@ export default function GerarPlanoScreen() {
             }}
           >
             <Brain size={18} color="white" strokeWidth={2} />
-            <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>
-              Analisar Edital com IA
+            <Text style={{ color: pdfUri ? 'white' : colors.mutedForeground, fontWeight: '700', fontSize: 16 }}>
+              Continuar
             </Text>
+            <ChevronRight size={18} color={pdfUri ? 'white' : colors.mutedForeground} strokeWidth={2.5} />
           </LinearGradient>
         </Pressable>
-      ) : null}
-    </ScrollView>
+      </View>
+    </View>
   );
 
   const renderProgress = (label: string) => (
