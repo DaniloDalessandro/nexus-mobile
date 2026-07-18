@@ -68,14 +68,26 @@ export interface JobStatus {
   error: string | null;
 }
 
+export interface CargoConcurso {
+  cargo: string;
+  escolaridade: string;
+  vagas: number;
+  salario?: string | null;
+  vagas_total?: string | null;
+  carga_horaria?: string | null;
+}
+
+export interface AnalyzeResult {
+  concurso: string;
+  orgao: string;
+  banca?: string | null;
+  cargos: CargoConcurso[];
+}
+
 export interface AnalyzeEditalStatus {
   status: 'pending' | 'running' | 'done' | 'error';
   progress: number;
   message: string;
-  result: {
-    concurso: string;
-    orgao: string;
-    cargos: { cargo: string; escolaridade: string; vagas: number }[];
-  } | null;
+  result: AnalyzeResult | null;
   error: string | null;
 }
