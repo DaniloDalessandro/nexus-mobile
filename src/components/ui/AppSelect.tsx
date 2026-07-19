@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import type { ThemeColors } from '@/constants/colors';
 
 export interface SelectOption {
   label: string;
@@ -23,6 +24,7 @@ interface AppSelectProps {
   error?: string;
   disabled?: boolean;
   searchable?: boolean;
+  overrideColors?: ThemeColors;
 }
 
 export function AppSelect({
@@ -34,15 +36,13 @@ export function AppSelect({
   error,
   disabled,
   searchable,
+  overrideColors,
 }: AppSelectProps) {
-  const { colors } = useColorScheme();
+  const { colors: schemeColors } = useColorScheme();
+  const colors = overrideColors ?? schemeColors;
   const [focused, setFocused] = useState(false);
 
-  const borderColor = error
-    ? colors.destructive
-    : focused
-    ? colors.primary
-    : colors.border;
+  const borderColor = error ? colors.destructive : focused ? colors.primary : colors.border;
 
   return (
     <View style={styles.wrapper}>
@@ -56,7 +56,7 @@ export function AppSelect({
         labelField="label"
         valueField="value"
         value={value}
-        onChange={item => onChange(item.value)}
+        onChange={(item) => onChange(item.value)}
         placeholder={placeholder}
         disable={disabled}
         search={searchable}
@@ -71,18 +71,22 @@ export function AppSelect({
             opacity: disabled ? 0.6 : 1,
           },
         ]}
-        containerStyle={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}
+        containerStyle={[
+          styles.container,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
         itemTextStyle={{ color: colors.foreground, fontSize: 15 }}
         selectedTextStyle={{ color: colors.foreground, fontSize: 15 }}
         placeholderStyle={{ color: colors.mutedForeground, fontSize: 15 }}
-        inputSearchStyle={[styles.searchInput, { color: colors.foreground, borderColor: colors.border }]}
+        inputSearchStyle={[
+          styles.searchInput,
+          { color: colors.foreground, borderColor: colors.border },
+        ]}
         activeColor={`${colors.primary}18`}
         iconColor={colors.mutedForeground}
         iconStyle={styles.icon}
       />
-      {error && (
-        <Text style={[styles.errorText, { color: colors.destructive }]}>{error}</Text>
-      )}
+      {error && <Text style={[styles.errorText, { color: colors.destructive }]}>{error}</Text>}
     </View>
   );
 }

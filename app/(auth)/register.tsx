@@ -252,8 +252,8 @@ export default function RegisterScreen() {
   const addFormation = () =>
     setFormations((p) => [
       ...p,
-      { id: uid(), level: watch('education_level') || '', course_name: '' },
-    ]); // eslint-disable-line react-hooks/incompatible-library
+      { id: uid(), level: watch('education_level') || '', course_name: '' }, // eslint-disable-line react-hooks/incompatible-library
+    ]);
   const removeFormation = (id: string) => setFormations((p) => p.filter((f) => f.id !== id));
   const updateFormation = (id: string, field: 'level' | 'course_name', value: string) =>
     setFormations((p) => p.map((f) => (f.id === id ? { ...f, [field]: value } : f)));
@@ -503,6 +503,7 @@ export default function RegisterScreen() {
                   name="first_name"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="Nome *"
                       placeholder="João"
                       value={field.value}
@@ -519,6 +520,7 @@ export default function RegisterScreen() {
                   name="last_name"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="Sobrenome *"
                       placeholder="Silva"
                       value={field.value}
@@ -535,6 +537,7 @@ export default function RegisterScreen() {
                   name="cpf"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="CPF *"
                       placeholder="000.000.000-00"
                       keyboardType="numeric"
@@ -551,6 +554,7 @@ export default function RegisterScreen() {
                   name="birth_date"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="Nascimento *"
                       placeholder="DD/MM/AAAA"
                       keyboardType="numeric"
@@ -567,6 +571,7 @@ export default function RegisterScreen() {
                   name="email"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="E-mail *"
                       placeholder="seu@email.com"
                       keyboardType="email-address"
@@ -585,6 +590,7 @@ export default function RegisterScreen() {
                   name="phone"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="Telefone *"
                       placeholder="(00) 00000-0000"
                       keyboardType="phone-pad"
@@ -601,6 +607,7 @@ export default function RegisterScreen() {
                   name="password"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="Senha *"
                       placeholder="Mínimo 8 caracteres"
                       secureTextEntry
@@ -618,6 +625,7 @@ export default function RegisterScreen() {
                   name="confirm"
                   render={({ field }) => (
                     <AppInput
+                      overrideColors={colors}
                       label="Confirmar senha *"
                       placeholder="Repita a senha"
                       secureTextEntry
@@ -635,6 +643,7 @@ export default function RegisterScreen() {
                   name="state"
                   render={({ field }) => (
                     <AppSelect
+                      overrideColors={colors}
                       label="Estado (UF)"
                       options={statesOptions}
                       value={field.value}
@@ -650,6 +659,7 @@ export default function RegisterScreen() {
                   name="city"
                   render={({ field }) => (
                     <AppSelect
+                      overrideColors={colors}
                       label="Cidade"
                       options={citiesOptions}
                       value={field.value}
@@ -683,6 +693,7 @@ export default function RegisterScreen() {
                   name="education_level"
                   render={({ field }) => (
                     <AppSelect
+                      overrideColors={colors}
                       label="Nível de escolaridade"
                       options={EDUCATION_LEVELS}
                       value={field.value}
@@ -730,6 +741,7 @@ export default function RegisterScreen() {
                       </Pressable>
                     </View>
                     <AppSelect
+                      overrideColors={colors}
                       label="Nível"
                       options={EDUCATION_LEVELS}
                       value={f.level}
@@ -737,6 +749,7 @@ export default function RegisterScreen() {
                       placeholder="Selecione o nível..."
                     />
                     <AppInput
+                      overrideColors={colors}
                       label="Curso *"
                       placeholder="Ex.: Direito, Engenharia Civil..."
                       value={f.course_name}
@@ -807,6 +820,7 @@ export default function RegisterScreen() {
                       </Pressable>
                     </View>
                     <AppInput
+                      overrideColors={colors}
                       label="Nome da certificação *"
                       placeholder="Ex.: AWS Solutions Architect, PMP..."
                       value={cert.name}
@@ -874,6 +888,7 @@ export default function RegisterScreen() {
                       </Pressable>
                     </View>
                     <AppSelect
+                      overrideColors={colors}
                       label="Idioma *"
                       options={POPULAR_LANGUAGES}
                       value={lang.language}
@@ -909,6 +924,7 @@ export default function RegisterScreen() {
                   name="raca_cor"
                   render={({ field }) => (
                     <AppSelect
+                      overrideColors={colors}
                       label="Raça / cor"
                       options={RACA_OPTIONS}
                       value={field.value ?? ''}

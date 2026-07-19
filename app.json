@@ -25,7 +25,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#6366f1"
       },
-      "package": "com.nexusai.app"
+      "package": "com.nexusai.app",
+      "usesCleartextTraffic": true
     },
     "plugins": [
       "expo-router",
