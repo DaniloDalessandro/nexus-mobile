@@ -19,6 +19,7 @@ type Filter = 'pending' | 'accepted' | 'declined';
 // gradient-brand-deep (header): 160deg purple → pink
 const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
+const GRAD_RED = ['#dc2626', '#ef4444'] as const;
 
 export default function ConvitesTabScreen() {
   const { colors } = useColorScheme();
@@ -291,8 +292,40 @@ export default function ConvitesTabScreen() {
                   {item.quiz_title}
                 </Text>
               </Pressable>
+              {(item.quiz_banca_name || item.quiz_cargo) ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+                  {item.quiz_banca_name ? (
+                    <View
+                      style={{
+                        backgroundColor: colors.muted,
+                        borderRadius: 6,
+                        paddingHorizontal: 8,
+                        paddingVertical: 3,
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>
+                        {item.quiz_banca_name}
+                      </Text>
+                    </View>
+                  ) : null}
+                  {item.quiz_cargo ? (
+                    <View
+                      style={{
+                        backgroundColor: colors.muted,
+                        borderRadius: 6,
+                        paddingHorizontal: 8,
+                        paddingVertical: 3,
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>
+                        {item.quiz_cargo}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              ) : null}
               <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-                Convidado por {item.creator_name}
+                Convidado por <Text style={{ fontWeight: '600', color: colors.foreground }}>{item.creator_name}</Text>
               </Text>
               <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
                 {formatRelative(item.created_at)}
@@ -337,21 +370,24 @@ export default function ConvitesTabScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Recusar convite"
                       disabled={respondMutation.isPending}
-                      style={({ pressed }) => ({
-                        height: 40,
-                        borderRadius: 11,
-                        borderWidth: 1.5,
-                        borderColor: colors.border,
-                        backgroundColor: colors.card,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 5,
-                        opacity: respondMutation.isPending ? 0.7 : pressed ? 0.8 : 1,
-                      })}
                     >
-                      <X size={15} color={colors.destructive} strokeWidth={2.4} />
-                      <Text style={{ color: colors.destructive, fontSize: 13, fontWeight: '700' }}>Recusar</Text>
+                      <LinearGradient
+                        colors={GRAD_RED}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={{
+                          height: 40,
+                          borderRadius: 11,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 5,
+                          opacity: respondMutation.isPending ? 0.7 : 1,
+                        }}
+                      >
+                        <X size={15} color="#fff" strokeWidth={2.4} />
+                        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Recusar</Text>
+                      </LinearGradient>
                     </Pressable>
                   </View>
                 </View>
