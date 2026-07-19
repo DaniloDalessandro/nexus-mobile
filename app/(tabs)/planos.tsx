@@ -22,6 +22,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
 
   const pct = Math.round(plan.progress_pct);
   const progressColor = pct >= 70 ? '#22c55e' : pct >= 40 ? '#f59e0b' : '#8b5cf6';
+  // Mostra orgão como subtítulo apenas se existir (cargo já costuma estar no título)
+  const subtitle = plan.orgao?.trim() || null;
 
   const handleShare = async () => {
     const lines = [`📚 ${plan.title}`];
@@ -46,99 +48,111 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
       }}
     >
       {/* Barra de progresso no topo */}
-      <View style={{ height: 3, backgroundColor: colors.border }}>
-        <View style={{ height: 3, width: `${pct}%`, backgroundColor: progressColor }} />
+      <View style={{ height: 5, backgroundColor: colors.border }}>
+        <View style={{ height: 5, width: `${pct}%`, backgroundColor: progressColor }} />
       </View>
 
-      <View style={{ padding: 16, gap: 12 }}>
+      <View style={{ padding: 16, gap: 14 }}>
         {/* Título + badge % */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-          <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flex: 1, gap: 4 }}>
             <Text
-              style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 21 }}
+              style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
               numberOfLines={2}
             >
               {plan.title}
             </Text>
-            {plan.cargo ? (
+            {subtitle ? (
               <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-                {plan.cargo}
+                {subtitle}
               </Text>
             ) : null}
+            <Text style={{ fontSize: 11, color: colors.mutedForeground, marginTop: 2 }}>
+              {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
+            </Text>
           </View>
           <View
             style={{
               backgroundColor: progressColor + '22',
-              borderRadius: 8,
-              paddingHorizontal: 9,
-              paddingVertical: 4,
+              borderRadius: 10,
+              paddingHorizontal: 10,
+              paddingVertical: 6,
               flexShrink: 0,
+              alignItems: 'center',
+              minWidth: 52,
             }}
           >
-            <Text style={{ fontSize: 13, fontWeight: '800', color: progressColor }}>{pct}%</Text>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: progressColor }}>{pct}%</Text>
+            <Text style={{ fontSize: 9, fontWeight: '600', color: progressColor, opacity: 0.8 }}>
+              progresso
+            </Text>
           </View>
         </View>
 
-        {/* Data de geração */}
-        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-          {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
-        </Text>
-
-        {/* Ações: botão principal + ícones */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Pressable
-            onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
-            style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+        {/* Botão primário — largura total */}
+        <Pressable
+          onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
+          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+        >
+          <LinearGradient
+            colors={GRAD_BTN}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              height: 46,
+              borderRadius: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+            }}
           >
-            <LinearGradient
-              colors={GRAD_BTN}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                height: 40,
-                borderRadius: 10,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-              }}
-            >
-              <BookOpen size={14} color="#fff" strokeWidth={2.2} />
-              <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Ver Plano</Text>
-            </LinearGradient>
-          </Pressable>
+            <BookOpen size={16} color="#fff" strokeWidth={2.2} />
+            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Ver Plano</Text>
+          </LinearGradient>
+        </Pressable>
 
+        {/* Ações secundárias */}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable
             onPress={handleShare}
             style={({ pressed }) => ({
-              width: 40,
-              height: 40,
+              flex: 1,
+              height: 38,
               borderRadius: 10,
               borderWidth: 1.5,
               borderColor: colors.border,
+              flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: 6,
               opacity: pressed ? 0.7 : 1,
             })}
           >
-            <Share2 size={16} color={colors.mutedForeground} strokeWidth={2} />
+            <Share2 size={14} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={{ fontSize: 12, fontWeight: '600', color: colors.mutedForeground }}>
+              Compartilhar
+            </Text>
           </Pressable>
 
           <Pressable
             onPress={onDelete}
             style={({ pressed }) => ({
-              width: 40,
-              height: 40,
+              flex: 1,
+              height: 38,
               borderRadius: 10,
               borderWidth: 1.5,
-              borderColor: 'rgba(239,68,68,0.25)',
+              borderColor: 'rgba(239,68,68,0.3)',
               backgroundColor: 'rgba(239,68,68,0.06)',
+              flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: 6,
               opacity: pressed ? 0.6 : 1,
             })}
           >
-            <Trash2 size={16} color="#ef4444" strokeWidth={2} />
+            <Trash2 size={14} color="#ef4444" strokeWidth={2} />
+            <Text style={{ fontSize: 12, fontWeight: '600', color: '#ef4444' }}>Excluir</Text>
           </Pressable>
         </View>
       </View>
