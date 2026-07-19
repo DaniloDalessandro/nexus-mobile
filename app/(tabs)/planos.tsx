@@ -19,6 +19,8 @@ import { Alert } from 'react-native';
 
 const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 const GRAD_BTN = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
+const GRAD_SHARE = ['#6b38f2', '#8b5cf6'] as const;
+const GRAD_DELETE = ['#dc2626', '#ef4444'] as const;
 
 function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
@@ -144,52 +146,54 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         </LinearGradient>
       </Pressable>
 
-      {/* Ações inferiores */}
-      <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 14, gap: 10, marginTop: 4 }}>
+      {/* Ações inferiores — botões preenchidos lado a lado */}
+      <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 16, paddingTop: 14, gap: 10 }}>
         <Pressable
           onPress={handleShare}
           accessibilityRole="button"
           accessibilityLabel="Compartilhar plano"
-          style={({ pressed }) => ({
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 7,
-            paddingVertical: 12,
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: colors.border,
-            backgroundColor: pressed ? colors.muted : colors.card,
-            opacity: pressed ? 0.8 : 1,
-          })}
+          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
-          <Share2 size={15} color={colors.primary ?? '#6b38f2'} strokeWidth={2.2} />
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground }}>
-            Compartilhar
-          </Text>
+          <LinearGradient
+            colors={GRAD_SHARE}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
+              paddingVertical: 13,
+              borderRadius: 12,
+            }}
+          >
+            <Share2 size={15} color="#fff" strokeWidth={2.2} />
+            <Text style={{ fontSize: 13, fontWeight: '800', color: '#fff' }}>Compartilhar</Text>
+          </LinearGradient>
         </Pressable>
 
         <Pressable
           onPress={onDelete}
           accessibilityRole="button"
           accessibilityLabel="Excluir plano"
-          style={({ pressed }) => ({
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 7,
-            paddingVertical: 12,
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: 'rgba(239,68,68,0.22)',
-            backgroundColor: pressed ? 'rgba(239,68,68,0.10)' : 'rgba(239,68,68,0.06)',
-            opacity: pressed ? 0.8 : 1,
-          })}
+          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
-          <Trash2 size={15} color="#ef4444" strokeWidth={2.2} />
-          <Text style={{ fontSize: 13, fontWeight: '700', color: '#ef4444' }}>Excluir</Text>
+          <LinearGradient
+            colors={GRAD_DELETE}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
+              paddingVertical: 13,
+              borderRadius: 12,
+            }}
+          >
+            <Trash2 size={15} color="#fff" strokeWidth={2.2} />
+            <Text style={{ fontSize: 13, fontWeight: '800', color: '#fff' }}>Excluir</Text>
+          </LinearGradient>
         </Pressable>
       </View>
     </View>

@@ -1,4 +1,4 @@
-import { MyQuiz, QuizStats, RankingResponse, QuizInvite } from '@/types/quiz';
+﻿import { MyQuiz, QuizStats, RankingResponse, QuizInvite } from '@/types/quiz';
 import { Discipline, QuizNature, Tag, Banca, ScoringRule, GlobalNotice, AcademicFormation, Certification, Language, ProfessionalProfile } from '@/types/catalog';
 import { AppNotification, NotificationsResponse } from '@/types/notification';
 import { ParticipationStart, GabaritoResponse, FinishResponse } from '@/types/participation';
@@ -46,7 +46,7 @@ export const fakeProfile: Profile = fakeMe.profile;
 export const fakeQuizzes: MyQuiz[] = [
   {
     id: 'quiz-001',
-    title: 'Simulado TRT-2 2025 — Analista Judiciario',
+    title: 'Simulado TRT-2 2025 â€” Analista Judiciário',
     description: null,
     status: 'published',
     visibility: 'public',
@@ -57,7 +57,7 @@ export const fakeQuizzes: MyQuiz[] = [
     nature_color: '#6366f1',
     banca_name: 'FCC',
     banca_sigla: 'FCC',
-    cargo: 'Analista Judiciario',
+    cargo: 'Analista Judiciário',
     orgao: 'TRT-2',
     scoring_mode: 'standard',
     time_limit_minutes: 120,
@@ -93,7 +93,7 @@ export const fakeQuizzes: MyQuiz[] = [
   },
   {
     id: 'quiz-002',
-    title: 'Simulado TJ-SP — Escrevente Tecnico Judiciario',
+    title: 'Simulado TJ-SP â€” Escrevente Técnico Judiciário',
     description: null,
     status: 'published',
     visibility: 'private',
@@ -104,7 +104,7 @@ export const fakeQuizzes: MyQuiz[] = [
     nature_color: '#8b5cf6',
     banca_name: 'VUNESP',
     banca_sigla: 'VUNESP',
-    cargo: 'Escrevente Tecnico',
+    cargo: 'Escrevente Técnico',
     orgao: 'TJ-SP',
     scoring_mode: 'negative',
     time_limit_minutes: 180,
@@ -133,7 +133,7 @@ export const fakeQuizzes: MyQuiz[] = [
   },
   {
     id: 'quiz-003',
-    title: 'Simulado Policia Federal — Agente',
+    title: 'Simulado Policia Federal â€” Agente',
     description: null,
     status: 'published',
     visibility: 'public',
@@ -180,7 +180,7 @@ export const fakeQuizzes: MyQuiz[] = [
   },
   {
     id: 'quiz-004',
-    title: 'Simulado TRE-SP — Tecnico Judiciario',
+    title: 'Simulado TRE-SP â€” Técnico Judiciário',
     description: null,
     status: 'published',
     visibility: 'public',
@@ -191,7 +191,7 @@ export const fakeQuizzes: MyQuiz[] = [
     nature_color: '#22c55e',
     banca_name: 'FCC',
     banca_sigla: 'FCC',
-    cargo: 'Tecnico Judiciario',
+    cargo: 'Técnico Judiciário',
     orgao: 'TRE-SP',
     scoring_mode: 'standard',
     time_limit_minutes: 90,
@@ -219,7 +219,7 @@ export const fakeQuizzes: MyQuiz[] = [
   },
   {
     id: 'quiz-005',
-    title: 'Simulado INSS — Tecnico do Seguro Social',
+    title: 'Simulado INSS â€” Técnico do Seguro Social',
     description: null,
     status: 'draft',
     visibility: 'private',
@@ -230,7 +230,7 @@ export const fakeQuizzes: MyQuiz[] = [
     nature_color: '#f59e0b',
     banca_name: 'CESPE/CEBRASPE',
     banca_sigla: 'CEBRASPE',
-    cargo: 'Tecnico do Seguro Social',
+    cargo: 'Técnico do Seguro Social',
     orgao: 'INSS',
     scoring_mode: 'standard',
     time_limit_minutes: 60,
@@ -266,7 +266,7 @@ export const fakeQuizStats: QuizStats = {
 export const fakeRanking: RankingResponse = {
   quiz: {
     id: 'quiz-001',
-    title: 'Simulado TRT-2 2025 — Analista Judiciario',
+    title: 'Simulado TRT-2 2025 â€” Analista Judiciário',
     description: null,
     nature_name: 'Objetiva',
     nature_color: '#6366f1',
@@ -281,7 +281,7 @@ export const fakeRanking: RankingResponse = {
     is_indeterminate: false,
     status: 'published',
     is_active: true,
-    cargo: 'Analista Judiciario',
+    cargo: 'Analista Judiciário',
     tiebreak_criteria: ['score', 'time_seconds', 'correct_count'],
     tiebreak_labels: ['Pontuacao', 'Tempo', 'Acertos'],
     immediate_vacancies: 5,
@@ -312,9 +312,9 @@ export const fakeInvites: QuizInvite[] = [
     accepted_at: null,
     expires_at: '2025-08-10T10:00:00Z',
     quiz_id: 'quiz-001',
-    quiz_title: 'Simulado TRT-2 2025 — Analista Judiciario',
+    quiz_title: 'Simulado TRT-2 2025 â€” Analista Judiciário',
     quiz_description: null,
-    quiz_cargo: 'Analista Judiciario',
+    quiz_cargo: 'Analista Judiciário',
     quiz_visibility: 'public',
     quiz_time_limit: 120,
     quiz_allowed_attempts: 3,
@@ -337,9 +337,9 @@ export const fakeInvites: QuizInvite[] = [
     accepted_at: '2025-07-06T09:00:00Z',
     expires_at: null,
     quiz_id: 'quiz-002',
-    quiz_title: 'Simulado TJ-SP — Escrevente Tecnico Judiciario',
+    quiz_title: 'Simulado TJ-SP â€” Escrevente Técnico Judiciário',
     quiz_description: null,
-    quiz_cargo: 'Escrevente Tecnico',
+    quiz_cargo: 'Escrevente Técnico',
     quiz_visibility: 'private',
     quiz_time_limit: 180,
     quiz_allowed_attempts: null,
@@ -362,9 +362,9 @@ export const fakeInvites: QuizInvite[] = [
     accepted_at: null,
     expires_at: null,
     quiz_id: 'quiz-001',
-    quiz_title: 'Simulado TRT-2 2025 — Analista Judiciario',
+    quiz_title: 'Simulado TRT-2 2025 â€” Analista Judiciário',
     quiz_description: null,
-    quiz_cargo: 'Analista Judiciario',
+    quiz_cargo: 'Analista Judiciário',
     quiz_visibility: 'public',
     quiz_time_limit: 120,
     quiz_allowed_attempts: 3,
@@ -390,7 +390,7 @@ export const fakeMyReceivedInvites: QuizInvite[] = [
     accepted_at: null,
     expires_at: '2025-08-14T10:00:00Z',
     quiz_id: 'quiz-003',
-    quiz_title: 'Simulado Policia Federal — Agente',
+    quiz_title: 'Simulado Policia Federal â€” Agente',
     quiz_description: null,
     quiz_cargo: 'Agente de Policia Federal',
     quiz_visibility: 'public',
@@ -415,9 +415,9 @@ export const fakeMyReceivedInvites: QuizInvite[] = [
     accepted_at: null,
     expires_at: '2025-08-12T10:00:00Z',
     quiz_id: 'quiz-004',
-    quiz_title: 'Simulado TRE-SP — Tecnico Judiciario',
+    quiz_title: 'Simulado TRE-SP â€” Técnico Judiciário',
     quiz_description: null,
-    quiz_cargo: 'Tecnico Judiciario',
+    quiz_cargo: 'Técnico Judiciário',
     quiz_visibility: 'public',
     quiz_time_limit: 90,
     quiz_allowed_attempts: null,
@@ -488,11 +488,11 @@ export const fakeNotices: GlobalNotice[] = [
 ];
 
 export const fakeNotifications: AppNotification[] = [
-  { id: 'n1', type: 'quiz_invite', title: 'Novo convite', body: 'Maria Santos convidou voce para o simulado "Simulado Policia Federal — Agente"', is_read: false, link: '/convites', invite_id: 'inv-101', invite_quiz_id: 'quiz-003', created_at: '2025-07-14T10:05:00Z' },
-  { id: 'n2', type: 'quiz_invite', title: 'Novo convite', body: 'Pedro Oliveira convidou voce para o simulado "Simulado TRE-SP — Tecnico Judiciario"', is_read: false, link: '/convites', invite_id: 'inv-102', invite_quiz_id: 'quiz-004', created_at: '2025-07-12T10:05:00Z' },
+  { id: 'n1', type: 'quiz_invite', title: 'Novo convite', body: 'Maria Santos convidou voce para o simulado "Simulado Policia Federal â€” Agente"', is_read: false, link: '/convites', invite_id: 'inv-101', invite_quiz_id: 'quiz-003', created_at: '2025-07-14T10:05:00Z' },
+  { id: 'n2', type: 'quiz_invite', title: 'Novo convite', body: 'Pedro Oliveira convidou voce para o simulado "Simulado TRE-SP â€” Técnico Judiciário"', is_read: false, link: '/convites', invite_id: 'inv-102', invite_quiz_id: 'quiz-004', created_at: '2025-07-12T10:05:00Z' },
   { id: 'n3', type: 'quiz_finished', title: 'Simulado finalizado', body: 'Voce concluiu "Simulado TRT-2 2025" com 76% de aproveitamento', is_read: true, link: '/simulados/quiz-001/gabarito/p-001', invite_id: null, invite_quiz_id: null, created_at: '2025-07-01T14:35:00Z' },
   { id: 'n4', type: 'ranking_drop', title: 'Posicao no ranking', body: 'Voce caiu da 6a para a 7a posicao no simulado "TRT-2 2025"', is_read: true, link: '/simulados/quiz-001/ranking', invite_id: null, invite_quiz_id: null, created_at: '2025-07-02T09:00:00Z' },
-  { id: 'n5', type: 'quiz_ending_72h', title: 'Simulado encerrando', body: 'O simulado "PF — Agente" encerra em 72 horas', is_read: true, link: '/simulados/quiz-003/informacoes', invite_id: null, invite_quiz_id: null, created_at: '2025-06-28T10:00:00Z' },
+  { id: 'n5', type: 'quiz_ending_72h', title: 'Simulado encerrando', body: 'O simulado "PF â€” Agente" encerra em 72 horas', is_read: true, link: '/simulados/quiz-003/informacoes', invite_id: null, invite_quiz_id: null, created_at: '2025-06-28T10:00:00Z' },
 ];
 
 export const fakeNotificationsResponse: NotificationsResponse = {
@@ -621,7 +621,7 @@ export const fakeFinishResponse: FinishResponse = {
 export const fakeGabarito: GabaritoResponse = {
   participation_id: 'p-001',
   quiz_id: 'quiz-001',
-  quiz_title: 'Simulado TRT-2 2025 — Analista Judiciario',
+  quiz_title: 'Simulado TRT-2 2025 â€” Analista Judiciário',
   attempt_number: 1,
   started_at: '2025-07-01T12:00:00Z',
   finished_at: '2025-07-01T14:00:00Z',
@@ -653,10 +653,10 @@ export const fakeGabarito: GabaritoResponse = {
 export const fakeStudyPlans: StudyPlanSummary[] = [
   {
     id: 'sp-001',
-    title: 'Plano TRT-2 2025 — Analista',
+    title: 'Plano TRT-2 2025 â€” Analista',
     concurso: 'TRT-2',
     orgao: 'TRT-2',
-    cargo: 'Analista Judiciario',
+    cargo: 'Analista Judiciário',
     edital_name: 'Edital TRT-2 2025.pdf',
     total_hours: 320,
     daily_hours: 4,
@@ -672,7 +672,7 @@ export const fakeStudyPlans: StudyPlanSummary[] = [
   },
   {
     id: 'sp-002',
-    title: 'Plano PF — Agente',
+    title: 'Plano PF â€” Agente',
     concurso: 'Policia Federal',
     orgao: 'PF',
     cargo: 'Agente de Policia Federal',
@@ -693,10 +693,10 @@ export const fakeStudyPlans: StudyPlanSummary[] = [
 
 export const fakeStudyPlanDetail: StudyPlan = {
   id: 'sp-001',
-  title: 'Plano TRT-2 2025 — Analista',
+  title: 'Plano TRT-2 2025 â€” Analista',
   concurso: 'TRT-2',
   orgao: 'TRT-2',
-  cargo: 'Analista Judiciario',
+  cargo: 'Analista Judiciário',
   edital_name: 'Edital TRT-2 2025.pdf',
   strategy: 'Foque inicialmente em Portugues e Direito Constitucional, que tem maior peso. Depois, avance para Direito Administrativo e Informatica. Deixe Raciocinio Logico para o final, pois tem menor peso.',
   total_hours: 320,
@@ -810,7 +810,7 @@ export const fakeAnalyzeStatus: AnalyzeEditalStatus = {
   result: {
     concurso: 'TRT-2 2025',
     orgao: 'TRT-2',
-    cargos: [{ cargo: 'Analista Judiciario', escolaridade: 'Superior', vagas: 15 }],
+    cargos: [{ cargo: 'Analista Judiciário', escolaridade: 'Superior', vagas: 15 }],
   },
   error: null,
 };
@@ -867,7 +867,7 @@ export const fakeLanguages: Language[] = [
 
 export const fakeProfessional: ProfessionalProfile = {
   main_area: 'Direito Administrativo',
-  current_position: 'Analista Judiciario',
+  current_position: 'Analista Judiciário',
   years_experience: 5,
   specialization_area: 'Direito Publico',
 };
