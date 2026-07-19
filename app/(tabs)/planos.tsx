@@ -117,7 +117,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
           onPress={handleShare}
           accessibilityRole="button"
           accessibilityLabel="Compartilhar plano"
-          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
+          style={({ pressed }) => ({ flex: 2, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
           <LinearGradient
             colors={GRAD_SHARE}
@@ -129,11 +129,12 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               justifyContent: 'center',
               gap: 8,
               paddingVertical: 14,
+              paddingHorizontal: 10,
               borderRadius: 12,
             }}
           >
             <Share2 size={16} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Compartilhar</Text>
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }} numberOfLines={1}>Compartilhar</Text>
           </LinearGradient>
         </Pressable>
 
@@ -153,11 +154,12 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               justifyContent: 'center',
               gap: 8,
               paddingVertical: 14,
+              paddingHorizontal: 10,
               borderRadius: 12,
             }}
           >
             <Trash2 size={16} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Excluir</Text>
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }} numberOfLines={1}>Excluir</Text>
           </LinearGradient>
         </Pressable>
       </View>
