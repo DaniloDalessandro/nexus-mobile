@@ -8,7 +8,7 @@ jest.mock('react-native-paper', () => {
   const { View, TextInput, TouchableOpacity } = require('react-native');
   return {
     ...jest.requireActual('react-native-paper'),
-    Searchbar: ({ value, onChangeText, placeholder, onClearIconPress, autoFocus }) =>
+    Searchbar: ({ value, onChangeText, placeholder, onClearIconPress, autoFocus }: any) =>
       React.createElement(View, null,
         React.createElement(TextInput, {
           testID: 'searchbar-input',

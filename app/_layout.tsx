@@ -22,7 +22,7 @@ function handleDeepLink(url: string) {
     const parsed = Linking.parse(url);
     const { hostname, path, queryParams } = parsed;
 
-    // quizzical://simulados/{id}
+    // nexusai://simulados/{id}
     if (hostname === 'simulados' && path) {
       const id = path.replace(/^\//, '').replace(/\/$/, '');
       if (id && /^[a-f0-9-]{20,}$/i.test(id)) {
@@ -31,7 +31,7 @@ function handleDeepLink(url: string) {
       return;
     }
 
-    // quizzical://reset-password?token=xxx
+    // nexusai://reset-password?token=xxx
     if (hostname === 'reset-password') {
       const token = queryParams?.token;
       if (token && typeof token === 'string' && token.length > 0 && token.length < 512) {
@@ -40,13 +40,13 @@ function handleDeepLink(url: string) {
       return;
     }
 
-    // quizzical://convites?code=xxx
+    // nexusai://convites?code=xxx
     if (hostname === 'convites') {
       router.push('/convites' as any);
       return;
     }
 
-    // quizzical://ranking/{id}
+    // nexusai://ranking/{id}
     if (hostname === 'ranking' && path) {
       const id = path.replace(/^\//, '').replace(/\/$/, '');
       if (id && /^[a-f0-9-]{20,}$/i.test(id)) {

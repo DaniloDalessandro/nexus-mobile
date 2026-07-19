@@ -68,6 +68,7 @@
     "@react-native/jest-preset": "^0.86.0",
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^14.0.1",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.1.10",
     "eslint": "^10.5.0",
     "eslint-config-expo": "^56.0.4",

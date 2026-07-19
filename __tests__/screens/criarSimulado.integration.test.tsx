@@ -109,7 +109,7 @@ async function renderScreen() {
 // 0 natureza | 1 banca | 2 disciplina
 
 async function preencherESubmeter(
-  utils: ReturnType<typeof render>,
+  utils: Awaited<ReturnType<typeof render>>,
   dados: { titulo: string; cargo: string; orgao: string; tempo: string; tentativas: string },
 ) {
   const inputs = utils.getAllByTestId('paper-text-input');

@@ -1,6 +1,5 @@
 module.exports = {
   preset: 'jest-expo',
-  setupFilesAfterFramework: undefined,
   setupFiles: ['./jest.setup.js'],
   transformIgnorePatterns: [
     'node_modules/(?!(' +

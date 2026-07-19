@@ -33,7 +33,7 @@ const SECTIONS: TermSection[] = [
     bg: 'rgba(67,56,202,0.10)',
     title: '1. Aceitação dos Termos',
     paragraphs: [
-      'Estes Termos de Uso ("Termos") regulam o acesso e a utilização do aplicativo Telmi / Quizzical Brain Builder ("Aplicativo"), fornecido pela equipe responsável ("nós", "Equipe").',
+      'Estes Termos de Uso ("Termos") regulam o acesso e a utilização do aplicativo NexusAI ("Aplicativo"), fornecido pela equipe responsável ("nós", "Equipe").',
       'Ao criar uma conta, acessar ou utilizar o Aplicativo, você ("Usuário") concorda integralmente com estes Termos. Caso discorde de qualquer cláusula, não utilize o Aplicativo.',
       'O uso por menores de 18 anos exige autorização dos responsáveis legais.',
     ],
@@ -241,7 +241,7 @@ export default function TermosDeUsoScreen() {
   const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id));
 
   const openEmail = () => {
-    Linking.openURL('mailto:suporte@telmi.app').catch(() => {});
+    Linking.openURL('mailto:suporte@nexusai.app').catch(() => {});
   };
 
   return (
@@ -296,7 +296,7 @@ export default function TermosDeUsoScreen() {
               Resumo
             </Text>
             <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>
-              Ao usar o Telmi você concorda com estes Termos, com a Política de Privacidade
+              Ao usar o NexusAI você concorda com estes Termos, com a Política de Privacidade
               e com o uso responsável dos simulados, planos de estudo e da inteligência artificial.
             </Text>
           </View>

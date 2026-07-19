@@ -58,7 +58,7 @@ export default function PrivacidadeSegurancaScreen() {
   };
 
   const handleContact = () => {
-    Linking.openURL('mailto:suporte@telmi.app').catch(() => {});
+    Linking.openURL('mailto:suporte@nexusai.app').catch(() => {});
   };
 
   const SECTIONS: Section[] = [
@@ -429,7 +429,7 @@ export default function PrivacidadeSegurancaScreen() {
               Dica de segurança
             </Text>
             <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>
-              Ative a 2FA, mantenha seu e-mail verificado e troque a senha a cada 90 dias. Nunca reutilize a senha do app Telmi em outros serviços.
+              Ative a 2FA, mantenha seu e-mail verificado e troque a senha a cada 90 dias. Nunca reutilize a senha do NexusAI em outros serviços.
             </Text>
           </View>
         </View>
