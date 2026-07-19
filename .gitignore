@@ -34,6 +34,7 @@ yarn-error.*
 # Env
 .env
 .env.local
+.env.production
 
 # Typescript
 *.tsbuildinfo

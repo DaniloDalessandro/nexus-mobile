@@ -1,11 +1,4 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-} from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,7 +6,7 @@ import { ArrowLeft, Mail } from 'lucide-react-native';
 import { AppInput } from '@/components/ui/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { forgotPassword } from '@/api/auth';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '@/constants/colors';
 import { forgotPasswordSchema } from '@/utils/validation';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
 import type { z } from 'zod';
@@ -21,7 +14,7 @@ import type { z } from 'zod';
 type FormData = z.infer<typeof forgotPasswordSchema>;
 
 export default function ForgotPasswordScreen() {
-  const { colors } = useColorScheme();
+  const colors = Colors.light;
   const {
     control,
     handleSubmit,
@@ -36,7 +29,7 @@ export default function ForgotPasswordScreen() {
       await forgotPassword(data.email);
       toastSuccess('E-mail enviado', 'Verifique sua caixa de entrada com as instruções');
       router.replace('/(auth)/login');
-    } catch (err: any) {
+    } catch {
       toastError('Erro', 'Não foi possível enviar o e-mail. Tente novamente.');
     }
   };
