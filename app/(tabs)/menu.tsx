@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   Switch,
   Platform,
+  Linking,
   SectionListRenderItemInfo,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -276,7 +277,18 @@ export default function MenuScreen() {
             Icon: Star,
             iconBg: 'rgba(251,191,36,0.18)',
             iconColor: '#d97706',
-            onPress: () => {},
+            onPress: () => {
+              const url = Platform.OS === 'ios'
+                ? 'itms-apps://apps.apple.com/app/id0000000000?action=write-review'
+                : 'market://details?id=com.nexusai.app';
+              Linking.openURL(url).catch(() =>
+                Linking.openURL(
+                  Platform.OS === 'ios'
+                    ? 'https://apps.apple.com/app/id0000000000'
+                    : 'https://play.google.com/store/apps/details?id=com.nexusai.app',
+                ),
+              );
+            },
             rightType: 'chevron',
           },
           {
