@@ -4,11 +4,13 @@ import { useAuthStore } from '@/store/authStore';
 import { MeResponse } from '@/types/auth';
 
 export async function login(email: string, password: string) {
-  await apiRequest('/accounts/login/', {
+  // The login endpoint returns the full MeResponse — use it directly.
+  // Avoids a second /accounts/me/ call that fails on Android real devices when
+  // HttpOnly cookies aren't yet accessible to CookieManager after login.
+  const me = await apiRequest<MeResponse>('/accounts/login/', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
-  const me = await apiRequest<MeResponse>('/accounts/me/');
   const user = { id: me.id, email: me.email, username: me.email };
   useAuthStore.getState().setAuth(user, me.profile, me.roles);
   return me;
@@ -52,7 +54,11 @@ export async function resetPassword(token: string, password: string, password_co
   });
 }
 
-export async function changePassword(old_password: string, new_password: string, confirm_password: string) {
+export async function changePassword(
+  old_password: string,
+  new_password: string,
+  confirm_password: string,
+) {
   return apiRequest('/accounts/change-password/', {
     method: 'POST',
     body: JSON.stringify({ old_password, new_password, confirm_password }),
