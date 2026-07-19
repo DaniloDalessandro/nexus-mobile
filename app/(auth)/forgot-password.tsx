@@ -67,6 +67,7 @@ export default function ForgotPasswordScreen() {
                 value={field.value}
                 onChangeText={field.onChange}
                 error={errors.email?.message}
+                overrideColors={colors}
               />
             )}
           />

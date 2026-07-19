@@ -247,6 +247,7 @@ export default function LoginScreen() {
                     value={value}
                     onChangeText={onChange}
                     error={errors.email?.message}
+                    overrideColors={colors}
                   />
                 )}
               />
@@ -263,6 +264,7 @@ export default function LoginScreen() {
                     value={value}
                     onChangeText={onChange}
                     error={errors.password?.message}
+                    overrideColors={colors}
                     returnKeyType="done"
                     onSubmitEditing={handleSubmit(onSubmit)}
                   />
