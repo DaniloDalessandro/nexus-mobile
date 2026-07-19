@@ -111,8 +111,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         </LinearGradient>
       </Pressable>
 
-      {/* Ações inferiores — botões preenchidos lado a lado */}
-      <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingBottom: 16, paddingTop: 14, gap: 10 }}>
+      {/* Ações inferiores — botões preenchidos lado a lado (mesma largura de Ver Plano) */}
+      <View style={{ flexDirection: 'row', marginTop: 14, marginHorizontal: 16, marginBottom: 16, gap: 10 }}>
         <Pressable
           onPress={handleShare}
           accessibilityRole="button"
@@ -127,13 +127,13 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 7,
-              paddingVertical: 13,
+              gap: 8,
+              paddingVertical: 14,
               borderRadius: 12,
             }}
           >
-            <Share2 size={15} color="#fff" strokeWidth={2.2} />
-            <Text style={{ fontSize: 13, fontWeight: '800', color: '#fff' }}>Compartilhar</Text>
+            <Share2 size={16} color="#fff" strokeWidth={2.2} />
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Compartilhar</Text>
           </LinearGradient>
         </Pressable>
 
@@ -151,13 +151,13 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 7,
-              paddingVertical: 13,
+              gap: 8,
+              paddingVertical: 14,
               borderRadius: 12,
             }}
           >
-            <Trash2 size={15} color="#fff" strokeWidth={2.2} />
-            <Text style={{ fontSize: 13, fontWeight: '800', color: '#fff' }}>Excluir</Text>
+            <Trash2 size={16} color="#fff" strokeWidth={2.2} />
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Excluir</Text>
           </LinearGradient>
         </Pressable>
       </View>
