@@ -315,34 +315,47 @@ export default function GerarPlanoScreen() {
           </View>
         </View>
       ) : (
-        /* ── Drop zone ── */
-        <Pressable
+        /* Drop zone — borda dashed roxa via wrapper View (Android não suporta borderRadius+dashed juntos) */
+        <TouchableOpacity
           onPress={pickPDF}
+          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="Selecionar PDF do edital"
-          style={({ pressed }) => ({
-            borderWidth: 1.5,
-            borderStyle: 'dashed',
-            borderColor: pressed ? colors.primary : isDark ? 'rgba(255,255,255,0.2)' : '#c4c4d4',
+          style={{
             borderRadius: 16,
-            paddingVertical: 28,
+            overflow: 'hidden',
+          }}
+        >
+          <View style={{
+            borderWidth: 2,
+            borderStyle: 'dashed',
+            borderColor: isDark ? 'rgba(124,58,237,0.55)' : 'rgba(124,58,237,0.5)',
+            borderRadius: 16,
+            paddingVertical: 40,
             paddingHorizontal: 24,
             alignItems: 'center',
-            gap: 8,
-            backgroundColor: pressed
-              ? `${colors.primary}08`
-              : isDark ? 'rgba(255,255,255,0.03)' : '#f8f7fd',
-          })}
-        >
-          <Upload size={28} color={isDark ? 'rgba(255,255,255,0.4)' : '#a78bdd'} strokeWidth={1.6} />
+            justifyContent: 'center',
+            gap: 12,
+            backgroundColor: isDark ? 'rgba(124,58,237,0.06)' : 'rgba(124,58,237,0.04)',
+          }}>
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <Upload
+                size={40}
+                color={isDark ? 'rgba(255,255,255,0.45)' : '#8b6fbf'}
+                strokeWidth={1.4}
+              />
+            </View>
 
-          <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground, letterSpacing: -0.2, marginTop: 4 }}>
-            Arraste o edital aqui
-          </Text>
-          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-            ou toque para selecionar · apenas PDF
-          </Text>
-        </Pressable>
+            <View style={{ alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: colors.foreground, letterSpacing: -0.3, textAlign: 'center' }}>
+                Arraste o edital aqui
+              </Text>
+              <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center' }}>
+                ou toque para selecionar · apenas PDF
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
       )}
 
       {/* Inline error */}
