@@ -8,7 +8,7 @@ import { Brain, Share2, Plus, BookOpen, FileText, Search, Trash2 } from 'lucide-
 import { Button } from '@/components/ui/Button';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
-import type { StudyPlan } from '@/types/studyPlan';
+import type { StudyPlanSummary } from '@/types/studyPlan';
 import { formatDate } from '@/utils/date';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
@@ -17,13 +17,13 @@ import { Alert } from 'react-native';
 const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 const GRAD_BTN = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
 
-function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void }) {
+function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
 
-  const totalTopics = plan.disciplines.reduce((s, d) => s + d.topics.length, 0);
-  const doneTopics  = plan.disciplines.reduce((s, d) => s + d.topics.filter(t => t.is_done).length, 0);
-  const pct = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
-  const weeks = plan.weekly_hours > 0 ? Math.ceil(plan.total_hours / plan.weekly_hours) : null;
+  const pct = Math.round(plan.progress_pct);
+  const totalHours = Number(plan.total_hours);
+  const weeklyHours = Number(plan.weekly_hours);
+  const weeks = weeklyHours > 0 ? Math.ceil(totalHours / weeklyHours) : null;
 
   const handleShare = async () => {
     const text = [
@@ -32,7 +32,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
       plan.cargo ? `💼 ${plan.cargo}` : '',
       `📊 Progresso: ${pct}%`,
       `⏱ Carga horária: ${plan.total_hours}h total · ${plan.daily_hours}h/dia`,
-      `📖 ${plan.disciplines.length} disciplinas`,
+      `📖 ${plan.discipline_count} disciplinas`,
     ].filter(Boolean).join('\n');
     await Share.share({ message: text, title: plan.title });
   };
@@ -88,7 +88,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlan; onDelete: () => void })
             <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
               <View style={{ backgroundColor: colors.muted, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 }}>
                 <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
-                  {plan.disciplines.length} disciplina{plan.disciplines.length !== 1 ? 's' : ''}
+                  {plan.discipline_count} disciplina{plan.discipline_count !== 1 ? 's' : ''}
                 </Text>
               </View>
               {weeks !== null && (
@@ -192,7 +192,7 @@ export default function PlanosScreen() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
 
-  const { data: plans = [], isLoading, refetch, isFetching } = useQuery<StudyPlan[]>({
+  const { data: plans = [], isLoading, refetch, isFetching } = useQuery<StudyPlanSummary[]>({
     queryKey: ['study-plans'],
     queryFn: () => StudyPlanAPI.list(),
   });
@@ -206,7 +206,7 @@ export default function PlanosScreen() {
     onError: (err: any) => toastError('Erro', err.message),
   });
 
-  const handleDelete = (plan: StudyPlan) => {
+  const handleDelete = (plan: StudyPlanSummary) => {
     Alert.alert(
       'Excluir plano',
       `Deseja excluir "${plan.title}"? Esta ação não pode ser desfeita.`,

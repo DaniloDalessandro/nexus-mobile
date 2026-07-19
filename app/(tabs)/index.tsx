@@ -325,7 +325,7 @@ export default function DashboardScreen() {
                   </Text>
                   <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
                     {activePlans.length > 0
-                      ? `${activePlans.length} ${activePlans.length === 1 ? 'plano ativo' : 'planos ativos'} — continue estudando`
+                      ? `${activePlans.length} ${activePlans.length === 1 ? 'plano' : 'planos'}`
                       : 'Analise um edital e crie um plano personalizado com IA'}
                   </Text>
                 </View>
@@ -333,31 +333,12 @@ export default function DashboardScreen() {
                   <BookMarked size={28} color="white" strokeWidth={2} />
                 </View>
               </View>
-              {activePlans.length > 0 ? (
-                <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}>
-                  <View style={{ height: 4, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 3, marginBottom: 6 }}>
-                    <View
-                      style={{
-                        height: 4,
-                        width: `${Math.round(activePlans.reduce((a, p) => a + p.progress_pct, 0) / activePlans.length)}%`,
-                        backgroundColor: '#fff',
-                        borderRadius: 3,
-                      }}
-                    />
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Ver planos</Text>
-                    <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
-                  </View>
-                </View>
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 20, paddingBottom: 16 }}>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
-                    Gerar plano
-                  </Text>
-                  <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
-                </View>
-              )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 20, paddingBottom: 16 }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
+                  {activePlans.length > 0 ? 'Ver planos' : 'Gerar plano'}
+                </Text>
+                <ChevronRight size={13} color="rgba(255,255,255,0.7)" />
+              </View>
             </LinearGradient>
           </TouchableOpacity>
         </View>
