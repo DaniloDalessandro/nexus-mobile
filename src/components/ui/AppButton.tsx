@@ -58,12 +58,15 @@ export function AppButton({
         styles.base,
         { height, borderRadius: 12 },
         fullWidth && styles.fullWidth,
-        variant === 'destructive' && { backgroundColor: colors.destructive },
         style,
       ]}
       contentStyle={{ height, flexDirection: 'row', alignItems: 'center' }}
       labelStyle={{ fontSize, fontWeight: '700', letterSpacing: 0.1 }}
-      buttonColor={variant === 'primary' ? colors.primary : undefined}
+      buttonColor={
+        variant === 'primary' ? colors.primary :
+        variant === 'destructive' ? colors.destructive :
+        undefined
+      }
       textColor={
         variant === 'primary' || variant === 'destructive'
           ? '#ffffff'
