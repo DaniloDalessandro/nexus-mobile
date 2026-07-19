@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Brain, Share2, Plus, BookOpen, Search, Trash2,
-  MoreVertical, Calendar, Play,
+  Calendar, Play,
 } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -32,21 +32,6 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
     await Share.share({ message: lines.join('\n'), title: plan.title });
   };
 
-  const openMenu = () => {
-    Alert.alert(plan.title, undefined, [
-      {
-        text: 'Compartilhar',
-        onPress: handleShare,
-      },
-      {
-        text: 'Excluir plano',
-        style: 'destructive',
-        onPress: onDelete,
-      },
-      { text: 'Cancelar', style: 'cancel' },
-    ]);
-  };
-
   return (
     <View
       style={{
@@ -62,50 +47,30 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         shadowRadius: 8,
       }}
     >
-      {/* Header — título + menu ⋮ */}
-      <View style={{ padding: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'flex-start' }}>
-        <View style={{ flex: 1, gap: 4, paddingRight: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <BookOpen size={16} color={colors.primary ?? '#6b38f2'} strokeWidth={2.4} />
-            <Text
-              style={{ fontSize: 16, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}
-              numberOfLines={2}
-            >
-              {plan.title}
-            </Text>
-          </View>
-          {plan.cargo ? (
-            <Text
-              style={{ fontSize: 13, fontWeight: '600', color: colors.foreground, marginTop: 4 }}
-              numberOfLines={1}
-            >
-              {plan.cargo}
-            </Text>
-          ) : null}
-          {plan.orgao ? (
-            <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-              {plan.orgao}
-            </Text>
-          ) : null}
+      {/* Header — título do concurso */}
+      <View style={{ padding: 16, paddingBottom: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <BookOpen size={16} color={colors.primary ?? '#6b38f2'} strokeWidth={2.4} />
+          <Text
+            style={{ fontSize: 16, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}
+            numberOfLines={2}
+          >
+            {plan.title}
+          </Text>
         </View>
-
-        <Pressable
-          onPress={openMenu}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Mais opções"
-          style={({ pressed }) => ({
-            width: 32,
-            height: 32,
-            borderRadius: 10,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: pressed ? colors.muted : 'transparent',
-            flexShrink: 0,
-          })}
-        >
-          <MoreVertical size={18} color={colors.mutedForeground} strokeWidth={2.2} />
-        </Pressable>
+        {plan.cargo ? (
+          <Text
+            style={{ fontSize: 13, fontWeight: '600', color: colors.foreground, marginTop: 4 }}
+            numberOfLines={1}
+          >
+            {plan.cargo}
+          </Text>
+        ) : null}
+        {plan.orgao ? (
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+            {plan.orgao}
+          </Text>
+        ) : null}
       </View>
 
       {/* Data */}
@@ -253,15 +218,19 @@ export default function PlanosScreen() {
           <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
             Planos de Estudo
           </Text>
-          <Button
+          <Pressable
             onPress={() => router.push('/plano-estudos/gerar')}
-            size="sm"
+            accessibilityRole="button"
             accessibilityLabel="Gerar novo plano"
-            style={{ backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 11, height: 36, gap: 6, paddingHorizontal: 14 }}
+            hitSlop={8}
+            style={({ pressed }) => ({
+              width: 36, height: 36, borderRadius: 11,
+              alignItems: 'center', justifyContent: 'center',
+              opacity: pressed ? 0.7 : 1,
+            })}
           >
-            <Plus size={15} color="#fff" strokeWidth={2.5} />
-            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Criar</Text>
-          </Button>
+            <Plus size={24} color="#fff" strokeWidth={2.5} />
+          </Pressable>
         </View>
         <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 4, marginBottom: 4 }}>
           {plans.length} plano{plans.length !== 1 ? 's' : ''} gerado{plans.length !== 1 ? 's' : ''}
