@@ -71,6 +71,11 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
           >
             {plan.title}
           </Text>
+          {plan.cargo ? (
+            <Text style={{ marginTop: 2, fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+              {plan.cargo}
+            </Text>
+          ) : null}
           {weeks !== null && weeks > 0 && (
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
               <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted }}>
