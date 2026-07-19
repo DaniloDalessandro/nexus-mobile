@@ -111,13 +111,13 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         </LinearGradient>
       </Pressable>
 
-      {/* Ações inferiores — botões preenchidos edge-to-edge */}
-      <View style={{ flexDirection: 'row', marginTop: 14, gap: 0 }}>
+      {/* Ações inferiores — botões soltos lado a lado, mesma largura total de Ver Plano */}
+      <View style={{ flexDirection: 'row', marginHorizontal: 16, marginTop: 10, marginBottom: 16, gap: 10 }}>
         <Pressable
           onPress={handleShare}
           accessibilityRole="button"
           accessibilityLabel="Compartilhar plano"
-          style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
+          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
           <LinearGradient
             colors={GRAD_SHARE}
@@ -129,7 +129,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               justifyContent: 'center',
               gap: 8,
               paddingVertical: 14,
-              paddingHorizontal: 12,
+              borderRadius: 12,
             }}
           >
             <Share2 size={16} color="#fff" strokeWidth={2.2} />
@@ -141,7 +141,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
           onPress={onDelete}
           accessibilityRole="button"
           accessibilityLabel="Excluir plano"
-          style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}
+          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
           <LinearGradient
             colors={GRAD_DELETE}
@@ -153,7 +153,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               justifyContent: 'center',
               gap: 8,
               paddingVertical: 14,
-              paddingHorizontal: 12,
+              borderRadius: 12,
             }}
           >
             <Trash2 size={16} color="#fff" strokeWidth={2.2} />
