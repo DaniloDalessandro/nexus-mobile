@@ -227,18 +227,8 @@ export default function PrivacidadeSegurancaScreen() {
         end={{ x: 0.84, y: 0 }}
         style={{ paddingTop: insets.top + 16, paddingBottom: 24, paddingHorizontal: 20 }}
       >
-        <View style={{ marginBottom: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton variant="gradient" />
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{
-            width: 50, height: 50, borderRadius: 16,
-            backgroundColor: 'rgba(255,255,255,0.18)',
-            alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Shield size={26} color="#fff" />
-          </View>
           <View>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.3 }}>
               Privacidade e Segurança
