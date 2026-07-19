@@ -1,0 +1,37 @@
+# Dependencies (EAS installs them)
+node_modules/
+
+# Git
+.git/
+
+# Android build artifacts
+android/build/
+android/app/build/
+android/.gradle/
+android/.idea/
+
+# iOS build artifacts
+ios/build/
+ios/Pods/
+ios/DerivedData/
+
+# Tests
+__tests__/
+coverage/
+
+# Protótipos e docs
+prototipo/
+*.md
+!README.md
+
+# Dev tools
+.husky/
+.maestro/
+.github/
+
+# Misc
+.expo/
+*.log
+*.lock
+!package-lock.json
+.DS_Store

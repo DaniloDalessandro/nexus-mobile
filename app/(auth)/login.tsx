@@ -21,7 +21,7 @@ import { login } from '@/api/auth';
 import { loginSchema } from '@/utils/validation';
 import { getApiHost } from '@/api/client';
 import { toastError } from '@/components/ui/Toast';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '@/constants/colors';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -38,7 +38,7 @@ const { width: W } = Dimensions.get('window');
 type FormData = z.infer<typeof loginSchema>;
 
 export default function LoginScreen() {
-  const { colors } = useColorScheme();
+  const colors = Colors.light;
   const insets = useSafeAreaInsets();
 
   // Animation values — set via useEffect to ensure they fire correctly on Android
@@ -60,7 +60,10 @@ export default function LoginScreen() {
 
     // Title fades up
     titleOpacity.value = withDelay(180, withTiming(1, { duration: 350 }));
-    titleY.value = withDelay(180, withTiming(0, { duration: 350, easing: Easing.out(Easing.quad) }));
+    titleY.value = withDelay(
+      180,
+      withTiming(0, { duration: 350, easing: Easing.out(Easing.quad) }),
+    );
 
     // Card slides up
     cardOpacity.value = withDelay(260, withTiming(1, { duration: 380 }));
@@ -73,6 +76,7 @@ export default function LoginScreen() {
     // Button slides up
     btnOpacity.value = withDelay(620, withTiming(1, { duration: 300 }));
     btnY.value = withDelay(620, withTiming(0, { duration: 300, easing: Easing.out(Easing.quad) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const logoStyle = useAnimatedStyle(() => ({
@@ -94,7 +98,11 @@ export default function LoginScreen() {
     transform: [{ translateY: btnY.value }],
   }));
 
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
@@ -120,7 +128,10 @@ export default function LoginScreen() {
       {/* StatusBar handled globally by _layout.tsx */}
 
       {/* Decorative SVG background */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        pointerEvents="none"
+      >
         <Svg width={W} height="100%" style={{ position: 'absolute', top: 0, left: 0 }}>
           <Circle cx={W * 0.88} cy={-10} r={180} fill="rgba(99,102,241,0.45)" />
           <Circle cx={W * 0.05} cy={130} r={130} fill="rgba(139,92,246,0.28)" />
@@ -138,7 +149,14 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* ── Header ── */}
-          <View style={{ alignItems: 'center', paddingTop: insets.top + 16, paddingBottom: 32, paddingHorizontal: 24 }}>
+          <View
+            style={{
+              alignItems: 'center',
+              paddingTop: insets.top + 16,
+              paddingBottom: 32,
+              paddingHorizontal: 24,
+            }}
+          >
             {/* Logo icon */}
             <Animated.View style={[logoStyle, { marginBottom: 16 }]}>
               <View
@@ -159,7 +177,9 @@ export default function LoginScreen() {
 
             {/* Title + subtitle */}
             <Animated.View style={[titleStyle, { alignItems: 'center', gap: 6 }]}>
-              <Text style={{ fontSize: 28, fontWeight: '800', color: 'white', letterSpacing: -0.5 }}>
+              <Text
+                style={{ fontSize: 28, fontWeight: '800', color: 'white', letterSpacing: -0.5 }}
+              >
                 NexusAI
               </Text>
               <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>
@@ -200,44 +220,62 @@ export default function LoginScreen() {
               }}
             />
 
-            <Text style={{ fontSize: 22, fontWeight: '800', color: colors.foreground, marginBottom: 24, letterSpacing: -0.3 }}>
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: '800',
+                color: colors.foreground,
+                marginBottom: 24,
+                letterSpacing: -0.3,
+              }}
+            >
               Entrar na conta
             </Text>
 
             {/* Email field */}
             <Animated.View style={[field1Style, { marginBottom: 12 }]}>
-              <Controller control={control} name="email" render={({ field: { onChange, value } }) => (
-                <AppInput
-                  label="E-mail"
-                  placeholder="seu@email.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.email?.message}
-                />
-              )} />
+              <Controller
+                control={control}
+                name="email"
+                render={({ field: { onChange, value } }) => (
+                  <AppInput
+                    label="E-mail"
+                    placeholder="seu@email.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    value={value}
+                    onChangeText={onChange}
+                    error={errors.email?.message}
+                  />
+                )}
+              />
             </Animated.View>
 
             {/* Password field */}
             <Animated.View style={[field2Style, { marginBottom: 6 }]}>
-              <Controller control={control} name="password" render={({ field: { onChange, value } }) => (
-                <AppPasswordInput
-                  label="Senha"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.password?.message}
-                  returnKeyType="done"
-                  onSubmitEditing={handleSubmit(onSubmit)}
-                />
-              )} />
+              <Controller
+                control={control}
+                name="password"
+                render={({ field: { onChange, value } }) => (
+                  <AppPasswordInput
+                    label="Senha"
+                    value={value}
+                    onChangeText={onChange}
+                    error={errors.password?.message}
+                    returnKeyType="done"
+                    onSubmitEditing={handleSubmit(onSubmit)}
+                  />
+                )}
+              />
             </Animated.View>
 
             {/* Esqueceu a senha */}
             <Link href="/(auth)/forgot-password" asChild>
               <Pressable hitSlop={8} style={{ alignSelf: 'flex-end', marginBottom: 28 }}>
-                <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>Esqueceu a senha?</Text>
+                <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>
+                  Esqueceu a senha?
+                </Text>
               </Pressable>
             </Link>
 
@@ -249,12 +287,19 @@ export default function LoginScreen() {
                 activeOpacity={0.82}
                 accessibilityRole="button"
                 accessibilityLabel="Entrar"
-                style={{ backgroundColor: colors.primary, borderRadius: 12, height: 52, alignItems: 'center', justifyContent: 'center' }}
+                style={{
+                  backgroundColor: colors.primary,
+                  borderRadius: 12,
+                  height: 52,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
-                {isSubmitting
-                  ? <ActivityIndicator color="white" size="small" />
-                  : <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>Entrar</Text>
-                }
+                {isSubmitting ? (
+                  <ActivityIndicator color="white" size="small" />
+                ) : (
+                  <Text style={{ color: 'white', fontWeight: '700', fontSize: 16 }}>Entrar</Text>
+                )}
               </TouchableOpacity>
 
               {/* Google */}
@@ -263,12 +308,35 @@ export default function LoginScreen() {
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="Entrar com Google"
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, borderWidth: 1.5, borderColor: colors.border, borderRadius: 12, height: 52, backgroundColor: colors.card }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 12,
+                  borderWidth: 1.5,
+                  borderColor: colors.border,
+                  borderRadius: 12,
+                  height: 52,
+                  backgroundColor: colors.card,
+                }}
               >
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#4285F4', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 14, fontWeight: '900', color: 'white', lineHeight: 18 }}>G</Text>
+                <View
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: 13,
+                    backgroundColor: '#4285F4',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: 14, fontWeight: '900', color: 'white', lineHeight: 18 }}>
+                    G
+                  </Text>
                 </View>
-                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>Entrar com Google</Text>
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>
+                  Entrar com Google
+                </Text>
               </TouchableOpacity>
 
               {/* Divider */}
@@ -279,15 +347,29 @@ export default function LoginScreen() {
               </View>
 
               {/* Criar conta */}
-              <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
                 <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Não tem conta?</Text>
                 <Link href="/(auth)/register" asChild>
                   <Pressable
                     accessibilityRole="link"
                     hitSlop={8}
-                    style={({ pressed }) => ({ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, backgroundColor: pressed ? `${colors.primary}12` : 'transparent' })}
+                    style={({ pressed }) => ({
+                      paddingHorizontal: 8,
+                      paddingVertical: 6,
+                      borderRadius: 8,
+                      backgroundColor: pressed ? `${colors.primary}12` : 'transparent',
+                    })}
                   >
-                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>Criar conta</Text>
+                    <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>
+                      Criar conta
+                    </Text>
                   </Pressable>
                 </Link>
               </View>
