@@ -23,6 +23,9 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
   const { colors, isDark } = useColorScheme();
 
   const weeks = plan.weekly_hours > 0 ? Math.ceil(plan.total_hours / plan.weekly_hours) : null;
+  const displayTitle = plan.cargo && plan.title.includes(' - ')
+    ? plan.title.slice(0, plan.title.lastIndexOf(' - '))
+    : plan.title;
 
   const handleShare = async () => {
     const lines = [`Plano de estudos: ${plan.title}`];
@@ -69,7 +72,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
             style={{ fontSize: 14.5, fontWeight: '700', color: colors.foreground, lineHeight: 20 }}
             numberOfLines={2}
           >
-            {plan.title}
+            {displayTitle}
           </Text>
           {plan.cargo ? (
             <Text style={{ marginTop: 2, fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
