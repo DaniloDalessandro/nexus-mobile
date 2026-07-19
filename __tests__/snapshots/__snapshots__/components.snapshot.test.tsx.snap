@@ -1,0 +1,156 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Snapshots Badge default 1`] = `
+<View
+  className="rounded-full px-2.5 py-0.5 bg-primary"
+>
+  <Text
+    className="text-xs font-semibold text-primary-foreground"
+  >
+    Publicado
+  </Text>
+</View>
+`;
+
+exports[`Snapshots Badge destructive 1`] = `
+<View
+  className="rounded-full px-2.5 py-0.5 bg-destructive"
+>
+  <Text
+    className="text-xs font-semibold text-destructive-foreground"
+  >
+    Erro
+  </Text>
+</View>
+`;
+
+exports[`Snapshots Badge success 1`] = `
+<View
+  className="rounded-full px-2.5 py-0.5"
+  style={
+    {
+      "backgroundColor": "#22c55e20",
+    }
+  }
+>
+  <Text
+    className="text-xs font-semibold text-success"
+  >
+    Concluído
+  </Text>
+</View>
+`;
+
+exports[`Snapshots Card com conteúdo 1`] = `
+<View
+  className="bg-card rounded-xl border border-border p-4"
+>
+  <Text>
+    Conteúdo
+  </Text>
+</View>
+`;
+
+exports[`Snapshots EmptyState com descrição 1`] = `
+<View
+  className="items-center justify-center px-6 py-12 gap-3"
+>
+  <Text
+    className="text-lg font-semibold text-foreground text-center"
+  >
+    Lista vazia
+  </Text>
+  <Text
+    className="text-sm text-muted-foreground text-center"
+  >
+    Nenhum item encontrado.
+  </Text>
+</View>
+`;
+
+exports[`Snapshots EmptyState simples 1`] = `
+<View
+  className="items-center justify-center px-6 py-12 gap-3"
+>
+  <Text
+    className="text-lg font-semibold text-foreground text-center"
+  >
+    Nenhum resultado
+  </Text>
+</View>
+`;
+
+exports[`Snapshots ProgressBar 0% 1`] = `
+<View
+  accessibilityRole="progressbar"
+  accessibilityValue={
+    {
+      "max": 100,
+      "min": 0,
+      "now": 0,
+    }
+  }
+  className="h-2 rounded-full bg-muted overflow-hidden"
+>
+  <View
+    className="rounded-full"
+    style={
+      {
+        "backgroundColor": "#4338ca",
+        "height": "100%",
+        "width": "0%",
+      }
+    }
+  />
+</View>
+`;
+
+exports[`Snapshots ProgressBar 50% 1`] = `
+<View
+  accessibilityRole="progressbar"
+  accessibilityValue={
+    {
+      "max": 100,
+      "min": 0,
+      "now": 50,
+    }
+  }
+  className="h-2 rounded-full bg-muted overflow-hidden"
+>
+  <View
+    className="rounded-full"
+    style={
+      {
+        "backgroundColor": "#4338ca",
+        "height": "100%",
+        "width": "50%",
+      }
+    }
+  />
+</View>
+`;
+
+exports[`Snapshots ProgressBar 100% 1`] = `
+<View
+  accessibilityRole="progressbar"
+  accessibilityValue={
+    {
+      "max": 100,
+      "min": 0,
+      "now": 100,
+    }
+  }
+  className="h-2 rounded-full bg-muted overflow-hidden"
+>
+  <View
+    className="rounded-full"
+    style={
+      {
+        "backgroundColor": "#4338ca",
+        "height": "100%",
+        "width": "100%",
+      }
+    }
+  />
+</View>
+`;

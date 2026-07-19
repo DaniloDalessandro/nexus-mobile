@@ -1,7 +1,6 @@
 module.exports = {
   preset: 'jest-expo',
-  setupFilesAfterFramework: undefined,
-  setupFiles: ['./jest.setup.js'],
+  setupFilesAfterEnv: ['./jest.setup.js'],
   transformIgnorePatterns: [
     'node_modules/(?!(' +
       '(jest-)?react-native' +
@@ -28,14 +27,31 @@ module.exports = {
       '|react-native-reanimated' +
       '|@gorhom/.*' +
       '|lucide-react-native' +
+      '|msw' +
+      '|@bundled-es-modules/.*' +
+      '|outvariant' +
+      '|strict-event-emitter' +
+      '|headers-polyfill' +
       ')/)',
   ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   testMatch: ['**/__tests__/**/*.test.{ts,tsx}'],
+  forceExit: true,
   collectCoverageFrom: [
     'src/components/ui/**/*.{ts,tsx}',
+    'src/utils/**/*.{ts,tsx}',
+    'src/store/**/*.{ts,tsx}',
     '!src/components/ui/index.ts',
+    '!src/mocks/**',
   ],
+  coverageThreshold: {
+    global: {
+      statements: 60,
+      branches: 50,
+      functions: 60,
+      lines: 60,
+    },
+  },
 };

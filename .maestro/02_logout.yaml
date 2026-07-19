@@ -1,0 +1,8 @@
+appId: com.nexusai.app
+---
+# Fluxo E2E: Logout via Menu
+- launchApp
+- tapOn: "Menu"
+- assertVisible: "Sair"
+- tapOn: "Sair"
+- assertVisible: "Entrar"
