@@ -71,36 +71,15 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
           >
             {plan.title}
           </Text>
-          {plan.cargo ? (
-            <Text style={{ marginTop: 2, fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-              {plan.cargo}
-            </Text>
-          ) : null}
-
-          {/* Badges */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-            {plan.discipline_count > 0 && (
-              <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted }}>
-                <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
-                  {plan.discipline_count} disciplinas
-                </Text>
-              </View>
-            )}
-            {weeks !== null && weeks > 0 && (
+          {weeks !== null && weeks > 0 && (
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
               <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted }}>
                 <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
                   {weeks} semanas
                 </Text>
               </View>
-            )}
-            {plan.progress_pct > 0 && (
-              <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: 'rgba(99,60,255,0.1)' }}>
-                <Text style={{ fontSize: 10, fontWeight: '600', color: '#633cff' }}>
-                  {Math.round(plan.progress_pct)}% feito
-                </Text>
-              </View>
-            )}
-          </View>
+            </View>
+          )}
         </View>
 
       </View>
@@ -225,19 +204,17 @@ export default function PlanosScreen() {
             accessibilityRole="button"
             accessibilityLabel="Criar novo plano"
             style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
+              width: 36,
               height: 36,
-              paddingHorizontal: 14,
               borderRadius: 11,
               backgroundColor: 'rgba(255,255,255,0.2)',
+              alignItems: 'center',
+              justifyContent: 'center',
               opacity: pressed ? 0.7 : 1,
               flexShrink: 0,
             })}
           >
-            <Plus size={15} color="#fff" strokeWidth={2.4} />
-            <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Criar</Text>
+            <Plus size={18} color="#fff" strokeWidth={2.4} />
           </Pressable>
         </View>
 
