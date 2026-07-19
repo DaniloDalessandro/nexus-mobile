@@ -16,6 +16,7 @@ import { Alert } from 'react-native';
 
 const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 const GRAD_BTN = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
+const GRAD_SHARE = ['#0f172a', '#1e293b'] as const;
 
 function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
@@ -43,82 +44,85 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
       }}
     >
       <View style={{ padding: 16, gap: 14 }}>
-        {/* Título */}
-        <View style={{ gap: 4 }}>
-          <Text
-            style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
-            numberOfLines={2}
-          >
-            {plan.title}
-          </Text>
-          {subtitle ? (
-            <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-              {subtitle}
+        {/* Header: título + lixeira no topo direito */}
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text
+              style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
+              numberOfLines={2}
+            >
+              {plan.title}
             </Text>
-          ) : null}
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-            {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
-          </Text>
-        </View>
-
-        {/* Botão primário */}
-        <Pressable
-          onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
-          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-        >
-          <LinearGradient
-            colors={GRAD_BTN}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              height: 46,
-              borderRadius: 12,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <BookOpen size={16} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Ver Plano</Text>
-          </LinearGradient>
-        </Pressable>
-
-        {/* Ações secundárias */}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable
-            onPress={handleShare}
-            style={({ pressed }) => ({
-              flex: 1,
-              height: 40,
-              borderRadius: 10,
-              backgroundColor: colors.muted,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Share2 size={15} color={colors.foreground} strokeWidth={2} />
-            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.foreground }}>
-              Compartilhar
+            {subtitle ? (
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            ) : null}
+            <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+              {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
             </Text>
-          </Pressable>
-
+          </View>
           <Pressable
             onPress={onDelete}
             style={({ pressed }) => ({
-              width: 40,
-              height: 40,
-              borderRadius: 10,
+              width: 32,
+              height: 32,
+              borderRadius: 8,
               backgroundColor: 'rgba(239,68,68,0.1)',
               alignItems: 'center',
               justifyContent: 'center',
               opacity: pressed ? 0.6 : 1,
+              flexShrink: 0,
             })}
           >
-            <Trash2 size={17} color="#ef4444" strokeWidth={2} />
+            <Trash2 size={15} color="#ef4444" strokeWidth={2} />
+          </Pressable>
+        </View>
+
+        {/* Botões na mesma linha */}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable
+            onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
+            style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+          >
+            <LinearGradient
+              colors={GRAD_BTN}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                height: 46,
+                borderRadius: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <BookOpen size={16} color="#fff" strokeWidth={2.2} />
+              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Ver Plano</Text>
+            </LinearGradient>
+          </Pressable>
+
+          <Pressable
+            onPress={handleShare}
+            style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+          >
+            <LinearGradient
+              colors={GRAD_SHARE}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                height: 46,
+                borderRadius: 12,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Share2 size={16} color="#fff" strokeWidth={2} />
+              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Compartilhar</Text>
+            </LinearGradient>
           </Pressable>
         </View>
       </View>
