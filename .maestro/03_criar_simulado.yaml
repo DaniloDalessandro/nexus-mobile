@@ -1,0 +1,19 @@
+appId: com.nexusai.app
+---
+# Fluxo E2E: Criar simulado
+- launchApp
+- tapOn: "Simulados"
+- tapOn:
+    id: "criar-simulado-btn"
+- assertVisible: "Criar Simulado"
+- tapOn:
+    text: "Título"
+- inputText: "Simulado E2E - Direito Constitucional"
+- tapOn:
+    text: "Cargo"
+- inputText: "Analista Judiciário"
+- tapOn:
+    text: "Próximo"
+- tapOn:
+    text: "Criar"
+- assertVisible: "Simulado criado"
