@@ -33,6 +33,7 @@ export const BottomSheet = forwardRef<BottomSheetModal, BottomSheetProps>(
       <BottomSheetModal
         ref={ref}
         snapPoints={snapPoints}
+        enableDynamicSizing={false}
         backgroundComponent={(props) => (
           <View
             {...props}
