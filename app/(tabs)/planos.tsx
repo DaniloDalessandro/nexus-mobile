@@ -4,7 +4,10 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Brain, Share2, Plus, BookOpen, Search, Trash2 } from 'lucide-react-native';
+import {
+  Brain, Share2, Plus, BookOpen, Search, Trash2,
+  MoreVertical, Calendar, Play,
+} from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
@@ -16,23 +19,37 @@ import { Alert } from 'react-native';
 
 const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 const GRAD_BTN = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
-const GRAD_SHARE = ['#0f172a', '#1e293b'] as const;
 
 function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
-  const subtitle = plan.orgao?.trim() || null;
 
   const handleShare = async () => {
-    const lines = [`📚 ${plan.title}`];
-    if (plan.cargo) lines.push(`💼 ${plan.cargo}`);
+    const lines = [`Plano de estudos: ${plan.title}`];
+    if (plan.cargo) lines.push(`Cargo: ${plan.cargo}`);
+    if (plan.orgao) lines.push(`Órgão: ${plan.orgao}`);
     await Share.share({ message: lines.join('\n'), title: plan.title });
+  };
+
+  const openMenu = () => {
+    Alert.alert(plan.title, undefined, [
+      {
+        text: 'Compartilhar',
+        onPress: handleShare,
+      },
+      {
+        text: 'Excluir plano',
+        style: 'destructive',
+        onPress: onDelete,
+      },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
   };
 
   return (
     <View
       style={{
         backgroundColor: colors.card,
-        borderRadius: 16,
+        borderRadius: 18,
         borderWidth: 1,
         borderColor: colors.border,
         overflow: 'hidden',
@@ -43,83 +60,136 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         shadowRadius: 8,
       }}
     >
-      {/* Header */}
-      <View style={{ padding: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text
-            style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
-            numberOfLines={2}
-          >
-            {plan.title}
-          </Text>
-          {subtitle ? (
-            <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-              {subtitle}
+      {/* Header — título + menu ⋮ */}
+      <View style={{ padding: 16, paddingBottom: 8, flexDirection: 'row', alignItems: 'flex-start' }}>
+        <View style={{ flex: 1, gap: 4, paddingRight: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <BookOpen size={16} color={colors.primary ?? '#6b38f2'} strokeWidth={2.4} />
+            <Text
+              style={{ fontSize: 16, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}
+              numberOfLines={2}
+            >
+              {plan.title}
+            </Text>
+          </View>
+          {plan.cargo ? (
+            <Text
+              style={{ fontSize: 13, fontWeight: '600', color: colors.foreground, marginTop: 4 }}
+              numberOfLines={1}
+            >
+              {plan.cargo}
             </Text>
           ) : null}
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-            {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
-          </Text>
+          {plan.orgao ? (
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+              {plan.orgao}
+            </Text>
+          ) : null}
         </View>
+
         <Pressable
-          onPress={onDelete}
+          onPress={openMenu}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Mais opções"
           style={({ pressed }) => ({
             width: 32,
             height: 32,
-            borderRadius: 8,
-            backgroundColor: 'rgba(239,68,68,0.1)',
+            borderRadius: 10,
             alignItems: 'center',
             justifyContent: 'center',
-            opacity: pressed ? 0.6 : 1,
+            backgroundColor: pressed ? colors.muted : 'transparent',
             flexShrink: 0,
           })}
         >
-          <Trash2 size={15} color="#ef4444" strokeWidth={2} />
+          <MoreVertical size={18} color={colors.mutedForeground} strokeWidth={2.2} />
         </Pressable>
       </View>
 
-      {/* Botões edge-to-edge */}
-      <View style={{ flexDirection: 'row', width: '100%' }}>
-        <Pressable
-          onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
-          style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+      {/* Data */}
+      <View style={{ paddingHorizontal: 16, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Calendar size={13} color={colors.mutedForeground} strokeWidth={2} />
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: '500' }}>
+          {formatDate(plan.generated_at, "d 'de' MMM 'de' yyyy")}
+        </Text>
+      </View>
+
+{/* Separador */}
+      <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: 16 }} />
+
+      {/* Ver Plano — centralizado */}
+      <Pressable
+        onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
+        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+        accessibilityRole="button"
+        accessibilityLabel="Ver plano"
+      >
+        <LinearGradient
+          colors={GRAD_BTN}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            paddingVertical: 14,
+            marginHorizontal: 16,
+            marginTop: 14,
+            borderRadius: 12,
+          }}
         >
-          <LinearGradient
-            colors={GRAD_BTN}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              height: 50,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <BookOpen size={16} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Ver Plano</Text>
-          </LinearGradient>
+          <Play size={14} color="#fff" fill="#fff" strokeWidth={0} />
+          <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Ver Plano</Text>
+        </LinearGradient>
+      </Pressable>
+
+      {/* Ações inferiores */}
+      <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 14, gap: 10, marginTop: 4 }}>
+        <Pressable
+          onPress={handleShare}
+          accessibilityRole="button"
+          accessibilityLabel="Compartilhar plano"
+          style={({ pressed }) => ({
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            paddingVertical: 12,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: pressed ? colors.muted : colors.card,
+            opacity: pressed ? 0.8 : 1,
+          })}
+        >
+          <Share2 size={15} color={colors.primary ?? '#6b38f2'} strokeWidth={2.2} />
+          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground }}>
+            Compartilhar
+          </Text>
         </Pressable>
 
         <Pressable
-          onPress={handleShare}
-          style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+          onPress={onDelete}
+          accessibilityRole="button"
+          accessibilityLabel="Excluir plano"
+          style={({ pressed }) => ({
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
+            paddingVertical: 12,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: 'rgba(239,68,68,0.22)',
+            backgroundColor: pressed ? 'rgba(239,68,68,0.10)' : 'rgba(239,68,68,0.06)',
+            opacity: pressed ? 0.8 : 1,
+          })}
         >
-          <LinearGradient
-            colors={GRAD_SHARE}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              height: 50,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <Share2 size={16} color="#fff" strokeWidth={2} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Compartilhar</Text>
-          </LinearGradient>
+          <Trash2 size={15} color="#ef4444" strokeWidth={2.2} />
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#ef4444' }}>Excluir</Text>
         </Pressable>
       </View>
     </View>
