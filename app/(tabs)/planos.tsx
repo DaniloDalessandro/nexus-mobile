@@ -1,29 +1,23 @@
 import { useState, useMemo } from 'react';
-import { View, Text, ScrollView, Pressable, RefreshControl, Share, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Pressable, RefreshControl, Share, TextInput, ActivityIndicator, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  Brain, Share2, Plus, BookOpen, Search, Trash2,
-  Calendar, Play,
-} from 'lucide-react-native';
-import { Button } from '@/components/ui/Button';
+import { FileText, Share2, Plus, Search, Trash2, Download } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
 import type { StudyPlanSummary } from '@/types/studyPlan';
 import { formatDate } from '@/utils/date';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
-import { Alert } from 'react-native';
 
 const GRAD = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
 const GRAD_BTN = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
-const GRAD_SHARE = ['#6b38f2', '#8b5cf6'] as const;
-const GRAD_DELETE = ['#dc2626', '#ef4444'] as const;
 
 function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
+
+  const weeks = plan.weekly_hours > 0 ? Math.ceil(plan.total_hours / plan.weekly_hours) : null;
 
   const handleShare = async () => {
     const lines = [`Plano de estudos: ${plan.title}`];
@@ -36,131 +30,145 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
     <View
       style={{
         backgroundColor: colors.card,
-        borderRadius: 18,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: colors.border,
-        overflow: 'hidden',
+        padding: 15,
+        shadowColor: 'hsl(280,60%,40%)',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
         elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.06,
-        shadowRadius: 8,
       }}
     >
-      {/* Header — título do concurso */}
-      <View style={{ padding: 16, paddingBottom: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <BookOpen size={16} color={colors.primary ?? '#6b38f2'} strokeWidth={2.4} />
+      {/* Top row: icon + title/cargo */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+        <View
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            backgroundColor: 'rgba(220,53,69,0.1)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <FileText size={22} color="#c0392b" strokeWidth={1.8} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text
-            style={{ fontSize: 16, fontWeight: '800', color: colors.foreground, letterSpacing: -0.2 }}
+            style={{ margin: 0, fontSize: 14.5, fontWeight: '700', color: colors.foreground, lineHeight: 20 }}
             numberOfLines={2}
           >
             {plan.title}
           </Text>
+          {plan.cargo ? (
+            <Text style={{ marginTop: 2, fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+              {plan.cargo}
+            </Text>
+          ) : null}
+
+          {/* Badges */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+            {plan.discipline_count > 0 && (
+              <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
+                  {plan.discipline_count} disciplinas
+                </Text>
+              </View>
+            )}
+            {weeks && weeks > 0 && (
+              <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
+                  {weeks} semanas
+                </Text>
+              </View>
+            )}
+            {plan.progress_pct > 0 && (
+              <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: 'rgba(99,60,255,0.1)' }}>
+                <Text style={{ fontSize: 10, fontWeight: '600', color: '#633cff' }}>
+                  {Math.round(plan.progress_pct)}% feito
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
-        {plan.cargo ? (
-          <Text
-            style={{ fontSize: 13, fontWeight: '600', color: colors.foreground, marginTop: 4 }}
-            numberOfLines={1}
-          >
-            {plan.cargo}
-          </Text>
-        ) : null}
-        {plan.orgao ? (
-          <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-            {plan.orgao}
-          </Text>
-        ) : null}
       </View>
 
-      {/* Data */}
-      <View style={{ paddingHorizontal: 16, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Calendar size={13} color={colors.mutedForeground} strokeWidth={2} />
-        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: '500' }}>
-          {formatDate(plan.generated_at, "d 'de' MMM 'de' yyyy")}
-        </Text>
-      </View>
+      {/* Date */}
+      <Text style={{ marginTop: 10, fontSize: 11, color: colors.mutedForeground }}>
+        Gerado em {formatDate(plan.generated_at, "d 'de' MMM 'de' yyyy")}
+      </Text>
 
-{/* Separador */}
-      <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: 16 }} />
-
-      {/* Ver Plano — centralizado */}
-      <Pressable
-        onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
-        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-        accessibilityRole="button"
-        accessibilityLabel="Ver plano"
-      >
-        <LinearGradient
-          colors={GRAD_BTN}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            paddingVertical: 14,
-            marginHorizontal: 16,
-            marginTop: 14,
-            borderRadius: 12,
-          }}
-        >
-          <Play size={14} color="#fff" fill="#fff" strokeWidth={0} />
-          <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>Ver Plano</Text>
-        </LinearGradient>
-      </Pressable>
-
-      {/* Ações inferiores — alinhados com Ver Plano (mesma margem horizontal), tamanhos iguais */}
-      <View style={{ flexDirection: 'row', marginHorizontal: 16, marginTop: 10, marginBottom: 16, gap: 0 }}>
+      {/* Action buttons */}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+        {/* Baixar / Ver Plano */}
         <Pressable
-          onPress={handleShare}
+          onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
+          style={({ pressed }) => ({ flex: 1, borderRadius: 11, overflow: 'hidden', opacity: pressed ? 0.85 : 1 })}
           accessibilityRole="button"
-          accessibilityLabel="Compartilhar plano"
-          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
+          accessibilityLabel="Ver plano"
         >
           <LinearGradient
-            colors={GRAD_SHARE}
+            colors={GRAD_BTN}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
+              height: 40,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 8,
-              paddingVertical: 14,
-              paddingHorizontal: 10,
-              borderRadius: 12,
+              gap: 6,
             }}
           >
-            <Share2 size={16} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }} numberOfLines={1}>Compartilhar</Text>
+            <Download size={14} color="#fff" strokeWidth={2.2} />
+            <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Baixar</Text>
           </LinearGradient>
         </Pressable>
 
+        {/* Compartilhar */}
+        <Pressable
+          onPress={handleShare}
+          style={({ pressed }) => ({
+            flex: 1,
+            height: 40,
+            borderRadius: 11,
+            borderWidth: 1.5,
+            borderColor: colors.border,
+            backgroundColor: colors.card,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            opacity: pressed ? 0.85 : 1,
+          })}
+          accessibilityRole="button"
+          accessibilityLabel="Compartilhar plano"
+        >
+          <Share2 size={14} color={colors.foreground} strokeWidth={2.2} />
+          <Text style={{ color: colors.foreground, fontSize: 12.5, fontWeight: '700' }}>Compartilhar</Text>
+        </Pressable>
+
+        {/* Excluir — ícone apenas */}
         <Pressable
           onPress={onDelete}
+          style={({ pressed }) => ({
+            width: 40,
+            height: 40,
+            flexShrink: 0,
+            borderRadius: 11,
+            borderWidth: 1.5,
+            borderColor: 'rgba(220,38,38,0.3)',
+            backgroundColor: 'rgba(220,38,38,0.06)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.8 : 1,
+          })}
           accessibilityRole="button"
           accessibilityLabel="Excluir plano"
-          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
-          <LinearGradient
-            colors={GRAD_DELETE}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              paddingVertical: 14,
-              paddingHorizontal: 10,
-              borderRadius: 12,
-            }}
-          >
-            <Trash2 size={16} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }} numberOfLines={1}>Excluir</Text>
-          </LinearGradient>
+          <Trash2 size={15} color="hsl(0,70%,46%)" strokeWidth={2} />
         </Pressable>
       </View>
     </View>
@@ -213,28 +221,35 @@ export default function PlanosScreen() {
         colors={GRAD}
         start={{ x: 0.16, y: 1 }}
         end={{ x: 0.84, y: 0 }}
-        style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 20 }}
+        style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}
       >
         {/* Title row */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
             Planos de Estudo
           </Text>
           <Pressable
             onPress={() => router.push('/plano-estudos/gerar')}
             accessibilityRole="button"
-            accessibilityLabel="Gerar novo plano"
-            hitSlop={8}
+            accessibilityLabel="Criar novo plano"
             style={({ pressed }) => ({
-              width: 36, height: 36, borderRadius: 11,
-              alignItems: 'center', justifyContent: 'center',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              height: 36,
+              paddingHorizontal: 14,
+              borderRadius: 11,
+              backgroundColor: 'rgba(255,255,255,0.2)',
               opacity: pressed ? 0.7 : 1,
+              flexShrink: 0,
             })}
           >
-            <Plus size={24} color="#fff" strokeWidth={2.5} />
+            <Plus size={15} color="#fff" strokeWidth={2.4} />
+            <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Criar</Text>
           </Pressable>
         </View>
-        <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 4, marginBottom: 4 }}>
+
+        <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 6, marginBottom: 0 }}>
           {plans.length} plano{plans.length !== 1 ? 's' : ''} gerado{plans.length !== 1 ? 's' : ''}
         </Text>
 
@@ -253,18 +268,18 @@ export default function PlanosScreen() {
             marginTop: 12,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.18,
+            shadowOpacity: 0.25,
             shadowRadius: 16,
             elevation: 4,
           }}
         >
-          <Search size={17} color={colors.mutedForeground} strokeWidth={2} />
+          <Search size={16} color={colors.mutedForeground} strokeWidth={2} />
           <TextInput
             placeholder="Buscar por concurso ou cargo..."
             placeholderTextColor={colors.mutedForeground}
             value={search}
             onChangeText={setSearch}
-            style={{ flex: 1, color: colors.foreground, fontSize: 14, padding: 0, margin: 0 }}
+            style={{ flex: 1, color: colors.foreground, fontSize: 13.5, padding: 0, margin: 0 }}
           />
         </View>
       </LinearGradient>
@@ -274,33 +289,25 @@ export default function PlanosScreen() {
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : plans.length === 0 ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
           <View
             style={{
-              width: 80,
-              height: 80,
-              borderRadius: 24,
+              width: 76,
+              height: 76,
+              borderRadius: 22,
               backgroundColor: colors.muted,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Brain size={40} color={colors.mutedForeground} strokeWidth={1.5} />
+            <FileText size={36} color={colors.mutedForeground} strokeWidth={1.8} />
           </View>
-          <View style={{ alignItems: 'center', gap: 6 }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground }}>Nenhum plano ainda</Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: 'center', lineHeight: 20 }}>
-              Envie um edital em PDF e a IA gera seu plano de estudos personalizado.
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>Nenhum plano ainda</Text>
+            <Text style={{ marginTop: 6, fontSize: 12.5, color: colors.mutedForeground, textAlign: 'center', lineHeight: 19 }}>
+              Gere seu primeiro plano de estudos personalizado com IA.
             </Text>
           </View>
-          <Button
-            onPress={() => router.push('/plano-estudos/gerar')}
-            size="lg"
-            accessibilityLabel="Gerar plano com IA"
-          >
-            <Brain size={18} color="white" strokeWidth={2} style={{ marginRight: 8 }} />
-            <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>Gerar Plano com IA</Text>
-          </Button>
         </View>
       ) : (
         <ScrollView
