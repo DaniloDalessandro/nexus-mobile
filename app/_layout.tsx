@@ -121,7 +121,6 @@ export default function RootLayout() {
                   <Stack.Screen name="(auth)" />
                   <Stack.Screen name="(tabs)" />
                   <Stack.Screen name="convites" />
-                  <Stack.Screen name="plano-estudos" />
                   <Stack.Screen name="ajuda" />
                   <Stack.Screen name="editar-perfil" />
                   <Stack.Screen name="trocar-senha" />

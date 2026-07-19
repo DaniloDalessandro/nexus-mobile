@@ -70,6 +70,10 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="plano-estudos"
+          options={{ href: null }}
+        />
+        <Tabs.Screen
           name="notificacoes"
           options={{ href: null }}
         />
