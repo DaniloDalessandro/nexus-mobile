@@ -1,6 +1,5 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Pressable, ActivityIndicator } from 'react-native';
-import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useState, useCallback } from 'react';
+import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, Modal, ScrollView, Platform, KeyboardAvoidingView } from 'react-native';
 import {
   Brain, Upload, FileText, CheckCircle, AlertTriangle, X, ChevronRight,
   Globe, Lock, Clock, Infinity, RotateCcw, Play, Eye,
@@ -100,7 +99,6 @@ function endDateFromDuration(d: Duration): string | null {
 // ── Component ─────────────────────────────────────────────────────────────────
 export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
   const { colors, isDark } = useColorScheme();
-  const ref = useRef<BottomSheetModal>(null);
 
   // State
   const [step, setStep] = useState<Step>('upload');
@@ -123,11 +121,6 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
   const [timelimit, setTimelimit] = useState<number | null>(null);
   const [quizId, setQuizId] = useState('');
   const [doneReport, setDoneReport] = useState<DoneReport | null>(null);
-
-  useEffect(() => {
-    if (visible) ref.current?.present();
-    else ref.current?.dismiss();
-  }, [visible]);
 
   const reset = useCallback(() => {
     setStep('upload');
@@ -291,16 +284,6 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
     }
   };
 
-  // ── Handle ──────────────────────────────────────────────────────────────────
-  const renderHandle = useCallback(
-    () => (
-      <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 4 }}>
-        <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
-      </View>
-    ),
-    [colors.border],
-  );
-
   // ── Helpers ─────────────────────────────────────────────────────────────────
   const PRIMARY = colors.primary ?? '#4338ca';
 
@@ -379,26 +362,39 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
   const isConfigStep = configIdx >= 0;
 
   return (
-    <BottomSheetModal
-      ref={ref}
-      snapPoints={['92%']}
-      onDismiss={handleClose}
-      backgroundComponent={({ style, ...props }) => (
-        <View
-          {...props}
-          style={[style, {
-            backgroundColor: colors.card,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-          }]}
-        />
-      )}
-      handleComponent={renderHandle}
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={handleClose}
+      statusBarTranslucent
     >
-      <BottomSheetScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48 }}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
       >
+        <Pressable
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}
+          onPress={handleClose}
+        >
+          <Pressable
+            style={{
+              backgroundColor: colors.card,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              maxHeight: '92%',
+            }}
+            onPress={() => {/* absorb touches so overlay close doesn't fire */}}
+          >
+            {/* Handle */}
+            <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 4 }}>
+              <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+            </View>
+            <ScrollView
+              contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48 }}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
         {/* ── Sheet header ── */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -1015,7 +1011,10 @@ export function CreateQuizWithAiSheet({ visible, onClose }: Props) {
             </View>
           </View>
         )}
-      </BottomSheetScrollView>
-    </BottomSheetModal>
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
