@@ -2,16 +2,44 @@ import React, { useState } from 'react';
 import { View, StyleSheet, TextInputProps } from 'react-native';
 import { TextInput, HelperText } from 'react-native-paper';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import type { ThemeColors } from '@/constants/colors';
 
 interface AppInputProps extends TextInputProps {
   label?: string;
   error?: string;
   hint?: string;
   right?: React.ReactNode;
+  /** Override the color scheme (e.g. pass Colors.light on auth screens to
+   *  prevent dark-mode inputs when the screen forces a light layout). */
+  overrideColors?: ThemeColors;
 }
 
-export function AppInput({ label, error, hint, style, right, secureTextEntry, value, onChangeText, onFocus, onBlur, placeholder, keyboardType, autoCapitalize, autoComplete, returnKeyType, onSubmitEditing, editable, maxLength, multiline, numberOfLines, ...rest }: AppInputProps) {
-  const { colors } = useColorScheme();
+export function AppInput({
+  label,
+  error,
+  hint,
+  style,
+  right,
+  overrideColors,
+  secureTextEntry,
+  value,
+  onChangeText,
+  onFocus,
+  onBlur,
+  placeholder,
+  keyboardType,
+  autoCapitalize,
+  autoComplete,
+  returnKeyType,
+  onSubmitEditing,
+  editable,
+  maxLength,
+  multiline,
+  numberOfLines,
+  ...rest
+}: AppInputProps) {
+  const { colors: schemeColors } = useColorScheme();
+  const colors = overrideColors ?? schemeColors;
 
   return (
     <View style={styles.wrapper}>
@@ -51,17 +79,17 @@ export function AppInput({ label, error, hint, style, right, secureTextEntry, va
   );
 }
 
-export function AppPasswordInput({ label = 'Senha', ...props }: Omit<AppInputProps, 'right' | 'secureTextEntry'>) {
+export function AppPasswordInput({
+  label = 'Senha',
+  ...props
+}: Omit<AppInputProps, 'right' | 'secureTextEntry'>) {
   const [visible, setVisible] = useState(false);
   return (
     <AppInput
       label={label}
       secureTextEntry={!visible}
       right={
-        <TextInput.Icon
-          icon={visible ? 'eye-off' : 'eye'}
-          onPress={() => setVisible(v => !v)}
-        />
+        <TextInput.Icon icon={visible ? 'eye-off' : 'eye'} onPress={() => setVisible((v) => !v)} />
       }
       {...props}
     />
