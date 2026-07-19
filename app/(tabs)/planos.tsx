@@ -43,88 +43,84 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         shadowRadius: 8,
       }}
     >
-      <View style={{ padding: 16, gap: 14 }}>
-        {/* Header: título + lixeira no topo direito */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text
-              style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
-              numberOfLines={2}
-            >
-              {plan.title}
+      {/* Header */}
+      <View style={{ padding: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text
+            style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
+            numberOfLines={2}
+          >
+            {plan.title}
+          </Text>
+          {subtitle ? (
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+              {subtitle}
             </Text>
-            {subtitle ? (
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-                {subtitle}
-              </Text>
-            ) : null}
-            <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-              {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
-            </Text>
-          </View>
-          <Pressable
-            onPress={onDelete}
-            style={({ pressed }) => ({
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              backgroundColor: 'rgba(239,68,68,0.1)',
+          ) : null}
+          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+            {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
+          </Text>
+        </View>
+        <Pressable
+          onPress={onDelete}
+          style={({ pressed }) => ({
+            width: 32,
+            height: 32,
+            borderRadius: 8,
+            backgroundColor: 'rgba(239,68,68,0.1)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.6 : 1,
+            flexShrink: 0,
+          })}
+        >
+          <Trash2 size={15} color="#ef4444" strokeWidth={2} />
+        </Pressable>
+      </View>
+
+      {/* Botões edge-to-edge */}
+      <View style={{ flexDirection: 'row', width: '100%' }}>
+        <Pressable
+          onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
+          style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+        >
+          <LinearGradient
+            colors={GRAD_BTN}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              height: 50,
+              flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              opacity: pressed ? 0.6 : 1,
-              flexShrink: 0,
-            })}
+              gap: 8,
+            }}
           >
-            <Trash2 size={15} color="#ef4444" strokeWidth={2} />
-          </Pressable>
-        </View>
+            <BookOpen size={16} color="#fff" strokeWidth={2.2} />
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Ver Plano</Text>
+          </LinearGradient>
+        </Pressable>
 
-        {/* Botões na mesma linha */}
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable
-            onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
-            style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+        <Pressable
+          onPress={handleShare}
+          style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+        >
+          <LinearGradient
+            colors={GRAD_SHARE}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              height: 50,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+            }}
           >
-            <LinearGradient
-              colors={GRAD_BTN}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                height: 46,
-                borderRadius: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-              }}
-            >
-              <BookOpen size={16} color="#fff" strokeWidth={2.2} />
-              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Ver Plano</Text>
-            </LinearGradient>
-          </Pressable>
-
-          <Pressable
-            onPress={handleShare}
-            style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
-          >
-            <LinearGradient
-              colors={GRAD_SHARE}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                height: 46,
-                borderRadius: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-              }}
-            >
-              <Share2 size={16} color="#fff" strokeWidth={2} />
-              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Compartilhar</Text>
-            </LinearGradient>
-          </Pressable>
-        </View>
+            <Share2 size={16} color="#fff" strokeWidth={2} />
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>Compartilhar</Text>
+          </LinearGradient>
+        </Pressable>
       </View>
     </View>
   );
