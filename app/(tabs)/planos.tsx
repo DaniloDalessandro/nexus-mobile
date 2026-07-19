@@ -19,16 +19,11 @@ const GRAD_BTN = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%
 
 function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
-
-  const pct = Math.round(plan.progress_pct);
-  const progressColor = pct >= 70 ? '#22c55e' : pct >= 40 ? '#f59e0b' : '#8b5cf6';
-  // Mostra orgão como subtítulo apenas se existir (cargo já costuma estar no título)
   const subtitle = plan.orgao?.trim() || null;
 
   const handleShare = async () => {
     const lines = [`📚 ${plan.title}`];
     if (plan.cargo) lines.push(`💼 ${plan.cargo}`);
-    lines.push(`📊 Progresso: ${pct}%`);
     await Share.share({ message: lines.join('\n'), title: plan.title });
   };
 
@@ -47,49 +42,26 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         shadowRadius: 8,
       }}
     >
-      {/* Barra de progresso no topo */}
-      <View style={{ height: 5, backgroundColor: colors.border }}>
-        <View style={{ height: 5, width: `${pct}%`, backgroundColor: progressColor }} />
-      </View>
-
       <View style={{ padding: 16, gap: 14 }}>
-        {/* Título + badge % */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text
-              style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
-              numberOfLines={2}
-            >
-              {plan.title}
-            </Text>
-            {subtitle ? (
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-                {subtitle}
-              </Text>
-            ) : null}
-            <Text style={{ fontSize: 11, color: colors.mutedForeground, marginTop: 2 }}>
-              {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
-            </Text>
-          </View>
-          <View
-            style={{
-              backgroundColor: progressColor + '22',
-              borderRadius: 10,
-              paddingHorizontal: 10,
-              paddingVertical: 6,
-              flexShrink: 0,
-              alignItems: 'center',
-              minWidth: 52,
-            }}
+        {/* Título */}
+        <View style={{ gap: 4 }}>
+          <Text
+            style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 22 }}
+            numberOfLines={2}
           >
-            <Text style={{ fontSize: 15, fontWeight: '800', color: progressColor }}>{pct}%</Text>
-            <Text style={{ fontSize: 9, fontWeight: '600', color: progressColor, opacity: 0.8 }}>
-              progresso
+            {plan.title}
+          </Text>
+          {subtitle ? (
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+              {subtitle}
             </Text>
-          </View>
+          ) : null}
+          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+            {formatDate(plan.generated_at, "d 'de' MMM yyyy")}
+          </Text>
         </View>
 
-        {/* Botão primário — largura total */}
+        {/* Botão primário */}
         <Pressable
           onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
           style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
@@ -118,10 +90,9 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
             onPress={handleShare}
             style={({ pressed }) => ({
               flex: 1,
-              height: 38,
+              height: 40,
               borderRadius: 10,
-              borderWidth: 1.5,
-              borderColor: colors.border,
+              backgroundColor: colors.muted,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
@@ -129,8 +100,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
               opacity: pressed ? 0.7 : 1,
             })}
           >
-            <Share2 size={14} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={{ fontSize: 12, fontWeight: '600', color: colors.mutedForeground }}>
+            <Share2 size={15} color={colors.foreground} strokeWidth={2} />
+            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.foreground }}>
               Compartilhar
             </Text>
           </Pressable>
@@ -138,21 +109,16 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
           <Pressable
             onPress={onDelete}
             style={({ pressed }) => ({
-              flex: 1,
-              height: 38,
+              width: 40,
+              height: 40,
               borderRadius: 10,
-              borderWidth: 1.5,
-              borderColor: 'rgba(239,68,68,0.3)',
-              backgroundColor: 'rgba(239,68,68,0.06)',
-              flexDirection: 'row',
+              backgroundColor: 'rgba(239,68,68,0.1)',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
               opacity: pressed ? 0.6 : 1,
             })}
           >
-            <Trash2 size={14} color="#ef4444" strokeWidth={2} />
-            <Text style={{ fontSize: 12, fontWeight: '600', color: '#ef4444' }}>Excluir</Text>
+            <Trash2 size={17} color="#ef4444" strokeWidth={2} />
           </Pressable>
         </View>
       </View>
