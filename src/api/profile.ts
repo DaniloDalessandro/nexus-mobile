@@ -1,15 +1,29 @@
 import { apiRequest } from './client';
 import { Profile } from '@/types/auth';
-import {
-  AcademicFormation,
-  Certification,
-  Language,
-  ProfessionalProfile,
-} from '@/types/catalog';
+import { AcademicFormation, Certification, Language, ProfessionalProfile } from '@/types/catalog';
+
+export interface AvatarItem {
+  id: string;
+  category: string;
+  label: string;
+  url: string;
+}
+
+export interface AvatarCatalog {
+  categories: Record<string, { label: string; avatars: AvatarItem[] }>;
+}
 
 export const ProfileAPI = {
   update: (data: Partial<Profile>) =>
     apiRequest<Profile>('/accounts/profile/', { method: 'PATCH', body: JSON.stringify(data) }),
+
+  getAvatars: () => apiRequest<AvatarCatalog>('/accounts/avatars/'),
+
+  updateAvatar: (avatar_url: string) =>
+    apiRequest<Profile>('/accounts/profile/', {
+      method: 'PATCH',
+      body: JSON.stringify({ avatar_url }),
+    }),
 
   academic: {
     list: () => apiRequest<AcademicFormation[]>('/accounts/me/academic/'),
@@ -23,8 +37,7 @@ export const ProfileAPI = {
         method: 'PATCH',
         body: JSON.stringify(data),
       }),
-    delete: (id: string) =>
-      apiRequest<void>(`/accounts/me/academic/${id}/`, { method: 'DELETE' }),
+    delete: (id: string) => apiRequest<void>(`/accounts/me/academic/${id}/`, { method: 'DELETE' }),
   },
 
   certifications: {
@@ -55,8 +68,7 @@ export const ProfileAPI = {
         method: 'PATCH',
         body: JSON.stringify(data),
       }),
-    delete: (id: string) =>
-      apiRequest<void>(`/accounts/me/languages/${id}/`, { method: 'DELETE' }),
+    delete: (id: string) => apiRequest<void>(`/accounts/me/languages/${id}/`, { method: 'DELETE' }),
   },
 
   professional: {
