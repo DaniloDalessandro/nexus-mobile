@@ -117,7 +117,7 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
           onPress={handleShare}
           accessibilityRole="button"
           accessibilityLabel="Compartilhar plano"
-          style={({ pressed }) => ({ flex: 2, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
+          style={({ pressed }) => ({ flex: 1, borderRadius: 12, overflow: 'hidden', opacity: pressed ? 0.88 : 1 })}
         >
           <LinearGradient
             colors={GRAD_SHARE}
