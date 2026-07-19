@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal, View, Text, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { Trophy, Info, BarChart2, Brain, Mail, ChevronRight, ClipboardList } from 'lucide-react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Trophy, Info, BarChart2, Brain, Mail, ChevronRight, ClipboardList, BookOpen } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MyQuiz } from '@/types/quiz';
+import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
 
 interface Props {
   quiz: MyQuiz | null;
@@ -25,6 +27,8 @@ interface ActionItem {
 export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
   const { colors, isDark } = useColorScheme();
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+  const [genSheetOpen, setGenSheetOpen] = useState(false);
 
   if (!quiz) return null;
 
@@ -33,7 +37,24 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
     setTimeout(() => router.push(path as any), 150);
   };
 
+  const openGeneratePlan = () => {
+    setGenSheetOpen(true);
+  };
+
+  const closeGeneratePlan = () => {
+    setGenSheetOpen(false);
+    onClose();
+  };
+
   const actions: ActionItem[] = [
+    {
+      label: 'Gerar plano de estudos',
+      desc: 'Cria um plano a partir deste simulado com IA',
+      Icon: BookOpen,
+      color: 'hsl(124, 60%, 35%)',
+      badgeBg: 'hsl(124, 60%, 45%, 0.14)',
+      onPress: openGeneratePlan,
+    },
     {
       label: 'Ranking',
       desc: 'Classificação dos participantes',
@@ -89,6 +110,7 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
   ];
 
   return (
+    <>
     <Modal
       visible={visible}
       transparent
@@ -150,6 +172,24 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
         </Pressable>
       </Pressable>
     </Modal>
+
+    {/* Sheet de gerar plano de estudos a partir deste simulado */}
+    <GeneratePlanSheet
+      visible={genSheetOpen}
+      onClose={closeGeneratePlan}
+      quizId={quiz.id}
+      quizTitle={quiz.title}
+      quizCargo={quiz.cargo}
+      quizOrgao={quiz.orgao}
+      quizDisciplineNames={quiz.disciplines?.map((d) => d.discipline_name).filter(Boolean)}
+      quizBancaName={quiz.banca_name ?? undefined}
+      quizBancaSigla={quiz.banca_sigla ?? undefined}
+      quizNatureName={quiz.nature_name ?? undefined}
+      onPlanCreated={() => {
+        queryClient?.invalidateQueries?.({ queryKey: ['study-plans'] });
+      }}
+    />
+    </>
   );
 }
 
