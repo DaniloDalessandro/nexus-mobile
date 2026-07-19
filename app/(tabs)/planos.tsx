@@ -111,8 +111,8 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
         </LinearGradient>
       </Pressable>
 
-      {/* Ações inferiores — botões soltos lado a lado, mesma largura total de Ver Plano */}
-      <View style={{ flexDirection: 'row', marginHorizontal: 16, marginTop: 10, marginBottom: 16, gap: 10 }}>
+      {/* Ações inferiores — botões soltos lado a lado, mais largos */}
+      <View style={{ flexDirection: 'row', marginHorizontal: 8, marginTop: 10, marginBottom: 16, gap: 8 }}>
         <Pressable
           onPress={handleShare}
           accessibilityRole="button"
