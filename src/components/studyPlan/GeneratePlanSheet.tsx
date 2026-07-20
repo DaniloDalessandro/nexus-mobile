@@ -8,26 +8,17 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
-import {
-  X,
-  FileText,
-  Upload,
-  ChevronRight,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-} from 'lucide-react-native';
+import { X, Upload, ChevronRight, CheckCircle2 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { StudyPlanAPI } from '@/api/studyPlan';
 import { AnalyzeEditalStatus } from '@/types/studyPlan';
-import { toastSuccess, toastError } from '../ui/Toast';
+import { toastError } from '../ui/Toast';
 
-type Step = 'choose' | 'uploading' | 'cargos' | 'generating' | 'done';
+type Step = 'choose' | 'uploading' | 'cargos' | 'generating' | 'done' | 'quiz-cargo';
 
 interface Props {
   visible: boolean;
@@ -63,33 +54,12 @@ export function GeneratePlanSheet({
   const [analyzeResult, setAnalyzeResult] = useState<AnalyzeEditalStatus['result'] | null>(null);
   const [selectedCargo, setSelectedCargo] = useState<string>('');
   const [manualCargo, setManualCargo] = useState(quizCargo ?? '');
-  const [generateJobId, setGenerateJobId] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [statusMsg, setStatusMsg] = useState('');
   const [planId, setPlanId] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    if (!visible) {
-      setStep('choose');
-      setAnalyzeJobId(null);
-      setAnalyzeResult(null);
-      setSelectedCargo('');
-      setManualCargo(quizCargo ?? '');
-      setGenerateJobId(null);
-      setProgress(0);
-      setStatusMsg('');
-      setPlanId(null);
-      if (pollRef.current) clearInterval(pollRef.current);
-    }
-  }, [visible, quizCargo]);
-
-  useEffect(() => {
-    return () => {
-      if (pollRef.current) clearInterval(pollRef.current);
-    };
-  }, []);
-
+  // Declared before effects so they can be referenced inside useEffect closures
   const startPollAnalyze = (jobId: string) => {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
@@ -140,6 +110,68 @@ export function GeneratePlanSheet({
     }, 2000);
   };
 
+  // Reset state when modal closes
+  useEffect(() => {
+    if (!visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStep('choose');
+      setAnalyzeJobId(null);
+      setAnalyzeResult(null);
+      setSelectedCargo('');
+      setManualCargo(quizCargo ?? '');
+      setProgress(0);
+      setStatusMsg('');
+      setPlanId(null);
+      if (pollRef.current) clearInterval(pollRef.current);
+    }
+  }, [visible, quizCargo]);
+
+  // Auto-gera quando vem de um simulado — pula o passo 'choose'
+  useEffect(() => {
+    if (!visible || !quizId) return;
+    const cargo = quizCargo?.trim() ?? '';
+    if (cargo) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setManualCargo(cargo);
+      setStep('generating');
+      setProgress(0);
+      setStatusMsg('Gerando plano de estudos...');
+      StudyPlanAPI.generateFromQuiz({
+        quiz_id: quizId,
+        title: quizTitle ?? cargo,
+        cargo,
+        orgao: quizOrgao,
+        discipline_names: quizDisciplineNames,
+        banca_name: quizBancaName,
+        banca_sigla: quizBancaSigla,
+        nature_name: quizNatureName,
+      })
+        .then((res) => {
+          startPollGenerate(res.job_id, true);
+        })
+        .catch((e: any) => {
+          if (e?.status === 409) {
+            toastError('Plano já existe', 'Você já tem um plano para este simulado.');
+            onClose();
+            router.push('/plano-estudos' as any);
+          } else {
+            toastError('Erro', e.message ?? 'Não foi possível gerar o plano.');
+            onClose();
+          }
+        });
+    } else {
+      // Sem cargo no simulado — pede apenas o cargo
+      setStep('quiz-cargo');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, quizId]);
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
+
   const handleUploadPDF = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -172,7 +204,6 @@ export function GeneratePlanSheet({
     setStatusMsg('Gerando plano de estudos...');
     try {
       const res = await StudyPlanAPI.generate(analyzeJobId, selectedCargo);
-      setGenerateJobId(res.job_id);
       startPollGenerate(res.job_id, false);
     } catch (e: any) {
       toastError('Erro', e.message);
@@ -196,7 +227,6 @@ export function GeneratePlanSheet({
         banca_sigla: quizBancaSigla,
         nature_name: quizNatureName,
       });
-      setGenerateJobId(res.job_id);
       startPollGenerate(res.job_id, true);
     } catch (e: any) {
       if ((e as any)?.status === 409) {
@@ -205,7 +235,7 @@ export function GeneratePlanSheet({
         router.push('/plano-estudos' as any);
       } else {
         toastError('Erro', e.message);
-        setStep('choose');
+        setStep('quiz-cargo');
       }
     }
   };
@@ -222,52 +252,50 @@ export function GeneratePlanSheet({
 
   const renderStep = () => {
     switch (step) {
+      case 'quiz-cargo':
+        return (
+          <View style={styles.body}>
+            <Text style={[styles.title, { color: colors.foreground }]}>Qual é o cargo?</Text>
+            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+              Informe o cargo pretendido para gerar seu plano personalizado com IA a partir deste
+              simulado.
+            </Text>
+            <TextInput
+              value={manualCargo}
+              onChangeText={setManualCargo}
+              placeholder="Cargo pretendido..."
+              placeholderTextColor={colors.mutedForeground}
+              autoFocus
+              style={[
+                styles.input,
+                {
+                  color: colors.foreground,
+                  borderColor: colors.border,
+                  backgroundColor: colors.card,
+                },
+              ]}
+            />
+            <Pressable
+              onPress={handleGenerateFromQuiz}
+              disabled={!manualCargo.trim()}
+              style={({ pressed }) => [
+                styles.btn,
+                { backgroundColor: '#6b38f2', opacity: pressed || !manualCargo.trim() ? 0.7 : 1 },
+              ]}
+            >
+              <Text style={styles.btnText}>Gerar com IA</Text>
+              <ChevronRight size={18} color="#fff" />
+            </Pressable>
+          </View>
+        );
+
       case 'choose':
         return (
           <View style={styles.body}>
             <Text style={[styles.title, { color: colors.foreground }]}>Gerar Plano de Estudos</Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-              Escolha como deseja gerar seu plano personalizado com IA
+              Faça upload do edital em PDF para gerar um plano de estudos personalizado com IA.
             </Text>
-
-            {quizId ? (
-              // From quiz flow
-              <>
-                <View
-                  style={[styles.optionCard, { backgroundColor: 'rgba(107,56,242,0.07)', borderColor: '#6b38f2' }]}
-                >
-                  <Text style={[styles.optionTitle, { color: colors.foreground }]}>
-                    A partir deste simulado
-                  </Text>
-                  <Text style={[styles.optionDesc, { color: colors.mutedForeground }]}>
-                    A IA analisará as disciplinas e banca deste simulado para criar um plano personalizado.
-                  </Text>
-                  <TextInput
-                    value={manualCargo}
-                    onChangeText={setManualCargo}
-                    placeholder="Cargo pretendido..."
-                    placeholderTextColor={colors.mutedForeground}
-                    style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.card }]}
-                  />
-                  <Pressable
-                    onPress={handleGenerateFromQuiz}
-                    disabled={!manualCargo.trim()}
-                    style={({ pressed }) => [
-                      styles.btn,
-                      { backgroundColor: '#6b38f2', opacity: pressed || !manualCargo.trim() ? 0.7 : 1 },
-                    ]}
-                  >
-                    <Text style={styles.btnText}>Gerar com IA</Text>
-                    <ChevronRight size={18} color="#fff" />
-                  </Pressable>
-                </View>
-
-                <View style={[styles.divider, { borderColor: colors.border }]}>
-                  <Text style={[styles.dividerText, { color: colors.mutedForeground }]}>ou</Text>
-                </View>
-              </>
-            ) : null}
-
             <Pressable
               onPress={handleUploadPDF}
               style={({ pressed }) => [
@@ -279,11 +307,24 @@ export function GeneratePlanSheet({
                 },
               ]}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(107,56,242,0.1)', alignItems: 'center', justifyContent: 'center' }}>
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}
+              >
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    backgroundColor: 'rgba(107,56,242,0.1)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   <Upload size={18} color="#6b38f2" />
                 </View>
-                <Text style={[styles.optionTitle, { color: colors.foreground }]}>Upload de Edital PDF</Text>
+                <Text style={[styles.optionTitle, { color: colors.foreground }]}>
+                  Upload de Edital PDF
+                </Text>
               </View>
               <Text style={[styles.optionDesc, { color: colors.mutedForeground }]}>
                 Faça upload do PDF do edital. A IA extrai os cargos e gera um plano completo.
@@ -300,10 +341,27 @@ export function GeneratePlanSheet({
               Analisando edital...
             </Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{statusMsg}</Text>
-            <View style={{ width: '100%', height: 6, backgroundColor: colors.border, borderRadius: 4, marginTop: 12 }}>
-              <View style={{ height: 6, width: `${progress}%`, backgroundColor: '#6b38f2', borderRadius: 4 }} />
+            <View
+              style={{
+                width: '100%',
+                height: 6,
+                backgroundColor: colors.border,
+                borderRadius: 4,
+                marginTop: 12,
+              }}
+            >
+              <View
+                style={{
+                  height: 6,
+                  width: `${progress}%`,
+                  backgroundColor: '#6b38f2',
+                  borderRadius: 4,
+                }}
+              />
             </View>
-            <Text style={{ color: colors.mutedForeground, fontSize: 13, marginTop: 6 }}>{progress}%</Text>
+            <Text style={{ color: colors.mutedForeground, fontSize: 13, marginTop: 6 }}>
+              {progress}%
+            </Text>
           </View>
         );
 
@@ -313,7 +371,8 @@ export function GeneratePlanSheet({
             <Text style={[styles.title, { color: colors.foreground }]}>Selecione o cargo</Text>
             {analyzeResult?.concurso ? (
               <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-                {analyzeResult.concurso}{analyzeResult.orgao ? ` — ${analyzeResult.orgao}` : ''}
+                {analyzeResult.concurso}
+                {analyzeResult.orgao ? ` — ${analyzeResult.orgao}` : ''}
               </Text>
             ) : null}
 
@@ -326,7 +385,8 @@ export function GeneratePlanSheet({
                     styles.cargoRow,
                     {
                       borderColor: selectedCargo === c.cargo ? '#6b38f2' : colors.border,
-                      backgroundColor: selectedCargo === c.cargo ? 'rgba(107,56,242,0.08)' : colors.card,
+                      backgroundColor:
+                        selectedCargo === c.cargo ? 'rgba(107,56,242,0.08)' : colors.card,
                     },
                   ]}
                 >
@@ -336,7 +396,8 @@ export function GeneratePlanSheet({
                     </Text>
                     {c.escolaridade ? (
                       <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>
-                        {c.escolaridade} · {c.vagas > 0 ? `${c.vagas} vagas` : 'Vagas não informadas'}
+                        {c.escolaridade} ·{' '}
+                        {c.vagas > 0 ? `${c.vagas} vagas` : 'Vagas não informadas'}
                       </Text>
                     ) : null}
                   </View>
@@ -344,10 +405,11 @@ export function GeneratePlanSheet({
                 </Pressable>
               ))}
 
-              {/* Manual input if no cargos found */}
               {(analyzeResult?.cargos ?? []).length === 0 && (
                 <>
-                  <Text style={[styles.subtitle, { color: colors.mutedForeground, marginBottom: 8 }]}>
+                  <Text
+                    style={[styles.subtitle, { color: colors.mutedForeground, marginBottom: 8 }]}
+                  >
                     Nenhum cargo encontrado. Informe manualmente:
                   </Text>
                   <TextInput
@@ -355,7 +417,14 @@ export function GeneratePlanSheet({
                     onChangeText={setSelectedCargo}
                     placeholder="Nome do cargo..."
                     placeholderTextColor={colors.mutedForeground}
-                    style={[styles.input, { color: colors.foreground, borderColor: colors.border, backgroundColor: colors.card }]}
+                    style={[
+                      styles.input,
+                      {
+                        color: colors.foreground,
+                        borderColor: colors.border,
+                        backgroundColor: colors.card,
+                      },
+                    ]}
                   />
                 </>
               )}
@@ -383,11 +452,35 @@ export function GeneratePlanSheet({
               Gerando plano...
             </Text>
             <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>{statusMsg}</Text>
-            <View style={{ width: '100%', height: 6, backgroundColor: colors.border, borderRadius: 4, marginTop: 12 }}>
-              <View style={{ height: 6, width: `${progress}%`, backgroundColor: '#6b38f2', borderRadius: 4 }} />
+            <View
+              style={{
+                width: '100%',
+                height: 6,
+                backgroundColor: colors.border,
+                borderRadius: 4,
+                marginTop: 12,
+              }}
+            >
+              <View
+                style={{
+                  height: 6,
+                  width: `${progress}%`,
+                  backgroundColor: '#6b38f2',
+                  borderRadius: 4,
+                }}
+              />
             </View>
-            <Text style={{ color: colors.mutedForeground, fontSize: 13, marginTop: 6 }}>{progress}%</Text>
-            <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 8, textAlign: 'center' }}>
+            <Text style={{ color: colors.mutedForeground, fontSize: 13, marginTop: 6 }}>
+              {progress}%
+            </Text>
+            <Text
+              style={{
+                color: colors.mutedForeground,
+                fontSize: 12,
+                marginTop: 8,
+                textAlign: 'center',
+              }}
+            >
               Isso pode levar alguns segundos. Não feche este painel.
             </Text>
           </View>
@@ -396,7 +489,16 @@ export function GeneratePlanSheet({
       case 'done':
         return (
           <View style={[styles.body, styles.centered]}>
-            <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(34,197,94,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 22,
+                backgroundColor: 'rgba(34,197,94,0.12)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <CheckCircle2 size={40} color="#22c55e" strokeWidth={2} />
             </View>
             <Text style={[styles.title, { color: colors.foreground, marginTop: 16 }]}>
@@ -421,8 +523,17 @@ export function GeneratePlanSheet({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={step === 'choose' ? onClose : undefined}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={onClose}
+    >
+      <Pressable
+        style={styles.backdrop}
+        onPress={step === 'choose' || step === 'quiz-cargo' ? onClose : undefined}
+      >
         <Pressable
           style={[
             styles.sheet,
@@ -438,7 +549,7 @@ export function GeneratePlanSheet({
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
 
           {/* Close */}
-          {step === 'choose' && (
+          {(step === 'choose' || step === 'quiz-cargo') && (
             <Pressable
               onPress={onClose}
               style={[styles.closeBtn, { backgroundColor: colors.muted }]}
@@ -540,17 +651,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
     fontSize: 15,
-  },
-  divider: {
-    borderTopWidth: 1,
-    alignItems: 'center',
-    paddingTop: 14,
-    marginTop: -4,
-  },
-  dividerText: {
-    fontSize: 12,
-    fontWeight: '600',
-    paddingHorizontal: 10,
   },
   cargoRow: {
     flexDirection: 'row',
