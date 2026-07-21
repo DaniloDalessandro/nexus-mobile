@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Users, Trophy, Brain, ChevronRight, Bell, BookMarked, ShieldAlert } from 'lucide-react-native';
+import {
+  BookOpen,
+  Users,
+  Trophy,
+  Brain,
+  ChevronRight,
+  Bell,
+  BookMarked,
+  ShieldAlert,
+} from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -15,12 +24,16 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { formatNumber } from '@/utils/format';
 import { MyQuiz } from '@/types/quiz';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CreateQuizWithAiSheet } from '@/components/quiz/CreateQuizWithAiSheet';
 import { QuizCard } from '@/components/quiz/QuizCard';
 import { QuizActionsSheet } from '@/components/quiz/QuizActionsSheet';
 
 // Prototype gradients
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
 const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
 
 function KPICard({
@@ -56,7 +69,16 @@ function KPICard({
         elevation: 4,
       }}
     >
-      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 10,
+          backgroundColor: color + '22',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <Icon size={18} color={color} />
       </View>
       {loading ? (
@@ -66,7 +88,14 @@ function KPICard({
           {formatNumber(value ?? 0)}
         </Text>
       )}
-      <Text style={{ fontSize: 11, color: colors.mutedForeground, fontWeight: '500', textAlign: 'center' }}>
+      <Text
+        style={{
+          fontSize: 11,
+          color: colors.mutedForeground,
+          fontWeight: '500',
+          textAlign: 'center',
+        }}
+      >
         {title}
       </Text>
     </View>
@@ -78,17 +107,24 @@ export default function DashboardScreen() {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
   const { unreadCount } = useNotifications();
-  const [aiVisible, setAiVisible] = useState(false);
   const [menuQuiz, setMenuQuiz] = useState<MyQuiz | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = useQuery({
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    refetch: refetchStats,
+  } = useQuery({
     queryKey: ['stats'],
     queryFn: () => SimuladosAPI.stats(),
   });
 
-  const { data: meusSimulados, isLoading: meusLoading, error: meusError, refetch: refetchMeus } = useQuery({
+  const {
+    data: meusSimulados,
+    isLoading: meusLoading,
+    refetch: refetchMeus,
+  } = useQuery({
     queryKey: ['meus-simulados'],
     queryFn: () => SimuladosAPI.meus(),
   });
@@ -110,7 +146,10 @@ export default function DashboardScreen() {
       refreshControl={
         <RefreshControl
           refreshing={statsLoading || meusLoading}
-          onRefresh={() => { refetchStats(); refetchMeus(); }}
+          onRefresh={() => {
+            refetchStats();
+            refetchMeus();
+          }}
           colors={['#6b38f2']}
           tintColor="#6b38f2"
         />
@@ -146,7 +185,9 @@ export default function DashboardScreen() {
           }}
           pointerEvents="none"
         />
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <View style={{ gap: 2 }}>
             <Text style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', fontWeight: '500' }}>
               Olá, {profile?.first_name || 'Estudante'} 👋
@@ -164,18 +205,32 @@ export default function DashboardScreen() {
               accessibilityLabel="Notificações"
             >
               <View style={{ position: 'relative' }}>
-                <View style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 20, padding: 9 }}>
+                <View
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.18)',
+                    borderRadius: 20,
+                    padding: 9,
+                  }}
+                >
                   <Bell size={20} color="#fff" strokeWidth={2} />
                 </View>
                 {unreadCount > 0 && (
-                  <View style={{
-                    position: 'absolute', top: 2, right: 2,
-                    minWidth: 16, height: 16, borderRadius: 8,
-                    backgroundColor: '#f43f5e',
-                    alignItems: 'center', justifyContent: 'center',
-                    paddingHorizontal: 3,
-                    borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.2)',
-                  }}>
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 2,
+                      right: 2,
+                      minWidth: 16,
+                      height: 16,
+                      borderRadius: 8,
+                      backgroundColor: '#f43f5e',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 3,
+                      borderWidth: 1.5,
+                      borderColor: 'rgba(0,0,0,0.2)',
+                    }}
+                  >
                     <Text style={{ color: '#fff', fontSize: 9, fontWeight: '800' }}>
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </Text>
@@ -191,7 +246,14 @@ export default function DashboardScreen() {
               accessibilityRole="link"
               accessibilityLabel="Perfil"
             >
-              <View style={{ borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.5)', borderRadius: 28, padding: 2 }}>
+              <View
+                style={{
+                  borderWidth: 2.5,
+                  borderColor: 'rgba(255,255,255,0.5)',
+                  borderRadius: 28,
+                  padding: 2,
+                }}
+              >
                 <Avatar url={profile?.avatar_url} name={profile?.full_name} size={44} />
               </View>
             </TouchableOpacity>
@@ -228,7 +290,15 @@ export default function DashboardScreen() {
 
         {/* Quick Actions */}
         <View style={{ gap: 10 }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 1, textTransform: 'uppercase' }}>
+          <Text
+            style={{
+              fontSize: 12,
+              fontWeight: '700',
+              color: colors.mutedForeground,
+              letterSpacing: 1,
+              textTransform: 'uppercase',
+            }}
+          >
             Ações rápidas
           </Text>
 
@@ -259,8 +329,21 @@ export default function DashboardScreen() {
                     elevation: 6,
                   }}
                 >
-                  <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ color: 'white', fontSize: 22, fontWeight: '300', lineHeight: 24 }}>+</Text>
+                  <View
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 11,
+                      backgroundColor: 'rgba(255,255,255,0.2)',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text
+                      style={{ color: 'white', fontSize: 22, fontWeight: '300', lineHeight: 24 }}
+                    >
+                      +
+                    </Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 14, fontWeight: '700', color: 'white' }}>Criar</Text>
@@ -271,7 +354,7 @@ export default function DashboardScreen() {
 
               {/* Criar com IA */}
               <TouchableOpacity
-                onPress={() => setAiVisible(true)}
+                onPress={() => router.push('/simulados/criar-ia' as any)}
                 activeOpacity={0.88}
                 accessibilityRole="button"
                 accessibilityLabel="Criar Simulado com IA"
@@ -293,12 +376,25 @@ export default function DashboardScreen() {
                     elevation: 6,
                   }}
                 >
-                  <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+                  <View
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 11,
+                      backgroundColor: 'rgba(255,255,255,0.2)',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
                     <Brain size={20} color="white" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 14, fontWeight: '700', color: 'white' }}>Criar IA</Text>
-                    <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>Upload PDF</Text>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: 'white' }}>
+                      Criar IA
+                    </Text>
+                    <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>
+                      Upload PDF
+                    </Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -320,7 +416,9 @@ export default function DashboardScreen() {
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, gap: 16 }}>
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
+                  <Text
+                    style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}
+                  >
                     Plano de Estudos
                   </Text>
                   <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
@@ -329,11 +427,28 @@ export default function DashboardScreen() {
                       : 'Analise um edital e crie um plano personalizado com IA'}
                   </Text>
                 </View>
-                <View style={{ width: 58, height: 58, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+                <View
+                  style={{
+                    width: 58,
+                    height: 58,
+                    borderRadius: 18,
+                    backgroundColor: 'rgba(255,255,255,0.14)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   <BookMarked size={28} color="white" strokeWidth={2} />
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 20, paddingBottom: 16 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  paddingHorizontal: 20,
+                  paddingBottom: 16,
+                }}
+              >
                 <Text style={{ fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
                   {activePlans.length > 0 ? 'Ver planos' : 'Gerar plano'}
                 </Text>
@@ -375,15 +490,26 @@ export default function DashboardScreen() {
               Aviso Importante
             </Text>
             <Text style={{ fontSize: 12, color: '#b45309', lineHeight: 18 }}>
-              O NexusAI nunca solicitará sua senha por mensagem, ligação ou e-mail. Desconfie de qualquer comunicado suspeito.
+              O NexusAI nunca solicitará sua senha por mensagem, ligação ou e-mail. Desconfie de
+              qualquer comunicado suspeito.
             </Text>
           </View>
         </View>
 
         {/* Recentes */}
         <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 1, textTransform: 'uppercase' }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: '700',
+                color: colors.mutedForeground,
+                letterSpacing: 1,
+                textTransform: 'uppercase',
+              }}
+            >
               Meus simulados recentes
             </Text>
             <Pressable
@@ -412,9 +538,7 @@ export default function DashboardScreen() {
               description="Crie seu primeiro simulado ou explore os convites."
               actionLabel={isCreator ? 'Criar simulado' : 'Ver convites'}
               onAction={() =>
-                isCreator
-                  ? router.push('/simulados/criar')
-                  : router.push('/(tabs)/disponiveis')
+                isCreator ? router.push('/simulados/criar') : router.push('/(tabs)/disponiveis')
               }
             />
           ) : (
@@ -424,7 +548,10 @@ export default function DashboardScreen() {
                   key={quiz.id}
                   quiz={quiz}
                   onPress={() => router.push(`/simulados/${quiz.id}/informacoes`)}
-                  onMenuPress={() => { setMenuQuiz(quiz); setMenuOpen(true); }}
+                  onMenuPress={() => {
+                    setMenuQuiz(quiz);
+                    setMenuOpen(true);
+                  }}
                 />
               ))}
             </View>
@@ -438,7 +565,6 @@ export default function DashboardScreen() {
         onClose={() => setMenuOpen(false)}
         onMutate={() => queryClient.invalidateQueries({ queryKey: ['meus-simulados'] })}
       />
-      <CreateQuizWithAiSheet visible={aiVisible} onClose={() => setAiVisible(false)} />
     </ScrollView>
   );
 }
