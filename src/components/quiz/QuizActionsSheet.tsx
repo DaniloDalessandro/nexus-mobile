@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, View, Text, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Trophy,
   Info,
@@ -10,11 +10,17 @@ import {
   ChevronRight,
   ClipboardList,
   BookOpen,
+  Pencil,
+  Eye,
+  EyeOff,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MyQuiz } from '@/types/quiz';
+import { SimuladosAPI } from '@/api/simulados';
+import { AppDialog } from '@/components/ui/AppDialog';
 import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
+import { toastSuccess, toastError } from '@/components/ui/Toast';
 
 interface Props {
   quiz: MyQuiz | null;
@@ -32,13 +38,32 @@ interface ActionItem {
   onPress: () => void;
 }
 
-export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
+export function QuizActionsSheet({ quiz, visible, onClose, onMutate }: Props) {
   const { colors, isDark } = useColorScheme();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [genSheetOpen, setGenSheetOpen] = useState(false);
+  const [unpublishDialog, setUnpublishDialog] = useState(false);
+
+  // Hooks must be called before any early return
+  const statusMutation = useMutation({
+    mutationFn: (status: 'published' | 'draft') => SimuladosAPI.update(quiz?.id ?? '', { status }),
+    onSuccess: (_data, status) => {
+      const msg = status === 'published' ? 'Simulado publicado!' : 'Simulado despublicado.';
+      toastSuccess(msg);
+      queryClient.invalidateQueries({ queryKey: ['quiz', quiz?.id] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['meus-simulados'] });
+      onMutate?.();
+      onClose();
+    },
+    onError: (err: any) => toastError('Erro', err.message),
+  });
 
   if (!quiz) return null;
+
+  const isOwner = quiz.origin === 'mine';
+  const isPublished = quiz.status === 'published';
 
   const go = (path: string) => {
     onClose();
@@ -54,6 +79,7 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
     onClose();
   };
 
+  // General actions
   const actions: ActionItem[] = [
     {
       label: 'Gerar plano de estudos',
@@ -69,7 +95,7 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       Icon: Trophy,
       color: 'hsl(38, 92%, 42%)',
       badgeBg: 'hsl(38, 92%, 50%, 0.14)',
-      onPress: () => go(`/simulados/${quiz.id}/ranking`),
+      onPress: () => go('/simulados/' + quiz.id + '/ranking'),
     },
     {
       label: 'Informações gerais',
@@ -77,7 +103,7 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       Icon: Info,
       color: 'hsl(260, 100%, 60%)',
       badgeBg: 'hsl(260, 100%, 60%, 0.12)',
-      onPress: () => go(`/simulados/${quiz.id}/informacoes`),
+      onPress: () => go('/simulados/' + quiz.id + '/informacoes'),
     },
     ...(quiz.my_last_participation
       ? [
@@ -87,7 +113,8 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
             Icon: ClipboardList,
             color: 'hsl(152, 60%, 38%)',
             badgeBg: 'hsl(152, 60%, 38%, 0.12)',
-            onPress: () => go(`/simulados/${quiz.id}/gabarito/${quiz.my_last_participation!.id}`),
+            onPress: () =>
+              go('/simulados/' + quiz.id + '/gabarito/' + quiz.my_last_participation!.id),
           },
         ]
       : []),
@@ -97,7 +124,7 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       Icon: Brain,
       color: 'hsl(320, 90%, 55%)',
       badgeBg: 'hsl(320, 90%, 58%, 0.12)',
-      onPress: () => go(`/simulados/${quiz.id}/feedback`),
+      onPress: () => go('/simulados/' + quiz.id + '/feedback'),
     },
     {
       label: 'Convites',
@@ -105,9 +132,55 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
       Icon: Mail,
       color: 'hsl(260, 100%, 60%)',
       badgeBg: 'hsl(260, 100%, 60%, 0.10)',
-      onPress: () => go(`/simulados/${quiz.id}/convites`),
+      onPress: () => go('/simulados/' + quiz.id + '/convites'),
     },
   ];
+
+  // Owner-only actions (Editar + Publicar/Despublicar)
+  const ownerActions: ActionItem[] = isOwner
+    ? [
+        {
+          label: 'Editar simulado',
+          desc: 'Alterar título, datas, configurações e mais',
+          Icon: Pencil,
+          color: colors.primary,
+          badgeBg: colors.primary + '18',
+          onPress: () => go('/simulados/' + quiz.id + '/editar'),
+        },
+        isPublished
+          ? {
+              label: 'Despublicar',
+              desc: 'Ocultar o simulado de participantes',
+              Icon: EyeOff,
+              color: 'hsl(30, 90%, 45%)',
+              badgeBg: 'hsl(30, 90%, 45%, 0.12)',
+              onPress: () => setUnpublishDialog(true),
+            }
+          : {
+              label: 'Publicar',
+              desc: 'Tornar o simulado visível para participantes',
+              Icon: Eye,
+              color: 'hsl(152, 60%, 38%)',
+              badgeBg: 'hsl(152, 60%, 38%, 0.12)',
+              onPress: () => statusMutation.mutate('published'),
+            },
+      ]
+    : [];
+
+  const renderAction = (a: ActionItem) => (
+    <TouchableOpacity key={a.label} onPress={a.onPress} activeOpacity={0.75}>
+      <View style={styles.row}>
+        <View style={[styles.badge, { backgroundColor: a.badgeBg }]}>
+          <a.Icon size={20} color={a.color} strokeWidth={2} />
+        </View>
+        <View style={styles.textCol}>
+          <Text style={[styles.rowLabel, { color: colors.foreground }]}>{a.label}</Text>
+          <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>{a.desc}</Text>
+        </View>
+        <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={2} />
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <>
@@ -118,9 +191,7 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
         statusBarTranslucent
         onRequestClose={onClose}
       >
-        {/* Backdrop */}
         <Pressable style={styles.backdrop} onPress={onClose}>
-          {/* Sheet panel — stop propagation so tap inside doesn't close */}
           <Pressable
             style={[
               styles.sheet,
@@ -132,44 +203,30 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
             ]}
             onPress={() => {}}
           >
-            {/* Drag handle */}
             <View style={[styles.handle, { backgroundColor: colors.border }]} />
 
-            {/* Header */}
-            <Text style={[styles.label, { color: colors.mutedForeground }]}>{'Opções'}</Text>
+            <Text style={[styles.sectionLabelTop, { color: colors.mutedForeground }]}>
+              {'Opções'}
+            </Text>
             <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={2}>
               {quiz.title}
             </Text>
 
-            {/* Actions */}
-            <View style={styles.list}>
-              {actions.map((a) => (
-                <TouchableOpacity key={a.label} onPress={a.onPress} activeOpacity={0.75}>
-                  <View style={styles.row}>
-                    {/* Icon badge */}
-                    <View style={[styles.badge, { backgroundColor: a.badgeBg }]}>
-                      <a.Icon size={20} color={a.color} strokeWidth={2} />
-                    </View>
+            <View style={styles.list}>{actions.map(renderAction)}</View>
 
-                    {/* Text */}
-                    <View style={styles.textCol}>
-                      <Text style={[styles.rowLabel, { color: colors.foreground }]}>{a.label}</Text>
-                      <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>
-                        {a.desc}
-                      </Text>
-                    </View>
-
-                    {/* Chevron */}
-                    <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={2} />
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </View>
+            {ownerActions.length > 0 && (
+              <>
+                <View style={[styles.separator, { borderColor: colors.border }]} />
+                <Text style={[styles.sectionLabelTop, { color: colors.mutedForeground }]}>
+                  {'Gerenciar simulado'}
+                </Text>
+                <View style={styles.list}>{ownerActions.map(renderAction)}</View>
+              </>
+            )}
           </Pressable>
         </Pressable>
       </Modal>
 
-      {/* Sheet de gerar plano de estudos a partir deste simulado */}
       <GeneratePlanSheet
         visible={genSheetOpen}
         onClose={closeGeneratePlan}
@@ -184,6 +241,21 @@ export function QuizActionsSheet({ quiz, visible, onClose }: Props) {
         onPlanCreated={() => {
           queryClient?.invalidateQueries?.({ queryKey: ['study-plans'] });
         }}
+      />
+
+      <AppDialog
+        visible={unpublishDialog}
+        title="Despublicar simulado?"
+        message="O simulado ficará oculto para novos participantes. Participações em andamento não serão afetadas."
+        confirmLabel="Despublicar"
+        cancelLabel="Cancelar"
+        destructive
+        loading={statusMutation.isPending}
+        onConfirm={() => {
+          setUnpublishDialog(false);
+          statusMutation.mutate('draft');
+        }}
+        onDismiss={() => setUnpublishDialog(false)}
       />
     </>
   );
@@ -212,7 +284,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 16,
   },
-  label: {
+  sectionLabelTop: {
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -228,6 +300,10 @@ const styles = StyleSheet.create({
   list: {
     gap: 4,
     alignSelf: 'stretch',
+  },
+  separator: {
+    borderTopWidth: 1,
+    marginVertical: 12,
   },
   row: {
     flexDirection: 'row',
