@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import FlashMessage from 'react-native-flash-message';
 import { useEffect, useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as Linking from 'expo-linking';
-import { router } from 'expo-router';
+
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -60,7 +60,7 @@ function handleDeepLink(url: string) {
 }
 
 function AppProviders({ children }: { children: React.ReactNode }) {
-  const { user } = useAuthStore();
+  useAuthStore();
 
   // Push notifications (só ativa após login)
   usePushNotifications();
@@ -111,27 +111,28 @@ export default function RootLayout() {
     <GestureHandlerRootView className="flex-1">
       <PaperProvider theme={isDark ? PaperDarkTheme : PaperLightTheme}>
         <Portal.Host>
-      <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
-          <BottomSheetModalProvider>
-            <ErrorBoundary>
-              <AppProviders>
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="index" />
-                  <Stack.Screen name="(auth)" />
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="convites" />
-                  <Stack.Screen name="ajuda" />
-                  <Stack.Screen name="editar-perfil" />
-                  <Stack.Screen name="trocar-senha" />
-                </Stack>
-                <FlashMessage position="top" />
-              </AppProviders>
-            </ErrorBoundary>
-          </BottomSheetModalProvider>
-          <StatusBar style={isDark ? 'light' : 'dark'} />
-        </QueryClientProvider>
-      </SafeAreaProvider>
+          <SafeAreaProvider>
+            <QueryClientProvider client={queryClient}>
+              <BottomSheetModalProvider>
+                <ErrorBoundary>
+                  <AppProviders>
+                    <Stack screenOptions={{ headerShown: false }}>
+                      <Stack.Screen name="index" />
+                      <Stack.Screen name="(auth)" />
+                      <Stack.Screen name="(tabs)" />
+                      <Stack.Screen name="criar-ia" />
+                      <Stack.Screen name="convites" />
+                      <Stack.Screen name="ajuda" />
+                      <Stack.Screen name="editar-perfil" />
+                      <Stack.Screen name="trocar-senha" />
+                    </Stack>
+                    <FlashMessage position="top" />
+                  </AppProviders>
+                </ErrorBoundary>
+              </BottomSheetModalProvider>
+              <StatusBar style={isDark ? 'light' : 'dark'} />
+            </QueryClientProvider>
+          </SafeAreaProvider>
         </Portal.Host>
       </PaperProvider>
     </GestureHandlerRootView>
