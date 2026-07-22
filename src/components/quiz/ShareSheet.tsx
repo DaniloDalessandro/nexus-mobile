@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, Share, Pressable } from 'react-native';
 import { Share2, Key } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
