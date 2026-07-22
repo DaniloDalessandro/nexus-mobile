@@ -1,11 +1,43 @@
-import { useRef } from 'react';
-import { View, Text, Share, Pressable, Alert } from 'react-native';
-import { Link2, Share2, Key } from 'lucide-react-native';
+import { useRef, useState } from 'react';
+import { View, Text, Share, Pressable } from 'react-native';
+import { Share2, Key } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MyQuiz } from '@/types/quiz';
-import { toastSuccess } from '@/components/ui/Toast';
-import React from 'react';
+import { AppDialog } from '@/components/ui/AppDialog';
+function Action({
+  icon: Icon,
+  label,
+  subtitle,
+  onPress,
+  primaryColor,
+}: {
+  icon: React.ElementType;
+  label: string;
+  subtitle?: string;
+  onPress: () => void;
+  primaryColor: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      className="flex-row items-center gap-3 py-3 border-b border-border"
+    >
+      <View className="w-10 h-10 rounded-lg bg-primary/10 items-center justify-center">
+        <Icon size={20} color={primaryColor} />
+      </View>
+      <View className="flex-1">
+        <Text className="text-base text-foreground font-medium">{label}</Text>
+        {subtitle ? (
+          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
 
 interface Props {
   quiz: MyQuiz | null;
@@ -16,6 +48,7 @@ interface Props {
 export function ShareSheet({ quiz, visible, onClose }: Props) {
   const { colors } = useColorScheme();
   const ref = useRef<any>(null);
+  const [noCodeDialog, setNoCodeDialog] = useState(false);
 
   React.useEffect(() => {
     if (visible) ref.current?.present();
@@ -38,7 +71,7 @@ export function ShareSheet({ quiz, visible, onClose }: Props) {
 
   const handleShareCode = async () => {
     if (!quiz.invite_code) {
-      Alert.alert('Sem código', 'Este simulado não possui código de convite.');
+      setNoCodeDialog(true);
       return;
     }
     try {
@@ -48,49 +81,16 @@ export function ShareSheet({ quiz, visible, onClose }: Props) {
     } catch {}
   };
 
-  const Action = ({
-    icon: Icon,
-    label,
-    subtitle,
-    onPress,
-  }: {
-    icon: React.ElementType;
-    label: string;
-    subtitle?: string;
-    onPress: () => void;
-  }) => (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      className="flex-row items-center gap-3 py-3 border-b border-border"
-    >
-      <View className="w-10 h-10 rounded-lg bg-primary/10 items-center justify-center">
-        <Icon size={20} color={colors.primary} />
-      </View>
-      <View className="flex-1">
-        <Text className="text-base text-foreground font-medium">{label}</Text>
-        {subtitle ? (
-          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-
   return (
-    <BottomSheet
-        ref={ref}
-        title="Compartilhar Simulado"
-        snapPoints={['40%']}
-        onClose={onClose}
-      >
+    <>
+      <BottomSheet ref={ref} title="Compartilhar Simulado" snapPoints={['40%']} onClose={onClose}>
         <View className="gap-1">
           <Action
             icon={Share2}
             label="Compartilhar link"
             subtitle="Abrir compartilhamento nativo do dispositivo"
             onPress={handleShareLink}
+            primaryColor={colors.primary}
           />
           {quiz.invite_code && (
             <Action
@@ -98,9 +98,19 @@ export function ShareSheet({ quiz, visible, onClose }: Props) {
               label="Compartilhar código de convite"
               subtitle={`Código: ${quiz.invite_code}`}
               onPress={handleShareCode}
+              primaryColor={colors.primary}
             />
           )}
         </View>
       </BottomSheet>
+
+      <AppDialog
+        visible={noCodeDialog}
+        title="Sem código"
+        message="Este simulado não possui código de convite."
+        confirmLabel="OK"
+        onConfirm={() => setNoCodeDialog(false)}
+      />
+    </>
   );
 }

@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  RefreshControl,
-  Alert,
-  ScrollView,
-} from 'react-native';
+import { View, Text, Pressable, RefreshControl, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,17 +19,12 @@ import { StudyPlanAPI } from '@/api/studyPlan';
 import { StudyPlanSummary } from '@/types/studyPlan';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
+import { AppDialog } from '@/components/ui/AppDialog';
 import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
 
 const GRAD_DEEP = ['#1e1060', '#3b1482', '#7a1abf', '#c22878'] as const;
 
-function PlanCard({
-  plan,
-  onDelete,
-}: {
-  plan: StudyPlanSummary;
-  onDelete: () => void;
-}) {
+function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
   const { colors } = useColorScheme();
   const pct = Math.round(plan.progress_pct);
   const progressColor = pct >= 70 ? '#22c55e' : pct >= 40 ? '#f59e0b' : '#6b38f2';
@@ -81,7 +69,8 @@ function PlanCard({
             </Text>
             {plan.cargo ? (
               <Text style={{ fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
-                {plan.cargo}{plan.orgao ? ` · ${plan.orgao}` : ''}
+                {plan.cargo}
+                {plan.orgao ? ` · ${plan.orgao}` : ''}
               </Text>
             ) : null}
           </View>
@@ -94,9 +83,7 @@ function PlanCard({
                 paddingVertical: 5,
               }}
             >
-              <Text style={{ fontSize: 13, fontWeight: '800', color: progressColor }}>
-                {pct}%
-              </Text>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: progressColor }}>{pct}%</Text>
             </View>
             <Pressable
               onPress={onDelete}
@@ -159,6 +146,7 @@ export default function PlanoEstudosListScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [generateOpen, setGenerateOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<StudyPlanSummary | null>(null);
 
   const { data, isLoading, isFetching, refetch, isError, error } = useQuery({
     queryKey: ['planos-estudos'],
@@ -174,20 +162,7 @@ export default function PlanoEstudosListScreen() {
     onError: (err: any) => toastError('Erro', err.message),
   });
 
-  const handleDelete = (plan: StudyPlanSummary) => {
-    Alert.alert(
-      'Excluir plano',
-      `Deseja excluir "${plan.title}"? Esta ação não pode ser desfeita.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: () => deleteMutation.mutate(plan.id),
-        },
-      ],
-    );
-  };
+  const handleDelete = (plan: StudyPlanSummary) => setDeleteTarget(plan);
 
   const plans = data ?? [];
   const totalProgress = plans.length
@@ -207,7 +182,14 @@ export default function PlanoEstudosListScreen() {
           paddingBottom: 24,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 14,
+          }}
+        >
           <BackButton variant="gradient" fallbackHref="/(tabs)" />
           <View style={{ flex: 1, marginLeft: 12, gap: 2 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
@@ -243,14 +225,22 @@ export default function PlanoEstudosListScreen() {
               gap: 8,
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
                 <TrendingUp size={16} color="rgba(255,255,255,0.85)" />
                 <Text style={{ fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)' }}>
                   Progresso médio
                 </Text>
               </View>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: '#fff' }}>{totalProgress}%</Text>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#fff' }}>
+                {totalProgress}%
+              </Text>
             </View>
             <View style={{ height: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 4 }}>
               <View
@@ -378,16 +368,26 @@ export default function PlanoEstudosListScreen() {
           </View>
         ) : (
           plans.map((plan) => (
-            <PlanCard
-              key={plan.id}
-              plan={plan}
-              onDelete={() => handleDelete(plan)}
-            />
+            <PlanCard key={plan.id} plan={plan} onDelete={() => handleDelete(plan)} />
           ))
         )}
       </ScrollView>
 
       <GeneratePlanSheet visible={generateOpen} onClose={() => setGenerateOpen(false)} />
+
+      <AppDialog
+        visible={!!deleteTarget}
+        title="Excluir plano"
+        message={`Deseja excluir "${deleteTarget?.title}"? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
+        cancelLabel="Cancelar"
+        destructive
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+          setDeleteTarget(null);
+        }}
+        onDismiss={() => setDeleteTarget(null)}
+      />
     </View>
   );
 }

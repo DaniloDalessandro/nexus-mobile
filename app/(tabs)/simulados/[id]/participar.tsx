@@ -4,7 +4,6 @@ import {
   Text,
   Pressable,
   TouchableOpacity,
-  Alert,
   BackHandler,
   ScrollView,
   ActivityIndicator,
@@ -20,6 +19,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { secondsToTimer } from '@/utils/date';
 import { QuestionPlay } from '@/types/question';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
+import { AppDialog } from '@/components/ui/AppDialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { goBackSafe } from '@/components/layout/BackButton';
 
@@ -44,6 +44,8 @@ export default function ParticiparScreen() {
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [finishing, setFinishing] = useState(false);
+  const [exitDialog, setExitDialog] = useState(false);
+  const [finishDialog, setFinishDialog] = useState(false);
 
   const { data: quiz } = useQuery({
     queryKey: ['quiz', id],
@@ -67,6 +69,7 @@ export default function ParticiparScreen() {
 
   useEffect(() => {
     if (quiz?.time_limit_minutes) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTimeRemaining(quiz.time_limit_minutes * 60);
     }
   }, [quiz?.time_limit_minutes]);
@@ -91,14 +94,7 @@ export default function ParticiparScreen() {
 
   useEffect(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
-      Alert.alert(
-        'Sair da prova?',
-        'Seu progresso será mantido mas o timer continuará correndo.',
-        [
-          { text: 'Continuar', style: 'cancel' },
-          { text: 'Sair', style: 'destructive', onPress: () => goBackSafe(`/simulados/${id}/informacoes`) },
-        ],
-      );
+      setExitDialog(true);
       return true;
     });
     return () => handler.remove();
@@ -140,19 +136,11 @@ export default function ParticiparScreen() {
   };
 
   const handleFinishRef = useRef(handleFinish);
+  // eslint-disable-next-line react-hooks/immutability, react-hooks/refs
   handleFinishRef.current = handleFinish;
 
   const handleFinishPress = () => {
-    const total = questions.length;
-    const answered = Object.keys(answers).length;
-    Alert.alert(
-      'Finalizar prova?',
-      `Você respondeu ${answered} de ${total} questões.`,
-      [
-        { text: 'Continuar', style: 'cancel' },
-        { text: 'Finalizar', onPress: handleFinish },
-      ],
-    );
+    setFinishDialog(true);
   };
 
   if (startMutation.isPending || questions.length === 0) {
@@ -164,10 +152,21 @@ export default function ParticiparScreen() {
           end={{ x: 1, y: 1 }}
           style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 12 }}
         >
-          <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff' }}>Carregando prova...</Text>
+          <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff' }}>
+            Carregando prova...
+          </Text>
         </LinearGradient>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-          <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 22,
+              backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <BookOpen size={32} color={PRIMARY} />
           </View>
           <ActivityIndicator size="large" color={PRIMARY} />
@@ -186,21 +185,20 @@ export default function ParticiparScreen() {
   const hasImage = !!current.image;
 
   // Timer display
-  const displayTime = timeRemaining !== null
-    ? secondsToTimer(timeRemaining)
-    : secondsToTimer(elapsedSeconds);
+  const displayTime =
+    timeRemaining !== null ? secondsToTimer(timeRemaining) : secondsToTimer(elapsedSeconds);
   // Prototype: low = secs < 300 (5 min); warn = secs < 600 (10 min)
   const timerLow = timeRemaining !== null && timeRemaining < 300;
   const timerWarn = timeRemaining !== null && timeRemaining >= 300 && timeRemaining < 600;
   const timerBgColor = timerLow
     ? 'hsl(0, 84%, 50%)'
     : timerWarn
-    ? 'hsl(38, 92%, 46%)'
-    : 'rgba(255,255,255,0.16)';
+      ? 'hsl(38, 92%, 46%)'
+      : 'rgba(255,255,255,0.16)';
 
   const sortedOptions = [...current.options].sort((a, b) => a.order_index - b.order_index);
 
-  const renderOption = (opt: typeof sortedOptions[0], idx: number, flexible: boolean) => {
+  const renderOption = (opt: (typeof sortedOptions)[0], idx: number, flexible: boolean) => {
     const selected = answers[current.id] === opt.id;
     const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
 
@@ -245,7 +243,9 @@ export default function ParticiparScreen() {
           justifyContent: 'center',
         }}
       >
-        <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: colors.mutedForeground }}>{letter}</Text>
+        <Text style={{ fontWeight: '800', fontSize: badgeFontSize, color: colors.mutedForeground }}>
+          {letter}
+        </Text>
       </View>
     );
 
@@ -333,18 +333,29 @@ export default function ParticiparScreen() {
       >
         {/* decorative circle */}
         <View
-          style={{ position: 'absolute', top: -80, right: -50, width: 200, height: 200, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 100 }}
+          style={{
+            position: 'absolute',
+            top: -80,
+            right: -50,
+            width: 200,
+            height: 200,
+            backgroundColor: 'rgba(255,255,255,0.16)',
+            borderRadius: 100,
+          }}
           pointerEvents="none"
         />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, position: 'relative', zIndex: 1 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
           {/* X close button */}
           <Pressable
-            onPress={() =>
-              Alert.alert('Sair da prova?', 'Seu progresso será mantido.', [
-                { text: 'Continuar', style: 'cancel' },
-                { text: 'Sair', style: 'destructive', onPress: () => goBackSafe(`/simulados/${id}/informacoes`) },
-              ])
-            }
+            onPress={() => setExitDialog(true)}
             style={({ pressed }) => ({
               width: 38,
               height: 38,
@@ -363,12 +374,19 @@ export default function ParticiparScreen() {
 
           {/* Title + subtitle */}
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#fff', letterSpacing: -0.15 }} numberOfLines={1}>
+            <Text
+              style={{ fontSize: 15, fontWeight: '800', color: '#fff', letterSpacing: -0.15 }}
+              numberOfLines={1}
+            >
               {quiz?.title ?? 'Prova'}
             </Text>
             {(quiz?.cargo || quiz?.banca_sigla) && (
-              <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)', marginTop: 1 }} numberOfLines={1}>
-                {quiz?.cargo}{quiz?.banca_sigla ? ` · ${quiz.banca_sigla}` : ''}
+              <Text
+                style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)', marginTop: 1 }}
+                numberOfLines={1}
+              >
+                {quiz?.cargo}
+                {quiz?.banca_sigla ? ` · ${quiz.banca_sigla}` : ''}
               </Text>
             )}
           </View>
@@ -387,7 +405,14 @@ export default function ParticiparScreen() {
             }}
           >
             <Clock size={14} color="#fff" strokeWidth={2.2} />
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14, fontVariant: ['tabular-nums'] }}>
+            <Text
+              style={{
+                color: '#fff',
+                fontWeight: '700',
+                fontSize: 14,
+                fontVariant: ['tabular-nums'],
+              }}
+            >
               {displayTime}
             </Text>
           </View>
@@ -410,19 +435,33 @@ export default function ParticiparScreen() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
             Questão{' '}
-            <Text style={{ color: colors.foreground, fontWeight: '700' }}>{currentIndex + 1}</Text>
-            {' '}de {total}
+            <Text style={{ color: colors.foreground, fontWeight: '700' }}>{currentIndex + 1}</Text>{' '}
+            de {total}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{answeredCount} respondidas</Text>
+          <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+            {answeredCount} respondidas
+          </Text>
         </View>
 
         {/* Progress bar */}
-        <View style={{ height: 7, borderRadius: 99, backgroundColor: colors.muted, overflow: 'hidden', marginBottom: hasImage ? 0 : 14 }}>
+        <View
+          style={{
+            height: 7,
+            borderRadius: 99,
+            backgroundColor: colors.muted,
+            overflow: 'hidden',
+            marginBottom: hasImage ? 0 : 14,
+          }}
+        >
           <LinearGradient
             colors={GRAD_BRAND}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
-            style={{ height: '100%', borderRadius: 99, width: `${((currentIndex + 1) / total) * 100}%` }}
+            style={{
+              height: '100%',
+              borderRadius: 99,
+              width: `${((currentIndex + 1) / total) * 100}%`,
+            }}
           />
         </View>
 
@@ -447,8 +486,16 @@ export default function ParticiparScreen() {
                     height: 32,
                     borderRadius: 10,
                     borderWidth: 1.5,
-                    borderColor: active ? PRIMARY_ON : answered ? `rgba(${PRIMARY_RGBA}, 0.3)` : colors.border,
-                    backgroundColor: active ? PRIMARY_ON : answered ? `rgba(${PRIMARY_RGBA}, 0.1)` : colors.card,
+                    borderColor: active
+                      ? PRIMARY_ON
+                      : answered
+                        ? `rgba(${PRIMARY_RGBA}, 0.3)`
+                        : colors.border,
+                    backgroundColor: active
+                      ? PRIMARY_ON
+                      : answered
+                        ? `rgba(${PRIMARY_RGBA}, 0.1)`
+                        : colors.card,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
@@ -472,7 +519,15 @@ export default function ParticiparScreen() {
       {/* ── Question area ── */}
       {hasImage ? (
         /* WITH IMAGE — question text + fixed image + scrollable options */
-        <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 16, flexDirection: 'column', minHeight: 0 }}>
+        <View
+          style={{
+            flex: 1,
+            paddingHorizontal: 18,
+            paddingTop: 16,
+            flexDirection: 'column',
+            minHeight: 0,
+          }}
+        >
           {/* Discipline badge */}
           {current.discipline_name && (
             <View
@@ -486,7 +541,9 @@ export default function ParticiparScreen() {
                 backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: '700', color: PRIMARY }}>{current.discipline_name}</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: PRIMARY }}>
+                {current.discipline_name}
+              </Text>
             </View>
           )}
 
@@ -518,13 +575,27 @@ export default function ParticiparScreen() {
               marginBottom: 6,
             }}
           >
-            <ExpoImage source={{ uri: current.image! }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+            <ExpoImage
+              source={{ uri: current.image! }}
+              style={{ width: '100%', height: '100%' }}
+              contentFit="cover"
+            />
           </View>
 
           {/* Caption */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12, flexShrink: 0 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              marginBottom: 12,
+              flexShrink: 0,
+            }}
+          >
             <ImageIcon size={12} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={{ fontSize: 10.5, color: colors.mutedForeground }}>Figura 1 — Mapa de biomas (toque para ampliar)</Text>
+            <Text style={{ fontSize: 10.5, color: colors.mutedForeground }}>
+              Figura 1 — Mapa de biomas (toque para ampliar)
+            </Text>
           </View>
 
           {/* Options — scrollable */}
@@ -538,7 +609,16 @@ export default function ParticiparScreen() {
         </View>
       ) : (
         /* WITHOUT IMAGE — options flex-fill remaining space */
-        <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 14, flexDirection: 'column', minHeight: 0 }}>
+        <View
+          style={{
+            flex: 1,
+            paddingHorizontal: 18,
+            paddingTop: 14,
+            paddingBottom: 14,
+            flexDirection: 'column',
+            minHeight: 0,
+          }}
+        >
           {/* Discipline badge */}
           {current.discipline_name && (
             <View
@@ -552,7 +632,9 @@ export default function ParticiparScreen() {
                 backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`,
               }}
             >
-              <Text style={{ fontSize: 10, fontWeight: '700', color: PRIMARY }}>{current.discipline_name}</Text>
+              <Text style={{ fontSize: 10, fontWeight: '700', color: PRIMARY }}>
+                {current.discipline_name}
+              </Text>
             </View>
           )}
 
@@ -610,8 +692,20 @@ export default function ParticiparScreen() {
             opacity: currentIndex === 0 ? 0.5 : 1,
           }}
         >
-          <ArrowLeft size={14} color={currentIndex === 0 ? colors.mutedForeground : colors.foreground} strokeWidth={2.2} />
-          <Text style={{ fontSize: 13, fontWeight: '700', color: currentIndex === 0 ? colors.mutedForeground : colors.foreground }}>Anterior</Text>
+          <ArrowLeft
+            size={14}
+            color={currentIndex === 0 ? colors.mutedForeground : colors.foreground}
+            strokeWidth={2.2}
+          />
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: '700',
+              color: currentIndex === 0 ? colors.mutedForeground : colors.foreground,
+            }}
+          >
+            Anterior
+          </Text>
         </TouchableOpacity>
 
         {/* Próxima / Finalizar */}
@@ -632,7 +726,15 @@ export default function ParticiparScreen() {
               colors={GRAD_BRAND}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{ flex: 1, height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12 }}
+              style={{
+                flex: 1,
+                height: 42,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                borderRadius: 12,
+              }}
             >
               <Flag size={14} color="#fff" strokeWidth={2} />
               <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>
@@ -655,7 +757,15 @@ export default function ParticiparScreen() {
               colors={GRAD_BRAND}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{ flex: 1, height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12 }}
+              style={{
+                flex: 1,
+                height: 42,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                borderRadius: 12,
+              }}
             >
               <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Próxima</Text>
               <ArrowRight size={14} color="#fff" strokeWidth={2.2} />
@@ -663,6 +773,31 @@ export default function ParticiparScreen() {
           </TouchableOpacity>
         )}
       </View>
+      <AppDialog
+        visible={exitDialog}
+        title="Sair da prova?"
+        message="Seu progresso será mantido mas o timer continuará correndo."
+        confirmLabel="Sair"
+        cancelLabel="Continuar"
+        destructive
+        onConfirm={() => {
+          setExitDialog(false);
+          goBackSafe(`/simulados/${id}/informacoes`);
+        }}
+        onDismiss={() => setExitDialog(false)}
+      />
+      <AppDialog
+        visible={finishDialog}
+        title="Finalizar prova?"
+        message={`Você respondeu ${Object.keys(answers).length} de ${questions.length} questões.`}
+        confirmLabel="Finalizar"
+        cancelLabel="Continuar"
+        onConfirm={() => {
+          setFinishDialog(false);
+          handleFinish();
+        }}
+        onDismiss={() => setFinishDialog(false)}
+      />
     </View>
   );
 }

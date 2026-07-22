@@ -1,17 +1,9 @@
 import { useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  RefreshControl,
-  Alert,
-} from 'react-native';
+import { View, Text, Pressable, ScrollView, RefreshControl } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Check,
   Clock,
   BookOpen,
   Target,
@@ -29,6 +21,7 @@ import { StudyPlanAPI } from '@/api/studyPlan';
 import { StudyPlanDiscipline, StudyPlanTopic } from '@/types/studyPlan';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
+import { AppDialog } from '@/components/ui/AppDialog';
 
 const GRAD_DEEP = ['#1e1060', '#3b1482', '#7a1abf', '#c22878'] as const;
 
@@ -117,7 +110,8 @@ function DisciplineCard({
               {discipline.name}
             </Text>
             <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-              {discipline.topics.filter((t) => t.is_done).length}/{discipline.topics.length} tópicos concluídos
+              {discipline.topics.filter((t) => t.is_done).length}/{discipline.topics.length} tópicos
+              concluídos
             </Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -211,8 +205,15 @@ export default function PlanoEstudosDetailScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [togglingTopicId, setTogglingTopicId] = useState<string | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState(false);
 
-  const { data: plan, isLoading, isRefetching, error, refetch } = useQuery({
+  const {
+    data: plan,
+    isLoading,
+    isRefetching,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['plano-estudos', id],
     queryFn: () => StudyPlanAPI.detail(id!),
     enabled: !!id,
@@ -229,8 +230,7 @@ export default function PlanoEstudosDetailScreen() {
   });
 
   const toggleMutation = useMutation({
-    mutationFn: ({ topicId }: { topicId: string }) =>
-      StudyPlanAPI.toggleTopic(id!, topicId),
+    mutationFn: ({ topicId }: { topicId: string }) => StudyPlanAPI.toggleTopic(id!, topicId),
     onMutate: ({ topicId }) => setTogglingTopicId(topicId),
     onSuccess: (result) => {
       queryClient.setQueryData(['plano-estudos', id], (old: any) => {
@@ -251,20 +251,7 @@ export default function PlanoEstudosDetailScreen() {
     onSettled: () => setTogglingTopicId(null),
   });
 
-  const handleDelete = () => {
-    Alert.alert(
-      'Excluir plano',
-      'Deseja excluir este plano de estudos? Esta ação não pode ser desfeita.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: () => deleteMutation.mutate(),
-        },
-      ],
-    );
-  };
+  const handleDelete = () => setDeleteDialog(true);
 
   if (isLoading) {
     return (
@@ -281,7 +268,10 @@ export default function PlanoEstudosDetailScreen() {
         </LinearGradient>
         <View style={{ padding: 20, gap: 12 }}>
           {[1, 2, 3].map((i) => (
-            <View key={i} style={{ height: 120, borderRadius: 16, backgroundColor: colors.muted }} />
+            <View
+              key={i}
+              style={{ height: 120, borderRadius: 16, backgroundColor: colors.muted }}
+            />
           ))}
         </View>
       </View>
@@ -290,9 +280,27 @@ export default function PlanoEstudosDetailScreen() {
 
   if (error || !plan) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>Erro ao carregar plano</Text>
-        <Pressable onPress={() => router.back()} style={{ paddingHorizontal: 20, paddingVertical: 10, borderRadius: 12, backgroundColor: '#6b38f2' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 12,
+        }}
+      >
+        <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>
+          Erro ao carregar plano
+        </Text>
+        <Pressable
+          onPress={() => router.back()}
+          style={{
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            borderRadius: 12,
+            backgroundColor: '#6b38f2',
+          }}
+        >
           <Text style={{ color: '#fff', fontWeight: '700' }}>Voltar</Text>
         </Pressable>
       </View>
@@ -300,7 +308,6 @@ export default function PlanoEstudosDetailScreen() {
   }
 
   const pct = Math.round(plan.progress_pct);
-  const progressColor = pct >= 70 ? '#22c55e' : pct >= 40 ? '#f59e0b' : '#a78bfa';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -308,7 +315,12 @@ export default function PlanoEstudosDetailScreen() {
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#6b38f2" colors={['#6b38f2']} />
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            tintColor="#6b38f2"
+            colors={['#6b38f2']}
+          />
         }
       >
         <LinearGradient
@@ -321,7 +333,14 @@ export default function PlanoEstudosDetailScreen() {
             paddingBottom: 28,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: 18,
+            }}
+          >
             <BackButton variant="gradient" fallbackHref="/plano-estudos" />
             <Pressable
               onPress={handleDelete}
@@ -345,7 +364,8 @@ export default function PlanoEstudosDetailScreen() {
             </Text>
             {plan.cargo ? (
               <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>
-                {plan.cargo}{plan.orgao ? ` · ${plan.orgao}` : ''}
+                {plan.cargo}
+                {plan.orgao ? ` · ${plan.orgao}` : ''}
               </Text>
             ) : null}
           </View>
@@ -358,7 +378,13 @@ export default function PlanoEstudosDetailScreen() {
               gap: 10,
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
               <Text style={{ fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)' }}>
                 Progresso geral
               </Text>
@@ -450,6 +476,20 @@ export default function PlanoEstudosDetailScreen() {
           ))}
         </View>
       </ScrollView>
+
+      <AppDialog
+        visible={deleteDialog}
+        title="Excluir plano"
+        message="Deseja excluir este plano de estudos? Esta ação não pode ser desfeita."
+        confirmLabel="Excluir"
+        cancelLabel="Cancelar"
+        destructive
+        onConfirm={() => {
+          setDeleteDialog(false);
+          deleteMutation.mutate();
+        }}
+        onDismiss={() => setDeleteDialog(false)}
+      />
     </View>
   );
 }
