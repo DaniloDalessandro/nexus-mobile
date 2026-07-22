@@ -168,7 +168,7 @@ export default function NotificacoesScreen() {
               borderRadius: 20,
               backgroundColor: filter === f.key ? colors.primary : 'transparent',
               borderWidth: 1,
-              borderColor: filter === f.key ? colors.primary : colors.mutedForeground + '55',
+              borderColor: filter === f.key ? colors.primary : colors.mutedForeground,
               opacity: pressed ? 0.75 : 1,
             })}
           >
