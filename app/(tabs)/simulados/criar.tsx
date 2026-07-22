@@ -138,7 +138,7 @@ export default function CriarSimuladoScreen() {
         >
           {/* AI Banner */}
           <TouchableOpacity
-            onPress={() => router.push('/simulados/criar-ia' as any)}
+            onPress={() => router.push('/criar-ia' as any)}
             activeOpacity={0.85}
             style={{
               flexDirection: 'row',

@@ -354,7 +354,7 @@ export default function DashboardScreen() {
 
               {/* Criar com IA */}
               <TouchableOpacity
-                onPress={() => router.push('/simulados/criar-ia' as any)}
+                onPress={() => router.push('/criar-ia' as any)}
                 activeOpacity={0.88}
                 accessibilityRole="button"
                 accessibilityLabel="Criar Simulado com IA"
