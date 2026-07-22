@@ -151,7 +151,7 @@ export default function NotificacoesScreen() {
           gap: 8,
           paddingHorizontal: 16,
           paddingVertical: 12,
-          backgroundColor: colors.card,
+          backgroundColor: colors.background,
           borderBottomWidth: 1,
           borderBottomColor: colors.border,
         }}
@@ -166,10 +166,10 @@ export default function NotificacoesScreen() {
               paddingHorizontal: 14,
               paddingVertical: 7,
               borderRadius: 20,
-              backgroundColor: filter === f.key ? colors.primary : colors.muted,
+              backgroundColor: filter === f.key ? colors.primary : 'transparent',
               borderWidth: 1,
-              borderColor: filter === f.key ? colors.primary : colors.border,
-              opacity: pressed ? 0.8 : 1,
+              borderColor: filter === f.key ? colors.primary : colors.mutedForeground + '55',
+              opacity: pressed ? 0.75 : 1,
             })}
           >
             <Text
