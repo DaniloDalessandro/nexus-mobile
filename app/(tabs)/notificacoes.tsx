@@ -15,20 +15,26 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type Filter = 'all' | 'invites' | 'notices';
 
 const INVITE_TYPES: NotificationType[] = ['quiz_invite', 'invite_accepted', 'invite_declined'];
-const NOTICE_TYPES: NotificationType[] = ['quiz_finished', 'quiz_status', 'quiz_ending_72h', 'quiz_ending_24h', 'ranking_drop', 'performance_agent'];
+const NOTICE_TYPES: NotificationType[] = [
+  'quiz_finished',
+  'quiz_status',
+  'quiz_ending_72h',
+  'quiz_ending_24h',
+  'ranking_drop',
+  'performance_agent',
+];
 
 // gradient-brand-deep (header): 160deg purple → pink
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
 
 export default function NotificacoesScreen() {
-  const {
-    notifications,
-    isLoading,
-    loadNotifications,
-    markAllRead,
-    markRead,
-    deleteNotification,
-  } = useNotificationStore();
+  const { notifications, isLoading, loadNotifications, markAllRead, markRead, deleteNotification } =
+    useNotificationStore();
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
   const swipeableRefs = useRef<Record<string, Swipeable | null>>({});
@@ -99,7 +105,14 @@ export default function NotificacoesScreen() {
           paddingBottom: 18,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text
               style={{ fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}
@@ -132,7 +145,17 @@ export default function NotificacoesScreen() {
       </LinearGradient>
 
       {/* Filter bar */}
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.background }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 8,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          backgroundColor: colors.card,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+        }}
+      >
         {filters.map((f) => (
           <Pressable
             key={f.key}
@@ -144,10 +167,18 @@ export default function NotificacoesScreen() {
               paddingVertical: 7,
               borderRadius: 20,
               backgroundColor: filter === f.key ? colors.primary : colors.muted,
+              borderWidth: 1,
+              borderColor: filter === f.key ? colors.primary : colors.border,
               opacity: pressed ? 0.8 : 1,
             })}
           >
-            <Text style={{ fontSize: 13, fontWeight: '600', color: filter === f.key ? '#fff' : colors.mutedForeground }}>
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: '600',
+                color: filter === f.key ? '#fff' : colors.mutedForeground,
+              }}
+            >
               {f.label}
             </Text>
           </Pressable>
@@ -177,8 +208,18 @@ export default function NotificacoesScreen() {
             <Bell size={40} color={colors.mutedForeground} strokeWidth={1.8} />
           </View>
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground }}>Sem notificações</Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground, marginTop: 6, lineHeight: 20, textAlign: 'center' }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground }}>
+              Sem notificações
+            </Text>
+            <Text
+              style={{
+                fontSize: 13,
+                color: colors.mutedForeground,
+                marginTop: 6,
+                lineHeight: 20,
+                textAlign: 'center',
+              }}
+            >
               Você está em dia! Novos avisos aparecerão aqui.
             </Text>
           </View>
@@ -190,7 +231,9 @@ export default function NotificacoesScreen() {
           ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item }: { item: AppNotification }) => (
             <Swipeable
-              ref={(ref) => { swipeableRefs.current[item.id] = ref; }}
+              ref={(ref) => {
+                swipeableRefs.current[item.id] = ref;
+              }}
               renderRightActions={renderRightActions}
               rightThreshold={60}
               overshootRight={false}

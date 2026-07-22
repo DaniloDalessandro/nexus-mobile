@@ -45,16 +45,30 @@ export default function ConvitesScreen() {
     return true;
   });
 
-  const filters: { key: Filter; label: string }[] = [
-    { key: 'pending', label: 'Pendentes' },
-    { key: 'accepted', label: 'Aceitos' },
-    { key: 'declined', label: 'Recusados' },
+  const pendingCount = (data ?? []).filter((i) => i.status === 'pending').length;
+  const acceptedCount = (data ?? []).filter((i) => i.status === 'accepted').length;
+  const declinedCount = (data ?? []).filter((i) => i.status === 'declined').length;
+
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: 'pending', label: 'Pendentes', count: pendingCount },
+    { key: 'accepted', label: 'Aceitos', count: acceptedCount },
+    { key: 'declined', label: 'Recusados', count: declinedCount },
   ];
 
   return (
     <View className="flex-1 bg-background">
       <Header title="Convites Recebidos" />
-      <View className="px-4 py-3 flex-row gap-2 bg-background">
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 8,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          backgroundColor: colors.card,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+        }}
+      >
         {filters.map((f) => (
           <Pressable
             key={f.key}
@@ -62,10 +76,15 @@ export default function ConvitesScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: filter === f.key }}
             style={({ pressed }) => ({
-              paddingHorizontal: 14,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 12,
               paddingVertical: 7,
               borderRadius: 20,
               backgroundColor: filter === f.key ? colors.primary : colors.muted,
+              borderWidth: 1,
+              borderColor: filter === f.key ? colors.primary : colors.border,
               opacity: pressed ? 0.8 : 1,
             })}
           >
@@ -73,11 +92,35 @@ export default function ConvitesScreen() {
               style={{
                 fontSize: 13,
                 fontWeight: '600',
-                color: filter === f.key ? colors.primaryForeground : colors.mutedForeground,
+                color: filter === f.key ? '#fff' : colors.mutedForeground,
               }}
             >
               {f.label}
             </Text>
+            {f.count > 0 && (
+              <View
+                style={{
+                  backgroundColor:
+                    filter === f.key ? 'rgba(255,255,255,0.25)' : colors.primary + '22',
+                  borderRadius: 10,
+                  minWidth: 18,
+                  height: 18,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 4,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 10,
+                    fontWeight: '700',
+                    color: filter === f.key ? '#fff' : colors.primary,
+                  }}
+                >
+                  {f.count}
+                </Text>
+              </View>
+            )}
           </Pressable>
         ))}
       </View>
