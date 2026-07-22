@@ -14,7 +14,6 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { useDebounce } from '@/hooks/useDebounce';
 import { MyQuiz } from '@/types/quiz';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CreateQuizWithAiSheet } from '@/components/quiz/CreateQuizWithAiSheet';
 
 const GRAD_DEEP = [
   'hsl(252, 72%, 30%)',
@@ -33,7 +32,6 @@ export default function MeusSimuladosScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [aiVisible, setAiVisible] = useState(false);
   const [selected, setSelected] = useState<MyQuiz | null>(null);
   const debouncedSearch = useDebounce(search, 300);
 
@@ -193,7 +191,7 @@ export default function MeusSimuladosScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => setAiVisible(true)}
+            onPress={() => router.push('/criar-ia' as any)}
             activeOpacity={0.88}
             accessibilityRole="button"
             accessibilityLabel="Criar simulado com IA"
@@ -353,7 +351,6 @@ export default function MeusSimuladosScreen() {
         onClose={() => setSheetOpen(false)}
         onMutate={invalidate}
       />
-      <CreateQuizWithAiSheet visible={aiVisible} onClose={() => setAiVisible(false)} />
     </View>
   );
 }
