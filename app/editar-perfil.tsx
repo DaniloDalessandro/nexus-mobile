@@ -26,6 +26,7 @@ import { Separator } from '@/components/ui/Separator';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormSkeleton } from '@/components/ui/Skeletons';
 import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { ProfileAPI, AvatarItem } from '@/api/profile';
 import { maskCPF, maskPhone } from '@/utils/format';
@@ -114,6 +115,7 @@ function SectionHeader({
 
 export default function EditarPerfilScreen() {
   const { profile } = useAuth();
+  const loadMe = useAuthStore((s) => s.loadMe);
   const { colors } = useColorScheme();
   const queryClient = useQueryClient();
 
@@ -230,7 +232,7 @@ export default function EditarPerfilScreen() {
     mutationFn: (url: string) => ProfileAPI.updateAvatar(url),
     onSuccess: () => {
       toastSuccess('Avatar atualizado');
-      queryClient.invalidateQueries({ queryKey: ['me'] });
+      loadMe();
       setAvatarModal(false);
     },
     onError: (err: any) => toastError('Erro', err.message),
