@@ -69,60 +69,52 @@ export default function ConvitesScreen() {
           borderBottomColor: colors.border,
         }}
       >
-        {filters.map((f) => (
-          <Pressable
-            key={f.key}
-            onPress={() => setFilter(f.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: filter === f.key }}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 6,
-              paddingHorizontal: 12,
-              paddingVertical: 7,
-              borderRadius: 20,
-              backgroundColor: filter === f.key ? colors.primary : 'transparent',
-              borderWidth: 1,
-              borderColor: filter === f.key ? colors.primary : colors.mutedForeground,
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: '600',
-                color: filter === f.key ? '#fff' : colors.mutedForeground,
-              }}
+        {filters.map((f) => {
+          const active = filter === f.key;
+          return (
+            <Pressable
+              key={f.key}
+              onPress={() => setFilter(f.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: 20,
+                backgroundColor: active ? colors.primary : colors.border,
+                opacity: pressed ? 0.78 : 1,
+              })}
             >
-              {f.label}
-            </Text>
-            {f.count > 0 && (
-              <View
+              <Text
                 style={{
-                  backgroundColor:
-                    filter === f.key ? 'rgba(255,255,255,0.25)' : colors.primary + '22',
-                  borderRadius: 10,
-                  minWidth: 18,
-                  height: 18,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingHorizontal: 4,
+                  fontSize: 13,
+                  fontWeight: '700',
+                  color: active ? '#fff' : colors.foreground,
                 }}
               >
-                <Text
+                {f.label}
+              </Text>
+              {f.count > 0 && (
+                <View
                   style={{
-                    fontSize: 10,
-                    fontWeight: '700',
-                    color: filter === f.key ? '#fff' : colors.primary,
+                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.primary,
+                    borderRadius: 10,
+                    minWidth: 18,
+                    height: 18,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 4,
                   }}
                 >
-                  {f.count}
-                </Text>
-              </View>
-            )}
-          </Pressable>
-        ))}
+                  <Text style={{ fontSize: 10, fontWeight: '800', color: '#fff' }}>{f.count}</Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
       </View>
 
       {isLoading ? (

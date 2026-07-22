@@ -40,10 +40,13 @@ export default function NotificacoesScreen() {
   const swipeableRefs = useRef<Record<string, Swipeable | null>>({});
   const [filter, setFilter] = useState<Filter>('all');
 
-  const filters: { key: Filter; label: string }[] = [
-    { key: 'all', label: 'Todas' },
-    { key: 'invites', label: 'Convites' },
-    { key: 'notices', label: 'Avisos' },
+  const inviteCount = notifications.filter((n) => INVITE_TYPES.includes(n.type)).length;
+  const noticeCount = notifications.filter((n) => NOTICE_TYPES.includes(n.type)).length;
+
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: 'all', label: 'Todas', count: notifications.length },
+    { key: 'invites', label: 'Convites', count: inviteCount },
+    { key: 'notices', label: 'Avisos', count: noticeCount },
   ];
 
   const filtered = notifications.filter((n) => {
@@ -156,33 +159,56 @@ export default function NotificacoesScreen() {
           borderBottomColor: colors.border,
         }}
       >
-        {filters.map((f) => (
-          <Pressable
-            key={f.key}
-            onPress={() => setFilter(f.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: filter === f.key }}
-            style={({ pressed }) => ({
-              paddingHorizontal: 14,
-              paddingVertical: 7,
-              borderRadius: 20,
-              backgroundColor: filter === f.key ? colors.primary : 'transparent',
-              borderWidth: 1,
-              borderColor: filter === f.key ? colors.primary : colors.mutedForeground,
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: '600',
-                color: filter === f.key ? '#fff' : colors.mutedForeground,
-              }}
+        {filters.map((f) => {
+          const active = filter === f.key;
+          return (
+            <Pressable
+              key={f.key}
+              onPress={() => setFilter(f.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: 20,
+                backgroundColor: active ? colors.primary : colors.border,
+                opacity: pressed ? 0.78 : 1,
+              })}
             >
-              {f.label}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '700',
+                  color: active ? '#fff' : colors.foreground,
+                }}
+              >
+                {f.label}
+              </Text>
+              {f.count > 0 && (
+                <View
+                  style={{
+                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.primary,
+                    borderRadius: 10,
+                    minWidth: 18,
+                    height: 18,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{ fontSize: 10, fontWeight: '800', color: active ? '#fff' : '#fff' }}
+                  >
+                    {f.count}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
       </View>
 
       {filtered.length === 0 ? (
