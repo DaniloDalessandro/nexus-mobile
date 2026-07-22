@@ -1,7 +1,13 @@
 import { useState, useMemo } from 'react';
 import {
-  View, Text, ScrollView, Pressable, RefreshControl,
-  Share, TextInput, ActivityIndicator, Alert,
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  RefreshControl,
+  Share,
+  TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,19 +19,26 @@ import { StudyPlanAPI } from '@/api/studyPlan';
 import type { StudyPlanSummary } from '@/types/studyPlan';
 import { formatDate } from '@/utils/date';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
+import { AppDialog } from '@/components/ui/AppDialog';
 
 // Header gradient: 160deg deep purple → pink
-const GRAD_HEADER = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
+const GRAD_HEADER = [
+  'hsl(252,72%,30%)',
+  'hsl(272,68%,40%)',
+  'hsl(300,74%,48%)',
+  'hsl(322,82%,56%)',
+] as const;
 // Button gradient: 135deg brand
 const GRAD_BTN = ['hsl(258,90%,62%)', 'hsl(300,88%,60%)', 'hsl(324,92%,64%)'] as const;
 
 function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => void }) {
-  const { colors, isDark } = useColorScheme();
+  const { colors } = useColorScheme();
 
   const weeks = plan.weekly_hours > 0 ? Math.ceil(plan.total_hours / plan.weekly_hours) : null;
-  const displayTitle = plan.cargo && plan.title.includes(' - ')
-    ? plan.title.slice(0, plan.title.lastIndexOf(' - '))
-    : plan.title;
+  const displayTitle =
+    plan.cargo && plan.title.includes(' - ')
+      ? plan.title.slice(0, plan.title.lastIndexOf(' - '))
+      : plan.title;
 
   const handleShare = async () => {
     const lines = [`Plano de estudos: ${plan.title}`];
@@ -75,13 +88,23 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
             {displayTitle}
           </Text>
           {plan.cargo ? (
-            <Text style={{ marginTop: 2, fontSize: 12, color: colors.mutedForeground }} numberOfLines={1}>
+            <Text
+              style={{ marginTop: 2, fontSize: 12, color: colors.mutedForeground }}
+              numberOfLines={1}
+            >
               {plan.cargo}
             </Text>
           ) : null}
           {weeks !== null && weeks > 0 && (
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-              <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted }}>
+              <View
+                style={{
+                  paddingHorizontal: 8,
+                  paddingVertical: 3,
+                  borderRadius: 99,
+                  backgroundColor: colors.muted,
+                }}
+              >
                 <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
                   {weeks} semanas
                 </Text>
@@ -89,7 +112,6 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
             </View>
           )}
         </View>
-
       </View>
 
       {/* Date */}
@@ -99,7 +121,6 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
 
       {/* Action buttons — idêntico ao protótipo */}
       <View style={{ flexDirection: 'row', marginTop: 12, gap: 8 }}>
-
         {/* Baixar — gradiente brand */}
         <View style={{ flex: 1, height: 40, borderRadius: 11, overflow: 'hidden' }}>
           <LinearGradient
@@ -112,37 +133,118 @@ function PlanCard({ plan, onDelete }: { plan: StudyPlanSummary; onDelete: () => 
             onPress={() => router.push(`/plano-estudos/${plan.id}` as any)}
             accessibilityRole="button"
             accessibilityLabel="Baixar plano"
-            style={({ pressed }) => ({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: pressed ? 0.82 : 1 })}
+            style={({ pressed }) => ({
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              opacity: pressed ? 0.82 : 1,
+            })}
           />
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
             <Download size={14} color="#fff" strokeWidth={2.2} />
             <Text style={{ color: '#fff', fontSize: 12.5, fontWeight: '700' }}>Baixar</Text>
           </View>
         </View>
 
         {/* Compartilhar — borda cinza, fundo card */}
-        <View style={{ flex: 1, height: 40, borderRadius: 11, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card }}>
+        <View
+          style={{
+            flex: 1,
+            height: 40,
+            borderRadius: 11,
+            borderWidth: 1.5,
+            borderColor: colors.border,
+            backgroundColor: colors.card,
+          }}
+        >
           <Pressable
             onPress={handleShare}
             accessibilityRole="button"
             accessibilityLabel="Compartilhar plano"
-            style={({ pressed }) => ({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: pressed ? 0.82 : 1 })}
+            style={({ pressed }) => ({
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              opacity: pressed ? 0.82 : 1,
+            })}
           />
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
             <Share2 size={14} color={colors.foreground} strokeWidth={2.2} />
-            <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.foreground }} numberOfLines={1}>Compartilhar</Text>
+            <Text
+              style={{ fontSize: 12.5, fontWeight: '700', color: colors.foreground }}
+              numberOfLines={1}
+            >
+              Compartilhar
+            </Text>
           </View>
         </View>
 
         {/* Excluir — 40×40 */}
-        <View style={{ width: 40, height: 40, borderRadius: 11, borderWidth: 1.5, borderColor: 'rgba(239,68,68,0.3)', backgroundColor: 'rgba(239,68,68,0.06)' }}>
+        <View
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 11,
+            borderWidth: 1.5,
+            borderColor: 'rgba(239,68,68,0.3)',
+            backgroundColor: 'rgba(239,68,68,0.06)',
+          }}
+        >
           <Pressable
             onPress={onDelete}
             accessibilityRole="button"
             accessibilityLabel="Excluir plano"
-            style={({ pressed }) => ({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: pressed ? 0.8 : 1 })}
+            style={({ pressed }) => ({
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              opacity: pressed ? 0.8 : 1,
+            })}
           />
-          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Trash2 size={15} color="hsl(0,70%,46%)" strokeWidth={2} />
           </View>
         </View>
@@ -156,8 +258,14 @@ export default function PlanosScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<StudyPlanSummary | null>(null);
 
-  const { data: plans = [], isLoading, refetch, isFetching } = useQuery<StudyPlanSummary[]>({
+  const {
+    data: plans = [],
+    isLoading,
+    refetch,
+    isFetching,
+  } = useQuery<StudyPlanSummary[]>({
     queryKey: ['study-plans'],
     queryFn: () => StudyPlanAPI.list(),
   });
@@ -171,22 +279,13 @@ export default function PlanosScreen() {
     onError: (err: any) => toastError('Erro', err.message),
   });
 
-  const handleDelete = (plan: StudyPlanSummary) => {
-    Alert.alert(
-      'Excluir plano',
-      `Deseja excluir "${plan.title}"? Esta ação não pode ser desfeita.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Excluir', style: 'destructive', onPress: () => deleteMutation.mutate(plan.id) },
-      ],
-    );
-  };
+  const handleDelete = (plan: StudyPlanSummary) => setDeleteTarget(plan);
 
   const filtered = useMemo(() => {
     if (!search.trim()) return plans;
     const q = search.toLowerCase();
     return plans.filter(
-      p =>
+      (p) =>
         p.title.toLowerCase().includes(q) ||
         p.cargo?.toLowerCase().includes(q) ||
         p.orgao?.toLowerCase().includes(q),
@@ -203,7 +302,14 @@ export default function PlanosScreen() {
         style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}
       >
         {/* Title row */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
           <Text style={{ fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}>
             Planos de Estudo
           </Text>
@@ -269,7 +375,9 @@ export default function PlanosScreen() {
         </View>
       ) : plans.length === 0 ? (
         /* Empty state — fiel ao protótipo */
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}
+        >
           <View
             style={{
               width: 76,
@@ -314,16 +422,34 @@ export default function PlanosScreen() {
         >
           {filtered.length === 0 ? (
             <View style={{ alignItems: 'center', paddingTop: 40, gap: 8 }}>
-              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>Nenhum resultado</Text>
-              <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Tente buscar por outro termo.</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>
+                Nenhum resultado
+              </Text>
+              <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+                Tente buscar por outro termo.
+              </Text>
             </View>
           ) : (
-            filtered.map(plan => (
+            filtered.map((plan) => (
               <PlanCard key={plan.id} plan={plan} onDelete={() => handleDelete(plan)} />
             ))
           )}
         </ScrollView>
       )}
+
+      <AppDialog
+        visible={!!deleteTarget}
+        title="Excluir plano"
+        message={`Deseja excluir "${deleteTarget?.title}"? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
+        cancelLabel="Cancelar"
+        destructive
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+          setDeleteTarget(null);
+        }}
+        onDismiss={() => setDeleteTarget(null)}
+      />
     </View>
   );
 }

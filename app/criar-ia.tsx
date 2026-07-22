@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
-  Alert,
   BackHandler,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -31,6 +30,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { AppButton } from '@/components/ui/AppButton';
 import { Header } from '@/components/layout/Header';
 import { toastError } from '@/components/ui/Toast';
+import { AppDialog } from '@/components/ui/AppDialog';
 import { uploadMultipart, apiStream } from '@/api/client';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -255,6 +255,7 @@ function CargoBadge({
 export default function CriarIaScreen() {
   const { colors, isDark } = useColorScheme();
 
+  const [exitDialog, setExitDialog] = useState(false);
   const [step, setStep] = useState<Step>('upload');
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -303,14 +304,7 @@ export default function CriarIaScreen() {
     useCallback(() => {
       const onBack = () => {
         if (step === 'generating') {
-          Alert.alert(
-            'Geração em andamento',
-            'A IA ainda está gerando o simulado. Deseja sair mesmo assim? O processo continuará em segundo plano.',
-            [
-              { text: 'Aguardar', style: 'cancel' },
-              { text: 'Sair', style: 'destructive', onPress: () => router.back() },
-            ],
-          );
+          setExitDialog(true);
           return true;
         }
         return false;
@@ -1424,6 +1418,20 @@ export default function CriarIaScreen() {
           </View>
         )}
       </ScrollView>
+
+      <AppDialog
+        visible={exitDialog}
+        title="Geração em andamento"
+        message="A IA ainda está gerando o simulado. Deseja sair mesmo assim? O processo continuará em segundo plano."
+        confirmLabel="Sair"
+        cancelLabel="Aguardar"
+        destructive
+        onConfirm={() => {
+          setExitDialog(false);
+          router.back();
+        }}
+        onDismiss={() => setExitDialog(false)}
+      />
     </View>
   );
 }

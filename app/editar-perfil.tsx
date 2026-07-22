@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   Modal,
-  Alert,
   ActivityIndicator,
   FlatList,
   TouchableOpacity,
@@ -31,6 +30,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { ProfileAPI, AvatarItem } from '@/api/profile';
 import { maskCPF, maskPhone } from '@/utils/format';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
+import { AppDialog } from '@/components/ui/AppDialog';
 import { AcademicFormation, Certification, Language, ProfessionalProfile } from '@/types/catalog';
 
 interface FormValues {
@@ -118,6 +118,7 @@ export default function EditarPerfilScreen() {
   const queryClient = useQueryClient();
 
   // Avatar picker modal
+  const [deleteDialog, setDeleteDialog] = useState<{ action: () => void } | null>(null);
   const [avatarModal, setAvatarModal] = useState(false);
   const [avatarCategory, setAvatarCategory] = useState<string | null>(null);
 
@@ -421,11 +422,7 @@ export default function EditarPerfilScreen() {
     else createLang.mutate(d);
   };
 
-  const confirmDelete = (action: () => void) =>
-    Alert.alert('Remover', 'Confirma a remoção?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Remover', style: 'destructive', onPress: action },
-    ]);
+  const confirmDelete = (action: () => void) => setDeleteDialog({ action });
 
   if (!profile) {
     return <FormSkeleton />;
@@ -1125,6 +1122,20 @@ export default function EditarPerfilScreen() {
           )}
         </View>
       </Modal>
+
+      <AppDialog
+        visible={!!deleteDialog}
+        title="Remover"
+        message="Confirma a remoção?"
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        destructive
+        onConfirm={() => {
+          deleteDialog?.action();
+          setDeleteDialog(null);
+        }}
+        onDismiss={() => setDeleteDialog(null)}
+      />
     </View>
   );
 }
