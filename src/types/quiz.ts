@@ -70,7 +70,8 @@ export interface QuizCreatePayload {
   time_limit_minutes?: number | null;
   allowed_attempts?: number | null;
   scoring_mode: 'standard' | 'negative';
-  tiebreak?: string[];
+  tiebreak_criteria?: string[];
+  max_participants?: number | null;
   disciplines: { discipline_id: string; question_count: number }[];
   localities?: Partial<Locality>[];
 }
