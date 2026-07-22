@@ -56,7 +56,7 @@ describe('Navegação — validação de deep link', () => {
   });
 
   it('link nulo não deve navegar', () => {
-    const link: string | null = null;
+    const link = null as string | null;
     expect(link !== null && link.startsWith('/')).toBe(false);
   });
 

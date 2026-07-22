@@ -42,7 +42,7 @@ beforeEach(() => {
 describe('GET /accounts/me/', () => {
   it('retorna dados do usuário quando 200', async () => {
     mockResponse(fakeMe);
-    const data = await apiRequest('/accounts/me/');
+    const data = (await apiRequest('/accounts/me/')) as any;
     expect(data.id).toBe('usr-001');
     expect(data.email).toBe('joao.silva@email.com');
     expect(data.profile).toBeDefined();
@@ -54,14 +54,14 @@ describe('GET /simulados/notifications/', () => {
   it('retorna lista de notificações', async () => {
     const payload = { unread_count: 2, notifications: fakeNotifications.slice(0, 2) };
     mockResponse(payload);
-    const data = await apiRequest('/simulados/notifications/');
+    const data = (await apiRequest('/simulados/notifications/')) as any;
     expect(data.unread_count).toBe(2);
     expect(data.notifications).toHaveLength(2);
   });
 
   it('retorna lista vazia quando sem notificações', async () => {
     mockResponse({ unread_count: 0, notifications: [] });
-    const data = await apiRequest('/simulados/notifications/');
+    const data = (await apiRequest('/simulados/notifications/')) as any;
     expect(data.notifications).toHaveLength(0);
     expect(data.unread_count).toBe(0);
   });
@@ -84,7 +84,7 @@ describe('GET /simulados/notifications/', () => {
 describe('GET /simulados/', () => {
   it('retorna lista de simulados paginada', async () => {
     mockResponse({ results: fakeQuizzes, count: fakeQuizzes.length });
-    const data = await apiRequest('/simulados/');
+    const data = (await apiRequest('/simulados/')) as any;
     expect(data.results).toHaveLength(fakeQuizzes.length);
     expect(data.count).toBe(fakeQuizzes.length);
   });
@@ -93,7 +93,7 @@ describe('GET /simulados/', () => {
 describe('POST /simulados/notifications/:id/read/', () => {
   it('retorna ok ao marcar como lida', async () => {
     mockResponse({ detail: 'ok' });
-    const data = await apiRequest('/simulados/notifications/n1/read/', { method: 'POST' });
+    const data = (await apiRequest('/simulados/notifications/n1/read/', { method: 'POST' })) as any;
     expect(data.detail).toBe('ok');
   });
 });

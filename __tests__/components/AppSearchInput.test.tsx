@@ -4,12 +4,28 @@ import { AppSearchInput } from '../../src/components/ui/AppSearchInput';
 
 // Mock Paper Searchbar
 jest.mock('react-native-paper', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const React = require('react');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { View, TextInput, TouchableOpacity } = require('react-native');
   return {
     ...jest.requireActual('react-native-paper'),
-    Searchbar: ({ value, onChangeText, placeholder, onClearIconPress, autoFocus }) =>
-      React.createElement(View, null,
+    Searchbar: ({
+      value,
+      onChangeText,
+      placeholder,
+      onClearIconPress,
+      autoFocus,
+    }: {
+      value?: string;
+      onChangeText?: (t: string) => void;
+      placeholder?: string;
+      onClearIconPress?: () => void;
+      autoFocus?: boolean;
+    }) =>
+      React.createElement(
+        View,
+        null,
         React.createElement(TextInput, {
           testID: 'searchbar-input',
           value,
@@ -35,11 +51,7 @@ describe('AppSearchInput', () => {
 
   it('renderiza com placeholder customizado', async () => {
     const { getByPlaceholderText } = await render(
-      <AppSearchInput
-        value=""
-        onChangeText={jest.fn()}
-        placeholder="Buscar disciplinas..."
-      />,
+      <AppSearchInput value="" onChangeText={jest.fn()} placeholder="Buscar disciplinas..." />,
     );
     expect(getByPlaceholderText('Buscar disciplinas...')).toBeTruthy();
   });
@@ -53,9 +65,7 @@ describe('AppSearchInput', () => {
 
   it('chama onChangeText ao digitar', async () => {
     const onChange = jest.fn();
-    const { getByTestId } = await render(
-      <AppSearchInput value="" onChangeText={onChange} />,
-    );
+    const { getByTestId } = await render(<AppSearchInput value="" onChangeText={onChange} />);
     await fireEvent.changeText(getByTestId('searchbar-input'), 'tributário');
     expect(onChange).toHaveBeenCalledWith('tributário');
   });
