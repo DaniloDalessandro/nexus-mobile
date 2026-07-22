@@ -92,7 +92,7 @@ export default function ConvitesScreen() {
                 style={{
                   fontSize: 13,
                   fontWeight: '700',
-                  color: active ? '#fff' : colors.foreground,
+                  color: active ? colors.primaryForeground : colors.foreground,
                 }}
               >
                 {f.label}
@@ -109,7 +109,15 @@ export default function ConvitesScreen() {
                     paddingHorizontal: 4,
                   }}
                 >
-                  <Text style={{ fontSize: 10, fontWeight: '800', color: '#fff' }}>{f.count}</Text>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      fontWeight: '800',
+                      color: active ? colors.primaryForeground : '#fff',
+                    }}
+                  >
+                    {f.count}
+                  </Text>
                 </View>
               )}
             </Pressable>

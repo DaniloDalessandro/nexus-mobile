@@ -182,7 +182,7 @@ export default function NotificacoesScreen() {
                 style={{
                   fontSize: 13,
                   fontWeight: '700',
-                  color: active ? '#fff' : colors.foreground,
+                  color: active ? colors.primaryForeground : colors.foreground,
                 }}
               >
                 {f.label}
@@ -200,7 +200,11 @@ export default function NotificacoesScreen() {
                   }}
                 >
                   <Text
-                    style={{ fontSize: 10, fontWeight: '800', color: active ? '#fff' : '#fff' }}
+                    style={{
+                      fontSize: 10,
+                      fontWeight: '800',
+                      color: active ? colors.primaryForeground : '#fff',
+                    }}
                   >
                     {f.count}
                   </Text>
