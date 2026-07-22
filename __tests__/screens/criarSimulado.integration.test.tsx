@@ -13,12 +13,21 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // ─── Mocks de módulos externos ───────────────────────────────────────────────
 jest.mock('lucide-react-native', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const ReactMock = require('react');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { View } = require('react-native');
-  const Stub = (props: any) => ReactMock.createElement(View, { ...props, testID: props && props.testID ? props.testID : 'lucide-icon' });
-  return new Proxy({}, {
-    get: () => Stub,
-  });
+  const Stub = (props: any) =>
+    ReactMock.createElement(View, {
+      ...props,
+      testID: props && props.testID ? props.testID : 'lucide-icon',
+    });
+  return new Proxy(
+    {},
+    {
+      get: () => Stub,
+    },
+  );
 });
 
 jest.mock('@gorhom/bottom-sheet', () => ({
@@ -64,6 +73,7 @@ jest.mock('@/api/catalog', () => ({
 }));
 
 // router mock (já mockado globalmente, mas reforçamos o replace)
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const routerMock = require('expo-router').router;
 
 // ─── Catálogo fake ───────────────────────────────────────────────────────────
@@ -90,6 +100,7 @@ function setupCatalog() {
 }
 
 // ─── Helper de render ─────────────────────────────────────────────────────────
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const CriarSimuladoScreen = require('../../app/(tabs)/simulados/criar').default;
 
 async function renderScreen() {
@@ -105,28 +116,31 @@ async function renderScreen() {
 
 // Ordem dos AppInput (paper-text-input) na tela:
 // 0 título | 1 cargo | 2 órgão | 3 tempo | 4 tentativas | 5 qtd. questões
+// Nova ordem dos AppInput (paper-text-input) com campos adicionados ao form:
+// 0 titulo | 1 descricao | 2 cargo | 3 orgao | 4 edital | 5 tempo | 6 tentativas
+// 7 max_participantes | 8 vagas imediatas | 9 vagas reserva | 10 qtd.questoes
 // Ordem dos Dropdown (testID 'dropdown'):
-// 0 natureza | 1 banca | 2 disciplina
+// 0 natureza | 1 banca | 2 estado (localidade) | 3 disciplina
 
 async function preencherESubmeter(
-  utils: ReturnType<typeof render>,
+  utils: Awaited<ReturnType<typeof render>>,
   dados: { titulo: string; cargo: string; orgao: string; tempo: string; tentativas: string },
 ) {
   const inputs = utils.getAllByTestId('paper-text-input');
   const dropdowns = utils.getAllByTestId('dropdown');
 
-  await fireEvent.changeText(inputs[0], dados.titulo);
-  await fireEvent.changeText(inputs[1], dados.cargo);
-  await fireEvent.changeText(inputs[2], dados.orgao);
-  await fireEvent.changeText(inputs[3], dados.tempo);
-  await fireEvent.changeText(inputs[4], dados.tentativas);
+  await fireEvent.changeText(inputs[0], dados.titulo); // [0] titulo
+  await fireEvent.changeText(inputs[2], dados.cargo); // [2] cargo (descricao esta no [1])
+  await fireEvent.changeText(inputs[3], dados.orgao); // [3] orgao
+  await fireEvent.changeText(inputs[5], dados.tempo); // [5] tempo (edital esta no [4])
+  await fireEvent.changeText(inputs[6], dados.tentativas); // [6] tentativas
 
   // Natureza (primeira opção = 'Objetiva')
   await fireEvent.press(dropdowns[0]);
   // Banca (primeira opção = FCC)
   await fireEvent.press(dropdowns[1]);
-  // Disciplina (primeira opção = Português)
-  await fireEvent.press(dropdowns[2]);
+  // Disciplina (primeira opção = Português) — índice 3 (estado está no [2])
+  await fireEvent.press(dropdowns[3]);
 
   // Adicionar disciplina (+)
   await fireEvent.press(utils.getByLabelText('Adicionar disciplina'));
@@ -143,16 +157,51 @@ describe('CriarSimuladoScreen — usuário cria vários simulados via interface'
     setupCatalog();
     // mockCreate resolve um quiz fake distinto por chamada
     mockCreate.mockImplementation((data: any) =>
-      Promise.resolve({ id: `quiz-${data.title.slice(0, 3).toLowerCase().replace(/\s/g, '')}`, title: data.title, status: 'draft', disciplines: data.disciplines }),
+      Promise.resolve({
+        id: `quiz-${data.title.slice(0, 3).toLowerCase().replace(/\s/g, '')}`,
+        title: data.title,
+        status: 'draft',
+        disciplines: data.disciplines,
+      }),
     );
   });
 
   const SIMULADOS = [
-    { titulo: 'Simulado TRT-2 2025 — Analista Judiciário', cargo: 'Analista', orgao: 'TRT-2', tempo: '180', tentativas: '3' },
-    { titulo: 'Simulado PF — Agente Federal', cargo: 'Agente', orgao: 'Polícia Federal', tempo: '240', tentativas: '2' },
-    { titulo: 'Simulado TRE-SP — Técnico Judiciário', cargo: 'Técnico', orgao: 'TRE-SP', tempo: '120', tentativas: '5' },
-    { titulo: 'Simulado Polícia Civil SP — Escrivão', cargo: 'Escrivão', orgao: 'PC-SP', tempo: '200', tentativas: '1' },
-    { titulo: 'Simulado Banco do Brasil — Escriturário', cargo: 'Escriturário', orgao: 'BB', tempo: '90', tentativas: '4' },
+    {
+      titulo: 'Simulado TRT-2 2025 — Analista Judiciário',
+      cargo: 'Analista',
+      orgao: 'TRT-2',
+      tempo: '180',
+      tentativas: '3',
+    },
+    {
+      titulo: 'Simulado PF — Agente Federal',
+      cargo: 'Agente',
+      orgao: 'Polícia Federal',
+      tempo: '240',
+      tentativas: '2',
+    },
+    {
+      titulo: 'Simulado TRE-SP — Técnico Judiciário',
+      cargo: 'Técnico',
+      orgao: 'TRE-SP',
+      tempo: '120',
+      tentativas: '5',
+    },
+    {
+      titulo: 'Simulado Polícia Civil SP — Escrivão',
+      cargo: 'Escrivão',
+      orgao: 'PC-SP',
+      tempo: '200',
+      tentativas: '1',
+    },
+    {
+      titulo: 'Simulado Banco do Brasil — Escriturário',
+      cargo: 'Escriturário',
+      orgao: 'BB',
+      tempo: '90',
+      tentativas: '4',
+    },
   ];
 
   it.each(SIMULADOS)('cria o simulado: $titulo', async (dados) => {
