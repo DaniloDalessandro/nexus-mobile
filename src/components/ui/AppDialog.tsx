@@ -9,7 +9,7 @@ interface AppDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
-  onDismiss: () => void;
+  onDismiss?: () => void;
   destructive?: boolean;
   loading?: boolean;
 }
@@ -18,24 +18,35 @@ export function AppDialog({
   visible,
   title,
   message,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel = 'OK',
+  cancelLabel,
   onConfirm,
   onDismiss,
   destructive,
   loading,
 }: AppDialogProps) {
   const { colors } = useColorScheme();
+  const dismiss = onDismiss ?? onConfirm;
 
   return (
     <Portal>
-      <Dialog visible={visible} onDismiss={onDismiss} style={{ borderRadius: 16, backgroundColor: colors.card }}>
+      <Dialog
+        visible={visible}
+        onDismiss={dismiss}
+        style={{ borderRadius: 16, backgroundColor: colors.card }}
+      >
         <Dialog.Title style={{ color: colors.foreground, fontWeight: '700' }}>{title}</Dialog.Title>
         <Dialog.Content>
-          <Text style={{ color: colors.mutedForeground, fontSize: 14, lineHeight: 20 }}>{message}</Text>
+          <Text style={{ color: colors.mutedForeground, fontSize: 14, lineHeight: 20 }}>
+            {message}
+          </Text>
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={onDismiss} textColor={colors.mutedForeground}>{cancelLabel}</Button>
+          {cancelLabel ? (
+            <Button onPress={dismiss} textColor={colors.mutedForeground}>
+              {cancelLabel}
+            </Button>
+          ) : null}
           <Button
             onPress={onConfirm}
             loading={loading}
