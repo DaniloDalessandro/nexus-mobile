@@ -101,20 +101,30 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     .map(([k, v]: [string, any]) => `${k}=${v.value}`)
     .join('; ');
 
-  const { formData, headers, ...rest } = options;
+  const { formData, headers, signal, ...rest } = options;
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...rest,
-    body: formData ?? rest.body,
-    headers: {
-      Accept: 'application/json',
-      'X-Requested-With': 'XMLHttpRequest',
-      Cookie: cookieHeader,
-      ...(formData ? {} : { 'Content-Type': 'application/json' }),
-      ...headers,
-    },
-    credentials: 'include',
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  const mergedSignal = signal ?? controller.signal;
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      ...rest,
+      body: formData ?? rest.body,
+      headers: {
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        Cookie: cookieHeader,
+        ...(formData ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
+      credentials: 'include',
+      signal: mergedSignal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
 
   await storeCookies(response);
 

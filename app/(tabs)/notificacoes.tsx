@@ -154,7 +154,7 @@ export default function NotificacoesScreen() {
           gap: 8,
           paddingHorizontal: 16,
           paddingVertical: 12,
-          backgroundColor: colors.background,
+          backgroundColor: colors.card,
           borderBottomWidth: 1,
           borderBottomColor: colors.border,
         }}
@@ -167,22 +167,23 @@ export default function NotificacoesScreen() {
               onPress={() => setFilter(f.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              style={({ pressed }) => ({
+              style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 5,
                 paddingHorizontal: 12,
                 paddingVertical: 7,
                 borderRadius: 20,
-                backgroundColor: active ? colors.primary : colors.border,
-                opacity: pressed ? 0.78 : 1,
-              })}
+                backgroundColor: active ? '#6b38f2' : colors.muted,
+                borderWidth: 1,
+                borderColor: active ? '#6b38f2' : colors.border,
+              }}
             >
               <Text
                 style={{
                   fontSize: 13,
                   fontWeight: '700',
-                  color: active ? colors.primaryForeground : colors.foreground,
+                  color: active ? '#fff' : colors.foreground,
                 }}
               >
                 {f.label}
@@ -190,7 +191,7 @@ export default function NotificacoesScreen() {
               {f.count > 0 && (
                 <View
                   style={{
-                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.primary,
+                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.border,
                     borderRadius: 10,
                     minWidth: 18,
                     height: 18,
@@ -203,7 +204,7 @@ export default function NotificacoesScreen() {
                     style={{
                       fontSize: 10,
                       fontWeight: '800',
-                      color: active ? colors.primaryForeground : '#fff',
+                      color: active ? '#fff' : colors.foreground,
                     }}
                   >
                     {f.count}
