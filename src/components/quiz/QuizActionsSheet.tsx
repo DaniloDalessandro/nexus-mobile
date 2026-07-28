@@ -1,23 +1,26 @@
-import { useRef, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { Modal, View, Text, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Info,
-  Pencil,
   Trophy,
-  Users,
-  Share2,
-  Trash2,
-  Play,
-  XCircle,
+  Info,
+  Brain,
+  Mail,
+  ChevronRight,
+  ClipboardList,
+  BookOpen,
+  Pencil,
+  Eye,
+  EyeOff,
 } from 'lucide-react-native';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MyQuiz } from '@/types/quiz';
 import { SimuladosAPI } from '@/api/simulados';
+import { AppDialog } from '@/components/ui/AppDialog';
+import { GeneratePlanSheet } from '@/components/studyPlan/GeneratePlanSheet';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
-import { ShareSheet } from './ShareSheet';
-import React from 'react';
 
 interface Props {
   quiz: MyQuiz | null;
@@ -26,143 +29,309 @@ interface Props {
   onMutate?: () => void;
 }
 
-export function QuizActionsSheet({ quiz, visible, onClose, onMutate }: Props) {
-  const { colors } = useColorScheme();
-  const ref = useRef<any>(null);
-  const [shareVisible, setShareVisible] = useState(false);
+interface ActionItem {
+  label: string;
+  desc: string;
+  Icon: React.ElementType;
+  color: string;
+  badgeBg: string;
+  onPress: () => void;
+}
 
-  React.useEffect(() => {
-    if (visible) ref.current?.present();
-    else ref.current?.dismiss();
-  }, [visible]);
+export function QuizActionsSheet({ quiz, visible, onClose, onMutate }: Props) {
+  const { colors, isDark } = useColorScheme();
+  const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+  const [genSheetOpen, setGenSheetOpen] = useState(false);
+  const [unpublishDialog, setUnpublishDialog] = useState(false);
+
+  // Hooks must be called before any early return
+  const statusMutation = useMutation({
+    mutationFn: (status: 'published' | 'draft') => SimuladosAPI.update(quiz?.id ?? '', { status }),
+    onSuccess: (_data, status) => {
+      const msg = status === 'published' ? 'Simulado publicado!' : 'Simulado despublicado.';
+      toastSuccess(msg);
+      queryClient.invalidateQueries({ queryKey: ['quiz', quiz?.id] });
+      queryClient.invalidateQueries({ queryKey: ['quizzes'] });
+      queryClient.invalidateQueries({ queryKey: ['meus-simulados'] });
+      onMutate?.();
+      onClose();
+    },
+    onError: (err: any) => toastError('Erro', err.message),
+  });
 
   if (!quiz) return null;
 
   const isOwner = quiz.origin === 'mine';
+  const isPublished = quiz.status === 'published';
 
-  const goTo = (path: string) => {
-    ref.current?.dismiss();
+  const go = (path: string) => {
     onClose();
-    router.push(path as any);
+    setTimeout(() => router.push(path as any), 150);
   };
 
-  const handleRemove = async () => {
-    try {
-      await SimuladosAPI.removeIncorporated(quiz.id);
-      toastSuccess('Removido', 'Simulado removido dos seus');
-      onMutate?.();
-      onClose();
-    } catch (err: any) {
-      toastError('Erro', err.message);
-    }
+  const openGeneratePlan = () => {
+    setGenSheetOpen(true);
   };
 
-  const handleDelete = async () => {
-    try {
-      await SimuladosAPI.delete(quiz.id);
-      toastSuccess('Excluído', 'Simulado excluído');
-      onMutate?.();
-      onClose();
-    } catch (err: any) {
-      toastError('Erro', err.message);
-    }
+  const closeGeneratePlan = () => {
+    setGenSheetOpen(false);
+    onClose();
   };
 
-  const Action = ({
-    icon: Icon,
-    label,
-    color,
-    onPress,
-  }: {
-    icon: React.ElementType;
-    label: string;
-    color?: string;
-    onPress: () => void;
-  }) => (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      className="flex-row items-center gap-3 py-3 border-b border-border"
-    >
-      <Icon size={20} color={color ?? colors.foreground} />
-      <Text className="text-base text-foreground flex-1">{label}</Text>
-    </Pressable>
+  // General actions
+  const actions: ActionItem[] = [
+    {
+      label: 'Gerar plano de estudos',
+      desc: 'Cria um plano a partir deste simulado com IA',
+      Icon: BookOpen,
+      color: 'hsl(124, 60%, 35%)',
+      badgeBg: 'hsl(124, 60%, 45%, 0.14)',
+      onPress: openGeneratePlan,
+    },
+    {
+      label: 'Ranking',
+      desc: 'Classificação dos participantes',
+      Icon: Trophy,
+      color: 'hsl(38, 92%, 42%)',
+      badgeBg: 'hsl(38, 92%, 50%, 0.14)',
+      onPress: () => go('/simulados/' + quiz.id + '/ranking'),
+    },
+    {
+      label: 'Informações gerais',
+      desc: 'Regras, banca e período',
+      Icon: Info,
+      color: 'hsl(260, 100%, 60%)',
+      badgeBg: 'hsl(260, 100%, 60%, 0.12)',
+      onPress: () => go('/simulados/' + quiz.id + '/informacoes'),
+    },
+    ...(quiz.my_last_participation
+      ? [
+          {
+            label: 'Gabarito',
+            desc: 'Ver respostas e correção',
+            Icon: ClipboardList,
+            color: 'hsl(152, 60%, 38%)',
+            badgeBg: 'hsl(152, 60%, 38%, 0.12)',
+            onPress: () =>
+              go('/simulados/' + quiz.id + '/gabarito/' + quiz.my_last_participation!.id),
+          },
+        ]
+      : []),
+    {
+      label: 'Feedback com IA',
+      desc: 'Análise e recomendações',
+      Icon: Brain,
+      color: 'hsl(320, 90%, 55%)',
+      badgeBg: 'hsl(320, 90%, 58%, 0.12)',
+      onPress: () => go('/simulados/' + quiz.id + '/feedback'),
+    },
+    {
+      label: 'Convites',
+      desc: 'Convidar participantes',
+      Icon: Mail,
+      color: 'hsl(260, 100%, 60%)',
+      badgeBg: 'hsl(260, 100%, 60%, 0.10)',
+      onPress: () => go('/simulados/' + quiz.id + '/convites'),
+    },
+  ];
+
+  // Owner-only actions (Editar + Publicar/Despublicar)
+  const ownerActions: ActionItem[] = isOwner
+    ? [
+        {
+          label: 'Editar simulado',
+          desc: 'Alterar título, datas, configurações e mais',
+          Icon: Pencil,
+          color: colors.primary,
+          badgeBg: colors.primary + '18',
+          onPress: () => go('/simulados/' + quiz.id + '/editar'),
+        },
+        isPublished
+          ? {
+              label: 'Despublicar',
+              desc: 'Ocultar o simulado de participantes',
+              Icon: EyeOff,
+              color: 'hsl(30, 90%, 45%)',
+              badgeBg: 'hsl(30, 90%, 45%, 0.12)',
+              onPress: () => setUnpublishDialog(true),
+            }
+          : {
+              label: 'Publicar',
+              desc: 'Tornar o simulado visível para participantes',
+              Icon: Eye,
+              color: 'hsl(152, 60%, 38%)',
+              badgeBg: 'hsl(152, 60%, 38%, 0.12)',
+              onPress: () => statusMutation.mutate('published'),
+            },
+      ]
+    : [];
+
+  const renderAction = (a: ActionItem) => (
+    <TouchableOpacity key={a.label} onPress={a.onPress} activeOpacity={0.75}>
+      <View style={styles.row}>
+        <View style={[styles.badge, { backgroundColor: a.badgeBg }]}>
+          <a.Icon size={20} color={a.color} strokeWidth={2} />
+        </View>
+        <View style={styles.textCol}>
+          <Text style={[styles.rowLabel, { color: colors.foreground }]}>{a.label}</Text>
+          <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>{a.desc}</Text>
+        </View>
+        <ChevronRight size={18} color={colors.mutedForeground} strokeWidth={2} />
+      </View>
+    </TouchableOpacity>
   );
 
   return (
     <>
-      <ShareSheet
-        quiz={quiz}
-        visible={shareVisible}
-        onClose={() => { setShareVisible(false); onClose(); }}
-      />
-    <BottomSheet
-        ref={ref}
-        title={quiz.title}
-        snapPoints={['55%']}
-        onClose={onClose}
+      <Modal
+        visible={visible}
+        transparent
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={onClose}
       >
-        <View className="gap-1">
-          <Action
-            icon={Play}
-            label="Participar"
-            color={colors.primary}
-            onPress={() => goTo(`/simulados/${quiz.id}/participar`)}
-          />
-          <Action
-            icon={Info}
-            label="Ver informações"
-            onPress={() => goTo(`/simulados/${quiz.id}/informacoes`)}
-          />
-          <Action
-            icon={Trophy}
-            label="Ver ranking"
-            onPress={() => goTo(`/simulados/${quiz.id}/ranking`)}
-          />
+        <Pressable style={styles.backdrop} onPress={onClose}>
+          <Pressable
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: colors.card,
+                paddingBottom: Math.max(insets.bottom, 20) + 10,
+                shadowColor: isDark ? '#000' : '#0f172a',
+              },
+            ]}
+            onPress={() => {}}
+          >
+            <View style={[styles.handle, { backgroundColor: colors.border }]} />
 
-          {isOwner && (
-            <>
-              <Action
-                icon={Pencil}
-                label="Editar"
-                onPress={() => goTo(`/simulados/${quiz.id}/editar`)}
-              />
-              <Action
-                icon={Users}
-                label="Convites"
-                onPress={() => goTo(`/simulados/${quiz.id}/convites`)}
-              />
-            </>
-          )}
+            <Text style={[styles.sectionLabelTop, { color: colors.mutedForeground }]}>
+              {'Opções'}
+            </Text>
+            <Text style={[styles.title, { color: colors.foreground }]} numberOfLines={2}>
+              {quiz.title}
+            </Text>
 
-          <Action
-            icon={Share2}
-            label="Compartilhar"
-            onPress={() => {
-              ref.current?.dismiss();
-              setTimeout(() => setShareVisible(true), 300);
-            }}
-          />
+            <View style={styles.list}>{actions.map(renderAction)}</View>
 
-          {!isOwner && (
-            <Action
-              icon={XCircle}
-              label="Remover dos Meus Simulados"
-              color={colors.destructive}
-              onPress={handleRemove}
-            />
-          )}
+            {ownerActions.length > 0 && (
+              <>
+                <View style={[styles.separator, { borderColor: colors.border }]} />
+                <Text style={[styles.sectionLabelTop, { color: colors.mutedForeground }]}>
+                  {'Gerenciar simulado'}
+                </Text>
+                <View style={styles.list}>{ownerActions.map(renderAction)}</View>
+              </>
+            )}
+          </Pressable>
+        </Pressable>
+      </Modal>
 
-          {isOwner && (
-            <Action
-              icon={Trash2}
-              label="Excluir simulado"
-              color={colors.destructive}
-              onPress={handleDelete}
-            />
-          )}
-        </View>
-      </BottomSheet>
+      <GeneratePlanSheet
+        visible={genSheetOpen}
+        onClose={closeGeneratePlan}
+        quizId={quiz.id}
+        quizTitle={quiz.title}
+        quizCargo={quiz.cargo}
+        quizOrgao={quiz.orgao}
+        quizDisciplineNames={quiz.disciplines?.map((d) => d.discipline_name).filter(Boolean)}
+        quizBancaName={quiz.banca_name ?? undefined}
+        quizBancaSigla={quiz.banca_sigla ?? undefined}
+        quizNatureName={quiz.nature_name ?? undefined}
+        onPlanCreated={() => {
+          queryClient?.invalidateQueries?.({ queryKey: ['study-plans'] });
+        }}
+      />
+
+      <AppDialog
+        visible={unpublishDialog}
+        title="Despublicar simulado?"
+        message="O simulado ficará oculto para novos participantes. Participações em andamento não serão afetadas."
+        confirmLabel="Despublicar"
+        cancelLabel="Cancelar"
+        destructive
+        loading={statusMutation.isPending}
+        onConfirm={() => {
+          setUnpublishDialog(false);
+          statusMutation.mutate('draft');
+        }}
+        onDismiss={() => setUnpublishDialog(false)}
+      />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15,23,42,0.45)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    paddingTop: 10,
+    paddingHorizontal: 20,
+    shadowOffset: { width: 0, height: -10 },
+    shadowOpacity: 0.2,
+    shadowRadius: 30,
+    elevation: 24,
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 16,
+  },
+  sectionLabelTop: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 15,
+    fontWeight: '800',
+    lineHeight: 20,
+    marginBottom: 14,
+  },
+  list: {
+    gap: 4,
+    alignSelf: 'stretch',
+  },
+  separator: {
+    borderTopWidth: 1,
+    marginVertical: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    gap: 13,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    borderRadius: 13,
+  },
+  badge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  textCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  rowLabel: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  rowDesc: {
+    fontSize: 12,
+    marginTop: 1,
+  },
+});

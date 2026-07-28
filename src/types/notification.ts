@@ -16,11 +16,12 @@ export interface AppNotification {
   body: string;
   is_read: boolean;
   link: string | null;
+  invite_id: string | null;
   invite_quiz_id: string | null;
   created_at: string;
 }
 
 export interface NotificationsResponse {
-  results: AppNotification[];
-  count: number;
+  unread_count: number;
+  notifications: AppNotification[];
 }

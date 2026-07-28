@@ -11,6 +11,8 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
@@ -50,8 +52,8 @@ async function registerPushToken(token: string) {
 
 export function usePushNotifications() {
   const { user } = useAuthStore();
-  const responseListener = useRef<Notifications.Subscription>();
-  const receivedListener = useRef<Notifications.Subscription>();
+  const responseListener = useRef<Notifications.Subscription | undefined>(undefined);
+  const receivedListener = useRef<Notifications.Subscription | undefined>(undefined);
 
   useEffect(() => {
     if (!user) return;

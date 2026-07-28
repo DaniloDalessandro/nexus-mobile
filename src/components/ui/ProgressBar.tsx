@@ -15,6 +15,8 @@ export function ProgressBar({ progress, className, color }: ProgressBarProps) {
   return (
     <View
       className={cn('h-2 rounded-full bg-muted overflow-hidden', className)}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
     >
       <View
         style={{

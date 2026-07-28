@@ -1,0 +1,14 @@
+appId: com.nexusai.app
+---
+# Fluxo E2E: Login com credenciais válidas
+- launchApp:
+    clearState: true
+- assertVisible: "Entrar"
+- tapOn: "E-mail"
+- inputText: "admin@nexusai.com"
+- tapOn: "Senha"
+- inputText: "admin123"
+- tapOn:
+    text: "Entrar"
+- assertVisible: "Início"
+- assertVisible: "Simulados"

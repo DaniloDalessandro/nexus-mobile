@@ -1,5 +1,6 @@
 import CookieManager from '@react-native-cookies/cookies';
 import { Platform } from 'react-native';
+import { router } from 'expo-router';
 
 const ENV_URL = process.env.EXPO_PUBLIC_API_URL;
 const BASE_URL =
@@ -8,6 +9,28 @@ const BASE_URL =
 const API_HOST = BASE_URL.replace(/\/api$/, '');
 
 let initialized = false;
+let isRefreshing = false;
+
+/** Store every Set-Cookie header from a response.
+ *  React Native's fetch on Android may expose only the first Set-Cookie via
+ *  .get(), so we iterate headers.forEach() and fall back to .get(). */
+async function storeCookies(response: Response): Promise<void> {
+  const values: string[] = [];
+  try {
+    response.headers.forEach((value: string, key: string) => {
+      if (key.toLowerCase() === 'set-cookie') values.push(value);
+    });
+  } catch {}
+  if (values.length === 0) {
+    const single = response.headers.get('set-cookie');
+    if (single) values.push(single);
+  }
+  for (const cookieStr of values) {
+    try {
+      await CookieManager.setFromResponse(API_HOST, cookieStr);
+    } catch {}
+  }
+}
 
 async function ensureCookieManager() {
   if (initialized) return;
@@ -15,6 +38,36 @@ async function ensureCookieManager() {
     await CookieManager.setFromResponse(API_HOST, '');
   } catch {}
   initialized = true;
+}
+
+async function tryRefreshToken(): Promise<boolean> {
+  if (isRefreshing) return false;
+  isRefreshing = true;
+  try {
+    const cookies = await CookieManager.get(API_HOST).catch(() => ({}) as Record<string, any>);
+    const cookieHeader = Object.entries(cookies)
+      .map(([k, v]: [string, any]) => `${k}=${v.value}`)
+      .join('; ');
+    const response = await fetch(`${BASE_URL}/accounts/token/refresh/`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        Cookie: cookieHeader,
+      },
+    });
+    if (response.ok) {
+      await storeCookies(response);
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  } finally {
+    isRefreshing = false;
+  }
 }
 
 export class ApiError extends Error {
@@ -40,44 +93,55 @@ export interface ApiRequestOptions extends RequestInit {
   formData?: FormData;
 }
 
-export async function apiRequest<T>(
-  path: string,
-  options: ApiRequestOptions = {},
-): Promise<T> {
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   await ensureCookieManager();
 
-  const cookies = await CookieManager.get(API_HOST).catch(() => ({} as Record<string, any>));
+  const cookies = await CookieManager.get(API_HOST).catch(() => ({}) as Record<string, any>);
   const cookieHeader = Object.entries(cookies)
     .map(([k, v]: [string, any]) => `${k}=${v.value}`)
     .join('; ');
 
-  const { formData, headers, ...rest } = options;
+  const { formData, headers, signal, ...rest } = options;
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...rest,
-    body: formData ?? rest.body,
-    headers: {
-      Accept: 'application/json',
-      'X-Requested-With': 'XMLHttpRequest',
-      Cookie: cookieHeader,
-      ...(formData ? {} : { 'Content-Type': 'application/json' }),
-      ...headers,
-    },
-    credentials: 'include',
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  const mergedSignal = signal ?? controller.signal;
 
-  const setCookieHeader = response.headers.get('set-cookie');
-  if (setCookieHeader) {
-    try {
-      await CookieManager.setFromResponse(API_HOST, setCookieHeader);
-    } catch {}
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      ...rest,
+      body: formData ?? rest.body,
+      headers: {
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        Cookie: cookieHeader,
+        ...(formData ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
+      credentials: 'include',
+      signal: mergedSignal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  await storeCookies(response);
+
+  if (response.status === 401 && !path.includes('token/refresh') && !path.includes('login')) {
+    const refreshed = await tryRefreshToken();
+    if (refreshed) {
+      return apiRequest<T>(path, options);
+    }
+    await CookieManager.clearAll().catch(() => {});
+    router.replace('/(auth)/login');
+    throw new ApiError(401, 'Sessão expirada. Faça login novamente.');
   }
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
     const message =
-      (error && (error.detail || error.message || error.error)) ||
-      JSON.stringify(error);
+      (error && (error.detail || error.message || error.error)) || JSON.stringify(error);
     throw new ApiError(response.status, message, error);
   }
 
@@ -91,13 +155,10 @@ export async function apiRequest<T>(
   }
 }
 
-export async function apiStream(
-  path: string,
-  onEvent: (data: any) => void,
-): Promise<void> {
+export async function apiStream(path: string, onEvent: (data: any) => void): Promise<void> {
   await ensureCookieManager();
 
-  const cookies = await CookieManager.get(API_HOST).catch(() => ({} as Record<string, any>));
+  const cookies = await CookieManager.get(API_HOST).catch(() => ({}) as Record<string, any>);
   const cookieHeader = Object.entries(cookies)
     .map(([k, v]: [string, any]) => `${k}=${v.value}`)
     .join('; ');
@@ -149,7 +210,7 @@ export async function uploadMultipart(
   method: 'POST' | 'PATCH' = 'POST',
 ): Promise<any> {
   await ensureCookieManager();
-  const cookies = await CookieManager.get(API_HOST).catch(() => ({} as Record<string, any>));
+  const cookies = await CookieManager.get(API_HOST).catch(() => ({}) as Record<string, any>);
   const cookieHeader = Object.entries(cookies)
     .map(([k, v]: [string, any]) => `${k}=${v.value}`)
     .join('; ');
@@ -171,12 +232,7 @@ export async function uploadMultipart(
     credentials: 'include',
   });
 
-  const setCookieHeader = response.headers.get('set-cookie');
-  if (setCookieHeader) {
-    try {
-      await CookieManager.setFromResponse(API_HOST, setCookieHeader);
-    } catch {}
-  }
+  await storeCookies(response);
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));

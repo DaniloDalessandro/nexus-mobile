@@ -10,8 +10,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Brain } from 'lucide-react-native';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/layout/BackButton';
+import { AppInput, AppPasswordInput } from '@/components/ui/AppInput';
+import { AppButton } from '@/components/ui/AppButton';
 import { resetPassword } from '@/api/auth';
 import { resetPasswordSchema } from '@/utils/validation';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
@@ -22,6 +24,7 @@ type FormData = z.infer<typeof resetPasswordSchema>;
 export default function ResetPasswordScreen() {
   const params = useLocalSearchParams<{ token?: string }>();
   const [tokenFromUrl] = useState(params.token ?? '');
+  const insets = useSafeAreaInsets();
 
   const {
     control,
@@ -52,8 +55,13 @@ export default function ResetPasswordScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1 bg-background"
     >
+      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }}>
+        <View style={{ alignSelf: 'flex-start' }}>
+          <BackButton variant="light" fallbackHref="/(auth)/login" />
+        </View>
+      </View>
       <ScrollView
-        contentContainerClassName="flex-1 justify-center px-6 py-12"
+        contentContainerClassName="flex-grow justify-center px-6 pb-12"
         keyboardShouldPersistTaps="handled"
       >
         <View className="items-center mb-8">
@@ -72,7 +80,7 @@ export default function ResetPasswordScreen() {
               control={control}
               name="token"
               render={({ field }) => (
-                <Input
+                <AppInput
                   label="Token"
                   placeholder="Token recebido por e-mail"
                   value={field.value}
@@ -86,10 +94,8 @@ export default function ResetPasswordScreen() {
             control={control}
             name="password"
             render={({ field }) => (
-              <Input
+              <AppPasswordInput
                 label="Nova senha"
-                placeholder="Mínimo 8 caracteres"
-                secureTextEntry
                 value={field.value}
                 onChangeText={field.onChange}
                 error={errors.password?.message}
@@ -100,10 +106,8 @@ export default function ResetPasswordScreen() {
             control={control}
             name="password_confirm"
             render={({ field }) => (
-              <Input
+              <AppPasswordInput
                 label="Confirmar senha"
-                placeholder="Repita a nova senha"
-                secureTextEntry
                 value={field.value}
                 onChangeText={field.onChange}
                 error={errors.password_confirm?.message}
@@ -111,9 +115,9 @@ export default function ResetPasswordScreen() {
             )}
           />
 
-          <Button onPress={handleSubmit(onSubmit)} loading={isSubmitting} size="lg">
+          <AppButton onPress={handleSubmit(onSubmit)} loading={isSubmitting} size="lg">
             Redefinir senha
-          </Button>
+          </AppButton>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

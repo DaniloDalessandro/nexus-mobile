@@ -1,5 +1,6 @@
-import { View, Text, Pressable } from 'react-native';
+import { View, Text } from 'react-native';
 import { cn } from '@/utils/cn';
+import { AppButton } from '@/components/ui/AppButton';
 import React from 'react';
 
 interface EmptyStateProps {
@@ -27,13 +28,9 @@ export function EmptyState({
         <Text className="text-sm text-muted-foreground text-center">{description}</Text>
       )}
       {actionLabel && onAction && (
-        <Pressable
-          onPress={onAction}
-          accessibilityRole="button"
-          className="mt-2 px-4 py-2 rounded-lg bg-primary"
-        >
-          <Text className="text-primary-foreground font-semibold">{actionLabel}</Text>
-        </Pressable>
+        <AppButton onPress={onAction} accessibilityLabel={actionLabel}>
+          {actionLabel}
+        </AppButton>
       )}
     </View>
   );

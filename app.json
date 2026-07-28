@@ -2,7 +2,7 @@
   "expo": {
     "name": "NexusAI",
     "slug": "nexusai",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "nexusai",
@@ -25,7 +25,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#6366f1"
       },
-      "package": "com.nexusai.app"
+      "package": "com.nexusai.app",
+      "usesCleartextTraffic": true
     },
     "plugins": [
       "expo-router",
@@ -35,10 +36,22 @@
           "icon": "./assets/images/icon.png"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-font",
+      "expo-secure-store",
+      "@react-native-vector-icons/material-design-icons"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "aa83f641-cdb7-4288-a887-6c3454bd6489"
+      }
+    },
+    "owner": "danilodalessandro08"
   }
 }

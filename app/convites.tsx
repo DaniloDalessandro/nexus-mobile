@@ -6,7 +6,7 @@ import { Check, X, Mail } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { AppButton } from '@/components/ui/AppButton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuizListSkeleton } from '@/components/ui/Skeletons';
 import { SimuladosAPI } from '@/api/simulados';
@@ -45,32 +45,84 @@ export default function ConvitesScreen() {
     return true;
   });
 
-  const filters: { key: Filter; label: string }[] = [
-    { key: 'pending', label: 'Pendentes' },
-    { key: 'accepted', label: 'Aceitos' },
-    { key: 'declined', label: 'Recusados' },
+  const pendingCount = (data ?? []).filter((i) => i.status === 'pending').length;
+  const acceptedCount = (data ?? []).filter((i) => i.status === 'accepted').length;
+  const declinedCount = (data ?? []).filter((i) => i.status === 'declined').length;
+
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: 'pending', label: 'Pendentes', count: pendingCount },
+    { key: 'accepted', label: 'Aceitos', count: acceptedCount },
+    { key: 'declined', label: 'Recusados', count: declinedCount },
   ];
 
   return (
     <View className="flex-1 bg-background">
       <Header title="Convites Recebidos" />
-      <View className="px-4 py-3 flex-row gap-2 bg-background">
-        {filters.map((f) => (
-          <Pressable
-            key={f.key}
-            onPress={() => setFilter(f.key)}
-            accessibilityRole="tab"
-            className={`px-3 py-1.5 rounded-full ${filter === f.key ? 'bg-primary' : 'bg-muted'}`}
-          >
-            <Text
-              className={`text-sm font-semibold ${
-                filter === f.key ? 'text-primary-foreground' : 'text-muted-foreground'
-              }`}
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 8,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          backgroundColor: colors.background,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+        }}
+      >
+        {filters.map((f) => {
+          const active = filter === f.key;
+          return (
+            <Pressable
+              key={f.key}
+              onPress={() => setFilter(f.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: 20,
+                backgroundColor: active ? colors.primary : colors.border,
+                opacity: pressed ? 0.78 : 1,
+              })}
             >
-              {f.label}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '700',
+                  color: active ? colors.primaryForeground : colors.foreground,
+                }}
+              >
+                {f.label}
+              </Text>
+              {f.count > 0 && (
+                <View
+                  style={{
+                    backgroundColor: active ? 'rgba(255,255,255,0.25)' : colors.primary,
+                    borderRadius: 10,
+                    minWidth: 18,
+                    height: 18,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      fontWeight: '800',
+                      color: active ? colors.primaryForeground : '#fff',
+                    }}
+                  >
+                    {f.count}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
       </View>
 
       {isLoading ? (
@@ -92,21 +144,20 @@ export default function ConvitesScreen() {
         <FlashList
           data={filtered}
           keyExtractor={(item: QuizInvite) => item.id}
-          estimatedItemSize={120}
           contentContainerClassName="px-4 pb-6 gap-3"
           refreshControl={<RefreshControl refreshing={isFetching} onRefresh={refetch} />}
           renderItem={({ item }: { item: QuizInvite }) => (
             <Card className="gap-2">
               <Text className="text-base font-semibold text-foreground">{item.quiz_title}</Text>
               <Text className="text-sm text-muted-foreground">
-                Convidado por {item.inviter_name}
+                Convidado por {item.creator_name}
               </Text>
               <Text className="text-xs text-muted-foreground">
                 {formatRelative(item.created_at)}
               </Text>
               {item.status === 'pending' ? (
-                <View className="flex-row gap-2 mt-1">
-                  <Button
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                  <AppButton
                     size="sm"
                     onPress={() =>
                       respondMutation.mutate({
@@ -117,15 +168,15 @@ export default function ConvitesScreen() {
                     }
                     loading={respondMutation.isPending}
                     accessibilityLabel="Aceitar convite"
+                    icon={({ size, color }) => <Check size={size} color={color} />}
+                    style={{ flex: 1 }}
+                    fullWidth={false}
                   >
-                    <View className="flex-row items-center gap-1">
-                      <Check size={14} color={colors.primaryForeground} />
-                      <Text className="text-primary-foreground font-semibold">Aceitar</Text>
-                    </View>
-                  </Button>
-                  <Button
+                    Aceitar
+                  </AppButton>
+                  <AppButton
                     size="sm"
-                    variant="outline"
+                    variant="destructive"
                     onPress={() =>
                       respondMutation.mutate({
                         quizId: item.quiz_id,
@@ -135,12 +186,12 @@ export default function ConvitesScreen() {
                     }
                     loading={respondMutation.isPending}
                     accessibilityLabel="Recusar convite"
+                    icon={({ size, color }) => <X size={size} color={color} />}
+                    style={{ flex: 1 }}
+                    fullWidth={false}
                   >
-                    <View className="flex-row items-center gap-1">
-                      <X size={14} color={colors.destructive} />
-                      <Text className="text-destructive font-semibold">Recusar</Text>
-                    </View>
-                  </Button>
+                    Recusar
+                  </AppButton>
                 </View>
               ) : (
                 <Badge variant={item.status === 'accepted' ? 'success' : 'destructive'}>

@@ -1,171 +1,137 @@
-# 🧠 Brain Builder — Mobile App
+# Brain Builder — Mobile App
 
 > Plataforma de Simulados Inteligentes para Concursos Públicos
 
-**Brain Builder** é um aplicativo mobile premium para criação, descoberta e participação em simulados de concursos públicos, com inteligência artificial integrada.
+**Brain Builder** é um aplicativo mobile para criação, descoberta e participação em simulados de concursos públicos, com inteligência artificial integrada.
 
 ---
 
-## 📱 Preview
-
-<table>
-  <tr>
-    <td align="center"><strong>Light Mode</strong></td>
-    <td align="center"><strong>Dark Mode</strong></td>
-  </tr>
-  <tr>
-    <td><img src="assets/images/icon.png" width="80" /></td>
-    <td>🌙</td>
-  </tr>
-</table>
-
----
-
-## 🏗 Arquitetura
+## Arquitetura
 
 ```
 mobile-brain-builder/
 ├── app/                          # Expo Router (file-based routing)
 │   ├── _layout.tsx               # Root: providers, deep links, query client
 │   ├── index.tsx                 # Entry redirect (auth gate)
-│   ├── (auth)/                   # Auth screens (login, register, forgot/reset)
-│   ├── (tabs)/                   # Bottom tab navigator (5 tabs)
+│   ├── convites.tsx              # Convites recebidos
+│   ├── plano-estudos/            # Plano de estudos (stack)
+│   │   ├── index.tsx             # Lista de planos
+│   │   ├── gerar.tsx             # Gerar plano com IA
+│   │   └── [id].tsx              # Detalhe do plano
+│   ├── (auth)/                   # Auth screens
+│   │   ├── login.tsx
+│   │   ├── register.tsx
+│   │   ├── forgot-password.tsx
+│   │   └── reset-password.tsx
+│   ├── (tabs)/                   # Bottom tab navigator
 │   │   ├── index.tsx             # Dashboard / Home
-│   │   ├── simulados/            # Meus Simulados
+│   │   ├── menu.tsx              # Menu rápido
 │   │   ├── disponiveis.tsx       # Descobrir simulados públicos
+│   │   ├── planos.tsx            # Planos de estudo
 │   │   ├── notificacoes.tsx      # Notificações
-│   │   └── perfil/              # Perfil, Editar, Configurações
-│   ├── simulados/                # Quiz flow (stack)
-│   │   ├── criar.tsx             # Wizard: criar simulado (4 steps)
-│   │   └── [id]/                # Dynamic quiz routes
-│   │       ├── informacoes.tsx   # Detalhes do simulado
-│   │       ├── participar.tsx    # Tela de prova
-│   │       ├── ranking.tsx       # Ranking
-│   │       ├── feedback.tsx      # Chat IA pós-prova
-│   │       ├── editar.tsx        # Editar simulado
-│   │       ├── convites.tsx      # Gerenciar convites
-│   │       └── gabarito/         # Gabarito
-│   ├── admin/                    # Admin panel (stack)
-│   │   ├── index.tsx             # Dashboard admin
-│   │   ├── usuarios.tsx          # Gestão de usuários
-│   │   ├── disciplinas.tsx       # CRUD disciplinas
-│   │   ├── tipos.tsx             # CRUD naturezas
-│   │   ├── perguntas.tsx         # CRUD questões + IA
-│   │   ├── tags.tsx             # Tags
-│   │   ├── bancas.tsx           # Bancas
-│   │   └── avisos.tsx           # Avisos globais
-│   └── convites.tsx              # Convites recebidos
-├── src/
-│   ├── api/                      # API layer (fetch + cookies)
-│   │   ├── client.ts             # Core HTTP client (JWT via cookies)
-│   │   ├── auth.ts               # Login, register, logout
-│   │   ├── simulados.ts          # Simulados CRUD
-│   │   ├── participation.ts      # Participação (prova)
-│   │   ├── questions.ts          # Questões
-│   │   ├── catalog.ts            # Catálogo (disciplinas, naturezas, etc)
-│   │   ├── profile.ts            # Perfil + usuários
-│   │   ├── notifications.ts      # Notificações
-│   │   └── admin.ts              # IA (geração de simulados)
-│   ├── components/
-│   │   ├── ui/                   # 20+ componentes primitivos
-│   │   │   ├── Button, Input, Card, Badge, Avatar
-│   │   │   ├── Skeleton, Skeletons (9 layouts)
-│   │   │   ├── ProgressBar, Switch, Select, Checkbox
-│   │   │   ├── Separator, EmptyState, ErrorBoundary
-│   │   │   ├── BottomSheet, Toast
-│   │   │   └── index.ts          # Barrel exports
-│   │   ├── layout/
-│   │   │   ├── Header.tsx        # Header customizado
-│   │   │   └── TabBar.tsx        # TabBar reutilizável
-│   │   ├── quiz/
-│   │   │   ├── QuizCard.tsx      # Card de simulado
-│   │   │   ├── QuizActionsSheet.tsx  # Menu de ações
-│   │   │   ├── ParticipationConfirmSheet.tsx
-│   │   │   ├── IncorporateButton.tsx
-│   │   │   ├── ShareSheet.tsx
-│   │   │   └── CreateQuizWithAiSheet.tsx
-│   │   ├── admin/
-│   │   │   ├── CatalogSheet.tsx
-│   │   │   ├── DeleteConfirmSheet.tsx
-│   │   │   └── CreateQuestionWithAiSheet.tsx
-│   │   └── notifications/
-│   │       └── NotificationItem.tsx
+│   │   ├── simulados/            # Meus Simulados
+│   │   │   ├── index.tsx
+│   │   │   ├── criar.tsx         # Criar simulado
+│   │   │   └── [id]/             # Rotas dinâmicas do simulado
+│   │   │       ├── informacoes.tsx   # Detalhes do simulado
+│   │   │       ├── participar.tsx    # Tela de prova
+│   │   │       ├── ranking.tsx       # Ranking
+│   │   │       ├── feedback.tsx      # Chat IA pós-prova
+│   │   │       ├── editar.tsx        # Editar simulado
+│   │   │       ├── convites.tsx      # Gerenciar convites
+│   │   │       └── gabarito/         # Gabarito
+│   │   └── perfil/              # Perfil, Editar, Configurações, Trocar senha
+│   ├── src/
+│   │   ├── api/                      # API layer (fetch + cookies)
+│   │   │   ├── client.ts             # Core HTTP client (JWT via cookies)
+│   │   │   ├── auth.ts               # Login, register, logout
+│   │   │   ├── simulados.ts          # Simulados CRUD
+│   │   │   ├── participation.ts      # Participação (prova)
+│   │   │   ├── catalog.ts            # Catálogo (disciplinas, naturezas, bancas)
+│   │   │   ├── profile.ts            # Perfil + usuários
+│   │   │   ├── studyPlan.ts          # Planos de estudo
+│   │   │   └── notifications.ts      # Notificações
+│   │   ├── components/
+│   │   │   ├── ui/                   # Componentes primitivos (AppButton, AppInput, Card, etc.)
+│   │   │   ├── layout/               # Header, TabBar
+│   │   │   ├── quiz/                 # QuizCard, QuizActionsSheet, CreateQuizWithAiSheet, ShareSheet
+│   │   │   ├── studyPlan/            # GeneratePlanSheet
+│   │   │   └── notifications/        # NotificationItem
 │   ├── constants/
-│   │   ├── colors.ts             # Paleta completa light/dark
-│   │   ├── typography.ts         # Escala tipográfica
-│   │   └── theme.ts              # Radii, sombras, elevação
+│   │   ├── colors.ts                 # Paleta light/dark
+│   │   ├── paperTheme.ts             # Theme do React Native Paper
+│   │   ├── typography.ts             # Escala tipográfica
+│   │   └── theme.ts                  # Radii, sombras, elevação
 │   ├── hooks/
-│   │   ├── useAuth.ts            # Auth + roles
-│   │   ├── useColorScheme.ts     # Tema ativo (light/dark/system)
-│   │   ├── useDebounce.ts        # Debounce hook
-│   │   ├── useNotifications.ts   # Notificações bridge
-│   │   ├── usePushNotifications.ts # Push + deep link routing
-│   │   └── useNetworkStatus.ts   # Online/offline detection
+│   │   ├── useAuth.ts                # Auth + roles
+│   │   ├── useColorScheme.ts         # Tema ativo (light/dark/system)
+│   │   ├── useDebounce.ts            # Debounce hook
+│   │   ├── useNotifications.ts       # Notificações bridge
+│   │   └── usePushNotifications.ts   # Push + deep link routing
 │   ├── store/
-│   │   ├── authStore.ts          # Zustand: user, profile, roles
-│   │   ├── themeStore.ts         # Zustand + MMKV: tema
-│   │   └── notificationStore.ts  # Zustand: notificações
-│   ├── types/
-│   │   ├── auth.ts, quiz.ts, question.ts
-│   │   ├── participation.ts, notification.ts, catalog.ts
+│   │   ├── authStore.ts              # Zustand: user, profile, roles
+│   │   ├── themeStore.ts             # Zustand + MMKV: tema
+│   │   └── notificationStore.ts      # Zustand: notificações
+│   ├── types/                        # Tipos TypeScript (auth, quiz, question, participation, etc.)
 │   └── utils/
-│       ├── cn.ts                 # Tailwind merge
-│       ├── date.ts               # date-fns + ptBR
-│       ├── format.ts             # CPF, phone, numbers
-│       ├── validation.ts         # Zod schemas
-│       ├── secureStorage.ts      # Expo SecureStore wrapper
-│       └── security.ts           # Sanitização, rate limit
+│       ├── cn.ts                     # Tailwind merge
+│       ├── date.ts                   # date-fns + ptBR
+│       ├── format.ts                 # CPF, phone, numbers, percent
+│       └── validation.ts             # Zod schemas
 ├── assets/
-│   ├── images/                   # Ícones, splash
-│   └── fonts/                    # Fontes customizadas
+│   └── images/                      # Ícones, splash
 ├── scripts/
-│   └── generate-icons.js         # Gerador de ícones (sharp)
-├── app.json                      # Expo config
-├── tailwind.config.js            # NativeWind + CSS vars (dark mode)
-├── global.css                    # CSS variables (light + .dark)
-├── tsconfig.json                 # TypeScript strict
-├── babel.config.js               # NativeWind + Reanimated
-├── metro.config.js               # NativeWind metro plugin
-├── package.json                  # Dependencies
-└── MOBILE_SPEC.md                # Especificação completa
+│   └── generate-icons.js            # Gerador de ícones (sharp)
+├── __tests__/                        # Testes (Jest + Testing Library)
+├── app.json                          # Expo config
+├── tailwind.config.js                # NativeWind + CSS vars (dark mode)
+├── global.css                        # CSS variables (light + .dark)
+├── tsconfig.json                     # TypeScript strict
+├── babel.config.js                   # NativeWind + Reanimated
+├── metro.config.js                   # NativeWind metro plugin
+├── eas.json                          # EAS Build profiles
+├── package.json
+└── MOBILE_SPEC.md                    # Especificação completa
 ```
 
 ---
 
-## 🚀 Stack Tecnológica
+## Stack Tecnológica
 
 | Categoria | Tecnologia | Versão |
 |-----------|-----------|--------|
-| Framework | React Native (Expo) | SDK 52 |
-| Roteamento | Expo Router | ~4.0 |
+| Framework | React Native (Expo) | SDK 54 |
+| Roteamento | Expo Router | ~6.0 |
 | Estilização | NativeWind (TailwindCSS) | v4 |
 | State | Zustand + MMKV | ^4.5 / ^3.0 |
 | Cache/API | TanStack React Query | ^5.51 |
 | Formulários | React Hook Form + Zod | ^7.50 / ^3.22 |
-| Animações | Reanimated + Gesture Handler | ~3.16 / ~2.20 |
-| Listas | Shopify FlashList | 1.7.3 |
-| Sheets | Gorhom Bottom Sheet | ^4.6 |
+| Animações | Reanimated + Gesture Handler | ~4.1 / ~2.28 |
+| Listas | Shopify FlashList | 2.0.2 |
+| Sheets | Gorhom Bottom Sheet | ^5.2 |
 | Ícones | Lucide React Native | ^0.400 |
+| UI Kit | React Native Paper | ^5.15 |
 | Auth | JWT via Cookies HttpOnly | @react-native-cookies |
-| Segurança | Expo SecureStore | ~14.0 |
-| Push | Expo Notifications | ~0.29 |
-| Imagens | Expo Image | ~2.0 |
+| Segurança | Expo SecureStore | ~15.0 |
+| Push | Expo Notifications | ~0.32 |
+| Imagens | Expo Image | ~3.0 |
 | Toasts | React Native Flash Message | ^0.4.2 |
 | Datas | date-fns + ptBR | ^3.6 |
+| Docs/Print | Expo Print | ~15.0 |
 
 ---
 
-## 📦 Instalação
+## Instalação
 
 ### Pré-requisitos
 
-- **Node.js** ≥ 18
-- **npm** ≥ 9
+- **Node.js** >= 18
+- **npm** >= 9
 - **Android Studio** (Android) ou **Xcode** (macOS)
 - **Backend Django** rodando (ver `MOBILE_SPEC.md`)
 
-> ⚠️ Este app usa `@react-native-cookies/cookies` (módulo nativo).
-> **Não funciona no Expo Go.** Use `expo run:android` ou EAS Build.
+> Este app usa `@react-native-cookies/cookies` (modulo nativo).
+> **Nao funciona no Expo Go.** Use `expo run:android` ou EAS Build.
 
 ### Passo a passo
 
@@ -186,9 +152,9 @@ npx expo run:ios
 
 ---
 
-## ⚙️ Configuração
+## Configuracao
 
-### Variáveis de Ambiente (`.env`)
+### Variaveis de Ambiente (`.env`)
 
 ```bash
 # URL da API (ajuste conforme dispositivo)
@@ -204,16 +170,16 @@ EXPO_PUBLIC_APP_ENV=development
 
 O app suporta deep links via scheme `quizzical://`:
 
-| URL | Ação |
+| URL | Acao |
 |-----|------|
-| `quizzical://simulados/{id}` | Abre informações do simulado |
+| `quizzical://simulados/{id}` | Abre informacoes do simulado |
 | `quizzical://ranking/{id}` | Abre ranking do simulado |
 | `quizzical://convites` | Abre convites recebidos |
 | `quizzical://reset-password?token=xxx` | Reset de senha |
 
 ---
 
-## 🚢 Deploy
+## Deploy
 
 ### Development Build (local)
 
@@ -236,27 +202,29 @@ eas submit --platform android  # Enviar para Google Play
 eas submit --platform ios      # Enviar para App Store
 ```
 
-### Gerar ícones
+### Gerar icones
 
 ```bash
-npm install --save-dev sharp
 node scripts/generate-icons.js
 ```
 
 ---
 
-## 🧪 Testes
+## Scripts
 
-```bash
-npm run tsc              # TypeScript type check
-npm run lint             # ESLint
-```
-
-Para testes manuais completos, consulte a seção 19 do `MOBILE_SPEC.md`.
+| Comando | Descricao |
+|---------|-----------|
+| `npm start` | Inicia Metro (dev client) |
+| `npm run android` | Build + run Android |
+| `npm run ios` | Build + run iOS |
+| `npm run tsc` | TypeScript type check |
+| `npm run lint` | ESLint |
+| `npm test` | Jest |
+| `npm run test:coverage` | Jest com cobertura |
 
 ---
 
-## 🎨 Design System
+## Design System
 
 ### Cores
 
@@ -272,7 +240,7 @@ Para testes manuais completos, consulte a seção 19 do `MOBILE_SPEC.md`.
 | Warning | `#f59e0b` | `#fbbf24` |
 | Destructive | `#ef4444` | `#f87171` |
 
-### Espaçamento (8pt grid)
+### Espacamento (8pt grid)
 
 `4, 8, 12, 16, 24, 32, 48, 64`
 
@@ -283,10 +251,10 @@ Para testes manuais completos, consulte a seção 19 do `MOBILE_SPEC.md`.
 | xs | 11 | Caption |
 | sm | 13 | Texto pequeno |
 | base | 15 | Corpo |
-| lg | 17 | Subtítulo |
-| xl | 19 | Título de seção |
+| lg | 17 | Subtitulo |
+| xl | 19 | Titulo de secao |
 | 2xl | 23 | Heading |
-| 3xl | 29 | Título de página |
+| 3xl | 29 | Titulo de pagina |
 | 4xl | 36 | Display |
 
 ### Bordas
@@ -295,82 +263,79 @@ Para testes manuais completos, consulte a seção 19 do `MOBILE_SPEC.md`.
 
 ---
 
-## 🔒 Segurança
+## Seguranca
 
-- **Autenticação**: JWT via cookies HttpOnly (`@react-native-cookies/cookies`)
+- **Autenticacao**: JWT via cookies HttpOnly (`@react-native-cookies/cookies`)
 - **Armazenamento seguro**: Expo SecureStore para dados sensíveis
 - **CSRF**: Header `X-Requested-With: XMLHttpRequest`
-- **Sanitização**: Input sanitization via `src/utils/security.ts`
-- **Rate limiting**: Client-side throttle/debounce
+- **Sanitizacao**: Input sanitization via `src/utils/security.ts`
 - **OWASP Mobile**: Conforme seção 5 do `MOBILE_SPEC.md`
 
 ### O que NUNCA fazemos
 
-- ❌ Armazenar tokens manualmente (cookies gerenciam tudo)
-- ❌ Expor secrets ou API keys no código
-- ❌ Logar dados sensíveis
-- ❌ Usar HTTP em produção
+- Armazenar tokens manualmente (cookies gerenciam tudo)
+- Expor secrets ou API keys no codigo
+- Logar dados sensiveis
+- Usar HTTP em producao
 
 ---
 
-## ♿ Acessibilidade
+## Acessibilidade
 
 - Conformidade **WCAG AA**
 - `accessibilityRole` e `accessibilityLabel` em todos os componentes interativos
-- Contraste mínimo 4.5:1
-- Touch targets mínimos 44×44px
+- Contraste minimo 4.5:1
+- Touch targets minimos 44x44px
 - Suporte a **VoiceOver** (iOS) e **TalkBack** (Android)
-- Dynamic Type scaling
 
 ---
 
-## 📂 Estrutura de Dados
+## Principais Modelos
 
-Tipos TypeScript completos em `src/types/`. Endpoints da API documentados na seção 17 do `MOBILE_SPEC.md`.
-
-### Principais modelos
-
-| Modelo | Descrição |
+| Modelo | Descricao |
 |--------|-----------|
 | `MyQuiz` | Simulado (com metadados completos) |
-| `Question` / `QuestionPlay` | Questão (admin / modo prova) |
-| `Participation` | Participação em simulado |
-| `GabaritoItem` | Item corrigido do gabarito |
-| `AppNotification` | Notificação in-app |
-| `Discipline` / `QuizNature` / `Banca` | Catálogo |
+| `Question` / `QuestionPlay` | Questao (admin / modo prova) |
+| `ParticipationStart` / `FinishResponse` | Participacao em simulado |
+| `GabaritoAnswer` / `GabaritoResponse` | Item corrigido do gabarito |
+| `AppNotification` | Notificacao in-app |
+| `Discipline` / `QuizNature` / `Banca` | Catalogo |
+| `StudyPlan` | Plano de estudos gerado por IA |
+
+Tipos TypeScript completos em `src/types/`. Endpoints da API documentados em `API_DOCS_MOBILE.md`.
 
 ---
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
-| Erro | Solução |
+| Erro | Solucao |
 |------|---------|
 | `Unable to resolve @react-native-cookies` | Rodar `npx expo prebuild --clean` |
-| Cookies não persistem | Não use Expo Go; use `expo run:android` |
+| Cookies nao persistem | Nao use Expo Go; use `expo run:android` |
 | CSRF 403 em POST | Verificar `X-Requested-With` header no `client.ts` |
 | 401 em todas as chamadas | Backend offline ou URL errada no `.env` |
-| Métro não carrega | `npx expo start --clear` |
-| NativeWind não funciona | Verificar `babel.config.js` e `metro.config.js` |
+| Metro nao carrega | `npx expo start --clear` |
+| NativeWind nao funciona | Verificar `babel.config.js` e `metro.config.js` |
 | `Cannot find module '@/*'` | Verificar `tsconfig.json` paths |
-| FlashList vazio | Confirmar que `data` é array (não `undefined`) |
+| FlashList vazio | Confirmar que `data` é array (nao `undefined`) |
 
 ---
 
-## 📄 Licença
+## Licenca
 
-Proprietário — Todos os direitos reservados.
+Proprietario — Todos os direitos reservados.
 
 ---
 
-## 🤝 Contribuição
+## Contribuicao
 
 1. Leia `MOBILE_SPEC.md` integralmente
 2. Siga a arquitetura documentada
-3. Use `react-hook-form` + `zod` para formulários
+3. Use `react-hook-form` + `zod` para formularios
 4. Use `FlashList` (nunca `FlatList`) para listas longas
-5. Teste em dispositivo físico antes de abrir PR
+5. Teste em dispositivo fisico antes de abrir PR
 6. Mantenha conformidade WCAG AA
 
 ---
 
-*Built with Expo SDK 52 • React Native 0.76 • TypeScript 5.3*
+*Built with Expo SDK 54 • React Native 0.81 • TypeScript 5.3*

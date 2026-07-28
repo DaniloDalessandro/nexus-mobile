@@ -1,0 +1,15 @@
+appId: com.nexusai.app
+---
+# Fluxo E2E: Navegação entre tabs
+- launchApp
+- assertVisible: "Início"
+- tapOn: "Simulados"
+- assertVisible: "Simulados"
+- tapOn: "Convites"
+- assertVisible: "Convites"
+- tapOn: "Planos"
+- assertVisible: "Planos"
+- tapOn: "Menu"
+- assertVisible: "Menu"
+- tapOn: "Início"
+- assertVisible: "Início"

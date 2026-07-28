@@ -55,7 +55,7 @@ export function Switch({ value, onValueChange, disabled, className }: SwitchProp
             width: THUMB_SIZE,
             height: THUMB_SIZE,
             borderRadius: THUMB_SIZE / 2,
-            backgroundColor: '#ffffff',
+            backgroundColor: colors.background,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 1 },
             shadowOpacity: 0.2,

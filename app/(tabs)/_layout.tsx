@@ -1,16 +1,16 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Home, BookOpen, Globe, Bell, User } from 'lucide-react-native';
+import { Home, BookOpen, Mail, Brain, Menu } from 'lucide-react-native';
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { useNotifications } from '@/hooks/useNotifications';
-import { View, ActivityIndicator, Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { View, ActivityIndicator } from 'react-native';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { TabBar } from '@/components/layout/TabBar';
 
 export default function TabsLayout() {
   const { user, isLoading } = useAuthStore();
-  const { colors, isDark } = useColorScheme();
-  const { unreadCount } = useNotifications();
-  const insets = useSafeAreaInsets();
+  const { colors } = useColorScheme();
+
 
   if (isLoading) {
     return (
@@ -22,93 +22,66 @@ export default function TabsLayout() {
   if (!user) return <Redirect href="/(auth)/login" />;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#4338ca',
-        tabBarInactiveTintColor: colors.mutedForeground,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          paddingBottom: Math.max(insets.bottom, 6),
-          paddingTop: 8,
-          height: 60 + Math.max(insets.bottom, 6),
-          elevation: 12,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.08,
-          shadowRadius: 8,
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          marginTop: 2,
-        },
-        tabBarIconStyle: { marginTop: 2 },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Início',
-          tabBarIcon: ({ color, size }) => <Home color={color} size={22} />,
-        }}
-      />
-      <Tabs.Screen
-        name="simulados"
-        options={{
-          title: 'Simulados',
-          tabBarIcon: ({ color, size }) => <BookOpen color={color} size={22} />,
-        }}
-      />
-      <Tabs.Screen
-        name="disponiveis"
-        options={{
-          title: 'Descobrir',
-          tabBarIcon: ({ color, size }) => <Globe color={color} size={22} />,
-        }}
-      />
-      <Tabs.Screen
-        name="notificacoes"
-        options={{
-          title: 'Avisos',
-          tabBarIcon: ({ color, focused }) => (
-            <View style={{ position: 'relative' }}>
-              <Bell color={color} size={22} />
-              {unreadCount > 0 && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: -4,
-                    right: -6,
-                    backgroundColor: '#ef4444',
-                    borderRadius: 8,
-                    minWidth: 16,
-                    height: 16,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 3,
-                    borderWidth: 1.5,
-                    borderColor: colors.card,
-                  }}
-                >
-                  <Text style={{ color: 'white', fontSize: 9, fontWeight: '700' }}>
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </Text>
-                </View>
-              )}
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="perfil"
-        options={{
-          title: 'Perfil',
-          tabBarIcon: ({ color, size }) => <User color={color} size={22} />,
-        }}
-      />
-    </Tabs>
+    <ErrorBoundary>
+      <Tabs
+        tabBar={(props) => <TabBar {...props} />}
+        screenOptions={{ headerShown: false }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'Início',
+            tabBarLabel: 'Início',
+            tabBarIcon: ({ color, size, focused }) => (
+              <Home color={color} size={22} strokeWidth={focused ? 2.3 : 2} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="disponiveis"
+          options={{
+            title: 'Convites',
+            tabBarLabel: 'Convites',
+            tabBarIcon: ({ color, size }) => <Mail color={color} size={22} strokeWidth={2} />,
+          }}
+        />
+        <Tabs.Screen
+          name="simulados"
+          options={{
+            title: 'Simulados',
+            tabBarLabel: 'Simulados',
+            tabBarIcon: ({ color, size }) => <BookOpen color={color} size={22} strokeWidth={2} />,
+          }}
+        />
+        <Tabs.Screen
+          name="planos"
+          options={{
+            title: 'Planos',
+            tabBarLabel: 'Planos',
+            tabBarIcon: ({ color, focused }) => <Brain color={color} size={22} strokeWidth={focused ? 2.3 : 2} />,
+          }}
+        />
+        <Tabs.Screen
+          name="menu"
+          options={{
+            title: 'Menu',
+            tabBarLabel: 'Menu',
+            tabBarIcon: ({ color, focused }) => <Menu color={color} size={22} strokeWidth={focused ? 2.3 : 2} />,
+          }}
+        />
+        <Tabs.Screen
+          name="plano-estudos"
+          options={{ href: null }}
+        />
+        <Tabs.Screen
+          name="notificacoes"
+          options={{ href: null }}
+        />
+        <Tabs.Screen
+          name="perfil"
+          options={{ href: null }}
+        />
+      </Tabs>
+    </ErrorBoundary>
   );
 }

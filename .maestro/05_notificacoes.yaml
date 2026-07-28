@@ -1,0 +1,8 @@
+appId: com.nexusai.app
+---
+# Fluxo E2E: Notificações
+- launchApp
+- tapOn: "Menu"
+- tapOn: "Notificações"
+- assertVisible: "Notificações"
+- tapOn: "Marcar todas como lidas"

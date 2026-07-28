@@ -1,4 +1,4 @@
-import { Pressable, Text, ActivityIndicator } from 'react-native';
+import { Pressable, Text, ActivityIndicator, ViewStyle } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { cn } from '@/utils/cn';
 import React from 'react';
@@ -16,6 +16,7 @@ interface ButtonProps {
   className?: string;
   textClassName?: string;
   accessibilityLabel?: string;
+  style?: ViewStyle;
 }
 
 export function Button({
@@ -28,6 +29,7 @@ export function Button({
   className,
   textClassName,
   accessibilityLabel,
+  style,
 }: ButtonProps) {
   const { colors, isDark } = useColorScheme();
   const isDisabled = disabled || loading;
@@ -56,11 +58,12 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!isDisabled }}
+      style={({ pressed }) => [{ opacity: isDisabled ? 0.5 : pressed ? 0.82 : 1 }, style]}
       className={cn(
         baseStyles,
         sizeStyles[size],
         variantStyles[variant],
-        isDisabled && 'opacity-50',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         className,
       )}
     >
