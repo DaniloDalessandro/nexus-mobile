@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -15,8 +16,6 @@ import {
   BookOpen,
   BarChart2,
 } from 'lucide-react-native';
-
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
 import { Header } from '@/components/layout/Header';
 import { Card } from '@/components/ui/Card';
 import { AppButton } from '@/components/ui/AppButton';
@@ -27,16 +26,81 @@ import { SimuladosAPI } from '@/api/simulados';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { formatDate } from '@/utils/date';
 import { formatPercent } from '@/utils/format';
+import type { MyQuiz } from '@/types/quiz';
+
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
+
+type Colors = ReturnType<typeof useColorScheme>['colors'];
+
+function KPI({
+  icon: Icon,
+  label,
+  value,
+  colors,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string | number;
+  colors: Colors;
+}) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        minWidth: '44%',
+        padding: 12,
+        borderRadius: 14,
+        backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
+        gap: 6,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Icon size={14} color={colors.primary} />
+        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>{label}</Text>
+      </View>
+      <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>{value}</Text>
+    </View>
+  );
+}
+
+/** Verifica se o simulado está dentro do período de participação. */
+function getIsActive(quiz: MyQuiz): boolean {
+  if (!quiz.is_active || quiz.status !== 'published') return false;
+  const startTs = quiz.start_date ? new Date(quiz.start_date).getTime() : null;
+  const endTs = quiz.end_date ? new Date(quiz.end_date).getTime() : null;
+  const nowTs = new Date().getTime();
+  if (startTs && nowTs < startTs) return false;
+  if (endTs && !quiz.is_indeterminate && nowTs > endTs) return false;
+  return true;
+}
+
 export default function InformacoesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
 
-  const { data: quiz, isLoading, isRefetching, error, refetch } = useQuery({
+  const {
+    data: quiz,
+    isLoading,
+    isRefetching,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['quiz', id],
     queryFn: () => SimuladosAPI.detail(id!),
     enabled: !!id,
   });
+
+  // Hooks must be called before any early returns
+  const isActive = useMemo(() => (quiz ? getIsActive(quiz) : false), [quiz]);
+  const pct = quiz?.my_last_participation?.percentage ?? null;
 
   if (isLoading) {
     return (
@@ -75,44 +139,18 @@ export default function InformacoesScreen() {
     );
   }
 
-  const accentColor = quiz.nature_color ?? colors.primary;
-  const pct = quiz.my_last_participation?.percentage ?? null;
-
-  const KPI = ({
-    icon: Icon,
-    label,
-    value,
-  }: {
-    icon: React.ElementType;
-    label: string;
-    value: string | number;
-  }) => (
-    <View
-      style={{
-        flex: 1,
-        minWidth: '44%',
-        padding: 12,
-        borderRadius: 14,
-        backgroundColor: colors.card,
-        borderWidth: 1,
-        borderColor: colors.border,
-        gap: 6,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon size={14} color={colors.primary} />
-        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>{label}</Text>
-      </View>
-      <Text style={{ fontSize: 15, fontWeight: '700', color: colors.foreground }}>{value}</Text>
-    </View>
-  );
-
   return (
     <View className="flex-1 bg-background">
       <Header title="Informações" />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            tintColor={colors.primary}
+          />
+        }
         showsVerticalScrollIndicator={false}
       >
         {/* Hero section */}
@@ -132,8 +170,22 @@ export default function InformacoesScreen() {
             <View style={{ flex: 1, gap: 6 }}>
               {quiz.nature_name && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.7)' }} />
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.85)', letterSpacing: 0.5 }}>
+                  <View
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: 'rgba(255,255,255,0.7)',
+                    }}
+                  />
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '700',
+                      color: 'rgba(255,255,255,0.85)',
+                      letterSpacing: 0.5,
+                    }}
+                  >
                     {quiz.nature_name.toUpperCase()}
                   </Text>
                 </View>
@@ -153,7 +205,9 @@ export default function InformacoesScreen() {
                   borderColor: 'rgba(255,255,255,0.25)',
                 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: '700', color: 'white' }}>{quiz.banca_sigla}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: 'white' }}>
+                  {quiz.banca_sigla}
+                </Text>
               </View>
             )}
           </View>
@@ -189,31 +243,42 @@ export default function InformacoesScreen() {
         <View style={{ paddingHorizontal: 16, paddingTop: 16, gap: 14 }}>
           {/* KPI grid */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <KPI icon={FileText} label="Questões" value={quiz.question_count} />
+            <KPI icon={FileText} label="Questões" value={quiz.question_count} colors={colors} />
             <KPI
               icon={Clock}
               label="Tempo"
               value={quiz.time_limit_minutes ? `${quiz.time_limit_minutes}min` : 'Sem limite'}
+              colors={colors}
             />
             <KPI
               icon={Trophy}
               label="Tentativas"
               value={quiz.allowed_attempts === null ? 'Ilimitadas' : `${quiz.allowed_attempts}`}
+              colors={colors}
             />
             <KPI
               icon={Users}
               label="Visibilidade"
               value={quiz.visibility === 'public' ? 'Público' : 'Privado'}
+              colors={colors}
             />
             <KPI
               icon={Calendar}
               label="Início"
               value={quiz.start_date ? formatDate(quiz.start_date) : '—'}
+              colors={colors}
             />
             <KPI
               icon={Calendar}
               label="Encerramento"
-              value={quiz.is_indeterminate ? 'Indeterminado' : quiz.end_date ? formatDate(quiz.end_date) : '—'}
+              value={
+                quiz.is_indeterminate
+                  ? 'Indeterminado'
+                  : quiz.end_date
+                    ? formatDate(quiz.end_date)
+                    : '—'
+              }
+              colors={colors}
             />
           </View>
 
@@ -290,7 +355,6 @@ export default function InformacoesScreen() {
               ))}
             </Card>
           )}
-
         </View>
       </ScrollView>
 
@@ -315,14 +379,15 @@ export default function InformacoesScreen() {
         }}
       >
         <AppButton
-          onPress={() => router.push(`/simulados/${quiz.id}/participar`)}
+          onPress={isActive ? () => router.push(`/simulados/${quiz.id}/participar`) : undefined}
+          disabled={!isActive}
           size="lg"
-          accessibilityLabel="Participar do simulado"
+          accessibilityLabel={isActive ? 'Participar do simulado' : 'Quiz encerrado'}
         >
           <View className="flex-row items-center gap-2">
             <Play size={18} color={colors.primaryForeground} />
             <Text className="text-primary-foreground font-bold text-base">
-              {pct !== null ? 'Tentar novamente' : 'Participar'}
+              {!isActive ? 'Encerrado' : pct !== null ? 'Tentar novamente' : 'Participar'}
             </Text>
           </View>
         </AppButton>

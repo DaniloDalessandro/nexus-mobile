@@ -328,7 +328,8 @@ export default function MeusSimuladosScreen() {
           renderItem={({ item }: { item: MyQuiz }) => (
             <QuizCard
               quiz={item}
-              onPress={() => router.push(`/simulados/${item.id}/participar`)}
+              onPress={() => router.push(`/simulados/${item.id}/informacoes`)}
+              onParticipate={() => router.push(`/simulados/${item.id}/participar`)}
               onMenuPress={() => openMenu(item)}
             />
           )}

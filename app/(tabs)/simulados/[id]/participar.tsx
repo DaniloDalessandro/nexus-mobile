@@ -150,10 +150,35 @@ export default function ParticiparScreen() {
           colors={GRAD_DEEP}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 12 }}
+          style={{
+            paddingTop: insets.top + 12,
+            paddingHorizontal: 18,
+            paddingBottom: 12,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+          }}
         >
+          {startMutation.isError && (
+            <Pressable
+              onPress={() => goBackSafe(`/simulados/${id}/informacoes`)}
+              style={({ pressed }) => ({
+                width: 38,
+                height: 38,
+                borderRadius: 11,
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.22)',
+                backgroundColor: 'rgba(255,255,255,0.12)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.7 : 1,
+              })}
+            >
+              <ArrowLeft size={17} color="#fff" strokeWidth={2.5} />
+            </Pressable>
+          )}
           <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff' }}>
-            Carregando prova...
+            {startMutation.isError ? 'Erro ao iniciar' : 'Carregando prova...'}
           </Text>
         </LinearGradient>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
@@ -169,9 +194,19 @@ export default function ParticiparScreen() {
           >
             <BookOpen size={32} color={PRIMARY} />
           </View>
-          <ActivityIndicator size="large" color={PRIMARY} />
-          <Text style={{ color: colors.mutedForeground, fontSize: 15, fontWeight: '500' }}>
-            {startMutation.isError ? 'Erro ao carregar questões.' : 'Carregando questões...'}
+          {!startMutation.isError && <ActivityIndicator size="large" color={PRIMARY} />}
+          <Text
+            style={{
+              color: colors.mutedForeground,
+              fontSize: 15,
+              fontWeight: '500',
+              textAlign: 'center',
+              paddingHorizontal: 32,
+            }}
+          >
+            {startMutation.isError
+              ? ((startMutation.error as any)?.message ?? 'Erro ao carregar questões.')
+              : 'Carregando questões...'}
           </Text>
         </View>
       </View>
