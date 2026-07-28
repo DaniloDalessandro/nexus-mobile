@@ -25,6 +25,7 @@ module.exports = {
       '|react-native-element-dropdown' +
       '|react-native-vector-icons' +
       '|react-native-reanimated' +
+      '|react-native-worklets' +
       '|@gorhom/.*' +
       '|lucide-react-native' +
       '|msw' +
