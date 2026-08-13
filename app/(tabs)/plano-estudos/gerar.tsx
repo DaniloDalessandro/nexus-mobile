@@ -1015,7 +1015,7 @@ export default function GerarPlanoScreen() {
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => router.replace('/plano-estudos' as any)}
+        onPress={() => router.replace('/(tabs)/planos' as any)}
         activeOpacity={0.7}
         style={{ padding: 8 }}
       >
@@ -1096,9 +1096,9 @@ export default function GerarPlanoScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <BackButton
             variant="gradient"
-            fallbackHref="/plano-estudos"
+            fallbackHref="/(tabs)/planos"
             onPress={() => {
-              const goBack = () => goBackSafe('/plano-estudos');
+              const goBack = () => goBackSafe('/(tabs)/planos');
               if (step === 'analyzing' || step === 'generating') {
                 setCancelDialog(true);
               } else {

@@ -61,7 +61,7 @@ export default function NotificacoesScreen() {
 
   const handlePress = (n: AppNotification) => {
     if (!n.is_read) markRead(n.id);
-    if (n.link) {
+    if (n.link && n.link.startsWith('/')) {
       router.push(n.link as any);
     } else if (n.invite_quiz_id) {
       router.push(`/simulados/${n.invite_quiz_id}/informacoes`);

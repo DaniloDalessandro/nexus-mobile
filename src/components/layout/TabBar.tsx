@@ -9,7 +9,13 @@ const INACTIVE = '#64748b';
 
 type TabOptions = {
   title?: string;
-  tabBarLabel?: string | ((props: { focused: boolean; color: string; position: 'below-icon' | 'beside-icon' }) => React.ReactNode);
+  tabBarLabel?:
+    | string
+    | ((props: {
+        focused: boolean;
+        color: string;
+        position: 'below-icon' | 'beside-icon';
+      }) => React.ReactNode);
   tabBarIcon?: (props: { focused: boolean; color: string; size: number }) => React.ReactNode;
   tabBarBadge?: string | number | false | null | undefined;
   tabBarAccessibilityLabel?: string;
@@ -37,7 +43,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
         backgroundColor: colors.card,
         borderTopWidth: 1,
         borderTopColor: colors.border,
-        paddingHorizontal: 8,
+        paddingHorizontal: 4,
         paddingTop: 8,
         paddingBottom,
         flexDirection: 'row',
@@ -88,7 +94,9 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: isFocused }}
             accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-            android_ripple={{ color: Platform.select({ android: colors.muted, default: 'transparent' }) }}
+            android_ripple={{
+              color: Platform.select({ android: colors.muted, default: 'transparent' }),
+            }}
             style={{
               flex: 1,
               flexDirection: 'column',
@@ -96,7 +104,6 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               justifyContent: 'center',
               gap: 2,
               paddingVertical: 6,
-              paddingHorizontal: 2,
               position: 'relative',
             }}
           >
@@ -141,7 +148,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               style={{ fontSize: 10, fontWeight: '600', color, includeFontPadding: false }}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.75}
+              minimumFontScale={0.7}
             >
               {label}
             </Text>
