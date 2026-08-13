@@ -221,7 +221,7 @@ export default function RegisterScreen() {
       .then((data: { sigla: string; nome: string }[]) =>
         setStatesOptions(data.map((s) => ({ label: `${s.sigla} — ${s.nome}`, value: s.sigla }))),
       )
-      .catch(() => {});
+      .catch(() => setStatesOptions(STATES_FALLBACK));
   }, []);
   useEffect(() => {
     if (!selectedState) {

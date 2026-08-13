@@ -1,18 +1,27 @@
 import { useState } from 'react';
-import {
-  View, Text, TouchableOpacity, ScrollView, Linking,
-} from 'react-native';
-import { router } from 'expo-router';
+import { View, Text, TouchableOpacity, ScrollView, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  ChevronLeft, ChevronDown, FileText, Shield, User, Brain,
-  Bell, AlertTriangle, Mail,
+  ChevronLeft,
+  ChevronDown,
+  FileText,
+  Shield,
+  User,
+  Brain,
+  Bell,
+  AlertTriangle,
+  Mail,
 } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/layout/BackButton';
 
-const GRAD_DEEP = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252,72%,30%)',
+  'hsl(272,68%,40%)',
+  'hsl(300,74%,48%)',
+  'hsl(322,82%,56%)',
+] as const;
 
 interface TermSection {
   id: string;
@@ -33,7 +42,7 @@ const SECTIONS: TermSection[] = [
     bg: 'rgba(67,56,202,0.10)',
     title: '1. Aceitação dos Termos',
     paragraphs: [
-      'Estes Termos de Uso ("Termos") regulam o acesso e a utilização do aplicativo Telmi / Quizzical Brain Builder ("Aplicativo"), fornecido pela equipe responsável ("nós", "Equipe").',
+      'Estes Termos de Uso ("Termos") regulam o acesso e a utilização do aplicativo NexusAI ("Aplicativo"), fornecido pela equipe responsável ("nós", "Equipe").',
       'Ao criar uma conta, acessar ou utilizar o Aplicativo, você ("Usuário") concorda integralmente com estes Termos. Caso discorde de qualquer cláusula, não utilize o Aplicativo.',
       'O uso por menores de 18 anos exige autorização dos responsáveis legais.',
     ],
@@ -169,7 +178,10 @@ const SECTIONS: TermSection[] = [
 ];
 
 function Accordion({
-  section, expanded, onToggle, colors,
+  section,
+  expanded,
+  onToggle,
+  colors,
 }: {
   section: TermSection;
   expanded: boolean;
@@ -178,24 +190,41 @@ function Accordion({
 }) {
   const Icon = section.icon;
   return (
-    <View style={{
-      borderRadius: 14, borderWidth: 1,
-      borderColor: colors.border, overflow: 'hidden',
-      backgroundColor: colors.card,
-    }}>
+    <View
+      style={{
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: colors.border,
+        overflow: 'hidden',
+        backgroundColor: colors.card,
+      }}
+    >
       <TouchableOpacity onPress={onToggle} activeOpacity={0.8}>
-        <View style={{
-          flexDirection: 'row', alignItems: 'center',
-          paddingHorizontal: 16, paddingVertical: 14, gap: 10,
-        }}>
-          <View style={{
-            width: 36, height: 36, borderRadius: 10,
-            backgroundColor: section.bg, alignItems: 'center', justifyContent: 'center',
-          }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 16,
+            paddingVertical: 14,
+            gap: 10,
+          }}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              backgroundColor: section.bg,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Icon size={17} color={section.color} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 18 }}>
+            <Text
+              style={{ fontSize: 14, fontWeight: '700', color: colors.foreground, lineHeight: 18 }}
+            >
               {section.title}
             </Text>
             {section.updatedAt && (
@@ -204,16 +233,36 @@ function Accordion({
               </Text>
             )}
           </View>
-          {expanded
-            ? <ChevronDown size={16} color={colors.mutedForeground} />
-            : <ChevronLeft size={16} color={colors.mutedForeground} style={{ transform: [{ rotate: '-90deg' }] }} />
-          }
+          {expanded ? (
+            <ChevronDown size={16} color={colors.mutedForeground} />
+          ) : (
+            <ChevronLeft
+              size={16}
+              color={colors.mutedForeground}
+              style={{ transform: [{ rotate: '-90deg' }] }}
+            />
+          )}
         </View>
       </TouchableOpacity>
       {expanded && (
-        <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 16, paddingVertical: 16 }}>
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+          }}
+        >
           {section.paragraphs.map((p, i) => (
-            <Text key={i} style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 20, marginBottom: 10 }}>
+            <Text
+              key={i}
+              style={{
+                fontSize: 13,
+                color: colors.mutedForeground,
+                lineHeight: 20,
+                marginBottom: 10,
+              }}
+            >
               {p}
             </Text>
           ))}
@@ -221,8 +270,21 @@ function Accordion({
             <View style={{ gap: 6, marginTop: 4 }}>
               {section.bullets.map((b, i) => (
                 <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                  <Text style={{ color: section.color, fontWeight: '800', fontSize: 13, lineHeight: 18 }}>•</Text>
-                  <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground, lineHeight: 20 }}>{b}</Text>
+                  <Text
+                    style={{
+                      color: section.color,
+                      fontWeight: '800',
+                      fontSize: 13,
+                      lineHeight: 18,
+                    }}
+                  >
+                    •
+                  </Text>
+                  <Text
+                    style={{ flex: 1, fontSize: 13, color: colors.mutedForeground, lineHeight: 20 }}
+                  >
+                    {b}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -241,7 +303,7 @@ export default function TermosDeUsoScreen() {
   const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id));
 
   const openEmail = () => {
-    Linking.openURL('mailto:suporte@telmi.app').catch(() => {});
+    Linking.openURL('mailto:suporte@nexusai.app').catch(() => {});
   };
 
   return (
@@ -260,11 +322,16 @@ export default function TermosDeUsoScreen() {
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{
-            width: 50, height: 50, borderRadius: 16,
-            backgroundColor: 'rgba(255,255,255,0.18)',
-            alignItems: 'center', justifyContent: 'center',
-          }}>
+          <View
+            style={{
+              width: 50,
+              height: 50,
+              borderRadius: 16,
+              backgroundColor: 'rgba(255,255,255,0.18)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <FileText size={26} color="#fff" />
           </View>
           <View>
@@ -280,24 +347,39 @@ export default function TermosDeUsoScreen() {
 
       <View style={{ padding: 16, paddingBottom: insets.bottom + 32, gap: 8 }}>
         {/* Resumo */}
-        <View style={{
-          flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-          padding: 16, borderRadius: 14, borderWidth: 1,
-          borderColor: colors.border, backgroundColor: colors.muted,
-        }}>
-          <View style={{
-            width: 36, height: 36, borderRadius: 10,
-            backgroundColor: 'rgba(67,56,202,0.12)', alignItems: 'center', justifyContent: 'center',
-          }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 12,
+            padding: 16,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.muted,
+          }}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              backgroundColor: 'rgba(67,56,202,0.12)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Shield size={17} color={colors.primary ?? '#4338ca'} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>
               Resumo
             </Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}>
-              Ao usar o Telmi você concorda com estes Termos, com a Política de Privacidade
-              e com o uso responsável dos simulados, planos de estudo e da inteligência artificial.
+            <Text
+              style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 19, marginTop: 4 }}
+            >
+              Ao usar o NexusAI você concorda com estes Termos, com a Política de Privacidade e com
+              o uso responsável dos simulados, planos de estudo e da inteligência artificial.
             </Text>
           </View>
         </View>
@@ -317,15 +399,27 @@ export default function TermosDeUsoScreen() {
           onPress={openEmail}
           activeOpacity={0.8}
           style={{
-            flexDirection: 'row', alignItems: 'center', gap: 12,
-            padding: 16, borderRadius: 14, borderWidth: 1,
-            borderColor: colors.border, backgroundColor: colors.card, marginTop: 4,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            padding: 16,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.card,
+            marginTop: 4,
           }}
         >
-          <View style={{
-            width: 36, height: 36, borderRadius: 10,
-            backgroundColor: 'rgba(13,148,136,0.12)', alignItems: 'center', justifyContent: 'center',
-          }}>
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              backgroundColor: 'rgba(13,148,136,0.12)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <Mail size={17} color="#0d9488" />
           </View>
           <View style={{ flex: 1 }}>

@@ -232,7 +232,7 @@ export function GeneratePlanSheet({
       if ((e as any)?.status === 409) {
         toastError('Plano já existe', 'Você já tem um plano para este simulado.');
         onClose();
-        router.push('/plano-estudos' as any);
+        router.push('/(tabs)/planos' as any);
       } else {
         toastError('Erro', e.message);
         setStep('quiz-cargo');
@@ -246,7 +246,7 @@ export function GeneratePlanSheet({
       if (onPlanCreated) onPlanCreated(planId);
       router.push(`/plano-estudos/${planId}` as any);
     } else {
-      router.push('/plano-estudos' as any);
+      router.push('/(tabs)/planos' as any);
     }
   };
 
