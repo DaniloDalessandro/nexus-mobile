@@ -1,16 +1,45 @@
-import { apiRequest } from './client';
+import { apiRequest, getBaseUrl, ApiError } from './client';
 import CookieManager from '@react-native-cookies/cookies';
 import { useAuthStore } from '@/store/authStore';
 import { MeResponse } from '@/types/auth';
 
 export async function login(email: string, password: string) {
-  // The login endpoint returns the full MeResponse — use it directly.
-  // Avoids a second /accounts/me/ call that fails on Android real devices when
-  // HttpOnly cookies aren't yet accessible to CookieManager after login.
-  const me = await apiRequest<MeResponse>('/accounts/login/', {
+  // Use plain fetch without credentials:include to avoid OkHttp body-drop bug on Android
+  const baseUrl = getBaseUrl();
+  const response = await fetch(`${baseUrl}/accounts/login/`, {
     method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
     body: JSON.stringify({ email, password }),
   });
+  if (__DEV__) console.log('[login] response status:', response.status);
+  if (!response.ok) {
+    const errorText = await response.text();
+    if (__DEV__) console.log('[login] error body:', errorText.substring(0, 300));
+    let error;
+    try {
+      error = JSON.parse(errorText);
+    } catch {
+      error = { detail: errorText };
+    }
+    const message = error?.detail || error?.message || error?.error || JSON.stringify(error);
+    throw new ApiError(response.status, message, error);
+  }
+  const me: MeResponse = await response.json();
+  // Store Set-Cookie headers in CookieManager so apiRequest can send them later
+  const apiHost = baseUrl.endsWith('/api') ? baseUrl.slice(0, -4) : baseUrl;
+  try {
+    response.headers.forEach((value: string, key: string) => {
+      if (key.toLowerCase() === 'set-cookie')
+        CookieManager.setFromResponse(apiHost, value).catch(() => {});
+    });
+  } catch {
+    const single = response.headers.get('set-cookie');
+    if (single) CookieManager.setFromResponse(apiHost, single).catch(() => {});
+  }
   const user = { id: me.id, email: me.email, username: me.email };
   useAuthStore.getState().setAuth(user, me.profile, me.roles);
   return me;

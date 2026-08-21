@@ -126,6 +126,63 @@ export default function ParticiparScreen() {
     ]);
   };
 
+  if (startMutation.isError) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 12 }}
+        >
+          <Text style={{ fontSize: 17, fontWeight: '800', color: '#fff' }}>Erro ao iniciar</Text>
+        </LinearGradient>
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}
+        >
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 22,
+              backgroundColor: `rgba(${PRIMARY_RGBA}, 0.1)`,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <BookOpen size={32} color={PRIMARY} />
+          </View>
+          <Text
+            style={{
+              color: colors.foreground,
+              fontSize: 16,
+              fontWeight: '700',
+              textAlign: 'center',
+            }}
+          >
+            Não foi possível iniciar a prova
+          </Text>
+          <Text style={{ color: colors.mutedForeground, fontSize: 14, textAlign: 'center' }}>
+            {(startMutation.error as any)?.message ?? 'Ocorreu um erro inesperado.'}
+          </Text>
+          <Pressable
+            onPress={() => router.back()}
+            style={({ pressed }) => ({
+              marginTop: 8,
+              paddingHorizontal: 28,
+              paddingVertical: 13,
+              borderRadius: 14,
+              backgroundColor: PRIMARY,
+              opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Voltar</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   if (startMutation.isPending || questions.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -154,7 +211,7 @@ export default function ParticiparScreen() {
           </View>
           <ActivityIndicator size="large" color={PRIMARY} />
           <Text style={{ color: colors.mutedForeground, fontSize: 15, fontWeight: '500' }}>
-            {startMutation.isError ? 'Erro ao carregar questões.' : 'Carregando questões...'}
+            Carregando questões...
           </Text>
         </View>
       </View>

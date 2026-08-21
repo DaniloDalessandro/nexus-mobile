@@ -9,7 +9,7 @@ import {
   SectionListRenderItemInfo,
 } from 'react-native';
 import { router } from 'expo-router';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   LogOut,
@@ -23,6 +23,8 @@ import {
   Star,
   HelpCircle,
   FileText,
+  Zap,
+  Brain,
 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -168,10 +170,7 @@ function ItemRow({
   }
 
   return (
-    <TouchableOpacity
-      onPress={item.onPress}
-      activeOpacity={0.75}
-    >
+    <TouchableOpacity onPress={item.onPress} activeOpacity={0.75}>
       {inner}
     </TouchableOpacity>
   );
@@ -191,10 +190,10 @@ export default function MenuScreen() {
     system: 'Sistema',
   };
 
-  const cycleTheme = () => {
+  const cycleTheme = useCallback(() => {
     const next: Record<ThemeMode, ThemeMode> = { light: 'dark', dark: 'system', system: 'light' };
     setThemeMode(next[themeMode]);
-  };
+  }, [themeMode, setThemeMode]);
 
   const handleLogout = async () => {
     await logout();
@@ -209,6 +208,29 @@ export default function MenuScreen() {
 
   const sections: MenuSection[] = useMemo(
     () => [
+      {
+        title: 'Funcionalidades',
+        data: [
+          {
+            id: 'quiz-ao-vivo',
+            title: 'Quiz ao Vivo',
+            Icon: Zap,
+            iconBg: 'rgba(168,85,247,0.14)',
+            iconColor: '#9333ea',
+            onPress: () => router.push('/quiz-ao-vivo' as any),
+            rightType: 'chevron' as const,
+          },
+          {
+            id: 'planos',
+            title: 'Planos de Estudo',
+            Icon: Brain,
+            iconBg: 'rgba(99,102,241,0.14)',
+            iconColor: '#4338ca',
+            onPress: () => router.push('/(tabs)/planos' as any),
+            rightType: 'chevron' as const,
+          },
+        ],
+      },
       {
         title: 'Perfil',
         data: [
@@ -278,9 +300,10 @@ export default function MenuScreen() {
             iconBg: 'rgba(251,191,36,0.18)',
             iconColor: '#d97706',
             onPress: () => {
-              const url = Platform.OS === 'ios'
-                ? 'itms-apps://apps.apple.com/app/id0000000000?action=write-review'
-                : 'market://details?id=com.nexusai.app';
+              const url =
+                Platform.OS === 'ios'
+                  ? 'itms-apps://apps.apple.com/app/id0000000000?action=write-review'
+                  : 'market://details?id=com.nexusai.app';
               Linking.openURL(url).catch(() =>
                 Linking.openURL(
                   Platform.OS === 'ios'
@@ -320,7 +343,7 @@ export default function MenuScreen() {
         ],
       },
     ],
-    [themeMode],
+    [cycleTheme],
   );
 
   if (!profile) return <ProfileSkeleton />;
@@ -338,8 +361,7 @@ export default function MenuScreen() {
           paddingHorizontal: 20,
           alignItems: 'center',
         }}
-      >
-      </LinearGradient>
+      ></LinearGradient>
 
       {/* Avatar card overlapping */}
       <View style={{ paddingHorizontal: 20, marginTop: -52, marginBottom: 8 }}>
@@ -376,15 +398,18 @@ export default function MenuScreen() {
             <Text style={{ fontSize: 18, fontWeight: '800', color: colors.foreground }}>
               {profile?.full_name || '—'}
             </Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{user?.email || '—'}</Text>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+              {user?.email || '—'}
+            </Text>
           </View>
 
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}
+          >
             {isAdmin && <Badge variant="default">Admin</Badge>}
             {isCreator && !isAdmin && <Badge variant="secondary">Criador</Badge>}
             <Badge variant="outline">Participante</Badge>
           </View>
-
         </View>
       </View>
     </>

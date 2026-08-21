@@ -104,17 +104,32 @@ export default function LoginScreen() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: __DEV__ ? 'admin@admin.com' : '', password: __DEV__ ? 'admin123' : '' },
   });
 
   const onSubmit = async (data: FormData) => {
+    console.log('onSubmit called:', data.email);
     try {
       await login(data.email, data.password);
+      console.log('login success');
       router.replace('/(tabs)');
-    } catch {
-      toastError('Erro ao fazer login', 'Verifique suas credenciais e tente novamente');
+    } catch (e: any) {
+      const msg = e?.message || JSON.stringify(e) || 'unknown';
+      console.log('login error:', msg);
+      toastError('Erro ao fazer login', msg);
     }
   };
+
+  // DEV: auto-submit
+  useEffect(() => {
+    if (!__DEV__) return;
+    const t = setTimeout(async () => {
+      const result = await handleSubmit(onSubmit)();
+      console.log('handleSubmit result:', result);
+    }, 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleGoogleLogin = () => {
     const url = `${getApiHost()}/api/accounts/auth/google/`;

@@ -11,6 +11,7 @@ import {
   Bell,
   BookMarked,
   ShieldAlert,
+  Zap,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/hooks/useAuth';
@@ -400,6 +401,60 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
           )}
+
+          {/* Quiz ao Vivo card */}
+          <TouchableOpacity
+            onPress={() => router.push('/quiz-ao-vivo' as any)}
+            activeOpacity={0.92}
+            accessibilityRole="button"
+            accessibilityLabel="Quiz ao Vivo"
+          >
+            <LinearGradient
+              colors={['hsl(258, 90%, 45%)', 'hsl(320, 80%, 48%)']}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 1, y: 0 }}
+              style={{ borderRadius: 20 }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', padding: 20, gap: 16 }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text
+                    style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}
+                  >
+                    Quiz ao Vivo
+                  </Text>
+                  <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 19 }}>
+                    Competições em tempo real com amigos
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    width: 58,
+                    height: 58,
+                    borderRadius: 18,
+                    backgroundColor: 'rgba(255,255,255,0.14)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Zap size={28} color="white" strokeWidth={2} />
+                </View>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 5,
+                  paddingHorizontal: 20,
+                  paddingBottom: 16,
+                }}
+              >
+                <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', fontWeight: '600' }}>
+                  Criar sala ou entrar por PIN
+                </Text>
+                <ChevronRight size={14} color="rgba(255,255,255,0.72)" strokeWidth={2.5} />
+              </View>
+            </LinearGradient>
+          </TouchableOpacity>
 
           {/* Plano de estudos card */}
           <TouchableOpacity

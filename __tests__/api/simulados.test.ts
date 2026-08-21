@@ -140,6 +140,8 @@ describe('SimuladosAPI.create', () => {
     mockOk({ ...fakeQuiz, id: 'quiz-new' });
     const payload = {
       title: 'Novo Simulado',
+      nature: 'objetivo',
+      cargo: 'Analista',
       visibility: 'public' as const,
       scoring_mode: 'standard' as const,
       is_indeterminate: true,
