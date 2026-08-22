@@ -1,6 +1,8 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { Platform } from 'react-native';
+import CookieManager from '@react-native-cookies/cookies';
 import { LiveQuizDetail, LiveParticipant, LiveQuizQuestion, WsEvent } from '@/types/liveQuiz';
+import { getApiHost, apiRequest } from '@/api/client';
 
 const ENV_URL = process.env.EXPO_PUBLIC_API_URL;
 const API_HOST = ENV_URL
@@ -8,10 +10,25 @@ const API_HOST = ENV_URL
   : Platform.OS === 'android'
     ? 'http://10.0.2.2:8001'
     : 'http://localhost:8001';
-const WS_BASE = API_HOST.replace(/^http/, 'ws');
+// Android/OkHttp negotiates h2 via ALPN on TLS, which breaks HTTP/1.1 WebSocket upgrade.
+// Use plain ws:// on Android so Traefik receives the connection on the HTTP entrypoint (no ALPN).
+const WS_BASE =
+  Platform.OS === 'android' ? API_HOST.replace(/^https?/, 'ws') : API_HOST.replace(/^http/, 'ws');
+
+async function buildCookieHeader(): Promise<string> {
+  try {
+    const jar = await CookieManager.get(getApiHost());
+    return Object.values(jar)
+      .map((c: any) => `${c.name}=${c.value}`)
+      .join('; ');
+  } catch {
+    return '';
+  }
+}
 
 export interface LiveQuizSocketState {
   quiz: LiveQuizDetail | null;
+  isCreator: boolean;
   connected: boolean;
   wsReady: boolean;
   // live state that updates via WS
@@ -37,6 +54,7 @@ export interface LiveQuizSocketActions {
 
 const initialState: LiveQuizSocketState = {
   quiz: null,
+  isCreator: false,
   connected: false,
   wsReady: false,
   participants: [],
@@ -80,10 +98,26 @@ export function useLiveQuizSocket(
       wsRef.current = null;
     }
 
-    const url = `${WS_BASE}/ws/quiz/${quizId}/`;
-    // React Native's WebSocket sends cookies from the system cookie store automatically.
-    // The session cookie is stored there via CookieManager after login.
-    const ws = new WebSocket(url);
+    // Ensure access token is fresh before reading cookies for the WS URL.
+    // apiRequest handles 401 → token refresh → stores new cookies automatically.
+    try {
+      await apiRequest('/accounts/me/');
+    } catch {
+      // If refresh also fails (e.g. user logged out), proceed anyway — WS will reject with 4001
+    }
+
+    const cookieStr = await buildCookieHeader();
+    // Embed JWT in WS URL so the backend can authenticate via ?access_token= query param.
+    // This is the primary auth path for Android (OkHttp does not send cookies in WS requests).
+    const accessToken = cookieStr.match(/access_token=([^;]+)/)?.[1] ?? '';
+    const url = accessToken
+      ? `${WS_BASE}/ws/quiz/${quizId}/?access_token=${accessToken}`
+      : `${WS_BASE}/ws/quiz/${quizId}/`;
+
+    const WS = WebSocket as any;
+    const wsHeaders: Record<string, string> = { Origin: API_HOST };
+    if (cookieStr) wsHeaders.Cookie = cookieStr;
+    const ws: WebSocket = new WS(url, null, { headers: wsHeaders });
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -114,6 +148,7 @@ export function useLiveQuizSocket(
           const { event, is_creator, ...quizData } = data as any;
           updateState({
             quiz: quizData as LiveQuizDetail,
+            isCreator: !!is_creator,
             participants: quizData.participants ?? [],
             currentQuestion: quizData.current_question_data ?? null,
             currentQuestionIndex: quizData.current_question_index ?? -1,
@@ -207,7 +242,7 @@ export function useLiveQuizSocket(
       updateState({ wsReady: false, connected: false });
     };
 
-    ws.onclose = (evt) => {
+    ws.onclose = (evt: any) => {
       if (!mountedRef.current) return;
       updateState({ wsReady: false, connected: false });
       if (pingInterval.current) {
