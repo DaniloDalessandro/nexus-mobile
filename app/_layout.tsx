@@ -125,6 +125,7 @@ export default function RootLayout() {
                       <Stack.Screen name="ajuda" />
                       <Stack.Screen name="editar-perfil" />
                       <Stack.Screen name="trocar-senha" />
+                      <Stack.Screen name="quiz-ao-vivo" />
                     </Stack>
                     <FlashMessage position="top" />
                   </AppProviders>

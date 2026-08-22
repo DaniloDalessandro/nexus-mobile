@@ -1,5 +1,5 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Home, BookOpen, Mail, Brain, Menu } from 'lucide-react-native';
+import { Home, BookOpen, Mail, Zap, Menu } from 'lucide-react-native';
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
@@ -11,10 +11,16 @@ export default function TabsLayout() {
   const { user, isLoading } = useAuthStore();
   const { colors } = useColorScheme();
 
-
   if (isLoading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.background,
+        }}
+      >
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -23,10 +29,7 @@ export default function TabsLayout() {
 
   return (
     <ErrorBoundary>
-      <Tabs
-        tabBar={(props) => <TabBar {...props} />}
-        screenOptions={{ headerShown: false }}
-      >
+      <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
         <Tabs.Screen
           name="index"
           options={{
@@ -54,33 +57,29 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
-          name="planos"
+          name="quizes"
           options={{
-            title: 'Planos',
-            tabBarLabel: 'Planos',
-            tabBarIcon: ({ color, focused }) => <Brain color={color} size={22} strokeWidth={focused ? 2.3 : 2} />,
+            title: 'Quizes',
+            tabBarLabel: 'Quizes',
+            tabBarIcon: ({ color, focused }) => (
+              <Zap color={color} size={22} strokeWidth={focused ? 2.3 : 2} />
+            ),
           }}
         />
+        <Tabs.Screen name="planos" options={{ href: null }} />
         <Tabs.Screen
           name="menu"
           options={{
             title: 'Menu',
             tabBarLabel: 'Menu',
-            tabBarIcon: ({ color, focused }) => <Menu color={color} size={22} strokeWidth={focused ? 2.3 : 2} />,
+            tabBarIcon: ({ color, focused }) => (
+              <Menu color={color} size={22} strokeWidth={focused ? 2.3 : 2} />
+            ),
           }}
         />
-        <Tabs.Screen
-          name="plano-estudos"
-          options={{ href: null }}
-        />
-        <Tabs.Screen
-          name="notificacoes"
-          options={{ href: null }}
-        />
-        <Tabs.Screen
-          name="perfil"
-          options={{ href: null }}
-        />
+        <Tabs.Screen name="plano-estudos" options={{ href: null }} />
+        <Tabs.Screen name="notificacoes" options={{ href: null }} />
+        <Tabs.Screen name="perfil" options={{ href: null }} />
       </Tabs>
     </ErrorBoundary>
   );

@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 
 const ENV_URL = process.env.EXPO_PUBLIC_API_URL;
 const BASE_URL =
-  ENV_URL ?? (Platform.OS === 'android' ? 'http://10.0.2.2:8001/api' : 'http://localhost:8001/api');
+  ENV_URL ??
+  (Platform.OS === 'android' ? 'http://192.168.0.21:8001/api' : 'http://localhost:8001/api');
 
 const API_HOST = BASE_URL.replace(/\/api$/, '');
 
@@ -101,6 +102,14 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     .map(([k, v]: [string, any]) => `${k}=${v.value}`)
     .join('; ');
 
+  if (__DEV__ && path.includes('login')) {
+    console.log(
+      '[apiRequest] login cookies:',
+      Object.keys(cookies),
+      'header_len:',
+      cookieHeader.length,
+    );
+  }
   const { formData, headers, signal, ...rest } = options;
 
   const controller = new AbortController();
@@ -142,6 +151,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     const error = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
     const message =
       (error && (error.detail || error.message || error.error)) || JSON.stringify(error);
+    if (__DEV__) console.log('[apiRequest] error status:', response.status, 'message:', message);
     throw new ApiError(response.status, message, error);
   }
 

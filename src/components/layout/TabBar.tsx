@@ -25,11 +25,11 @@ const FALLBACK_LABELS: Record<string, string> = {
   index: 'Início',
   disponiveis: 'Convites',
   simulados: 'Simulados',
-  planos: 'Planos',
+  quizes: 'Quizes',
   menu: 'Menu',
 };
 
-const VISIBLE_TABS = new Set(['index', 'disponiveis', 'simulados', 'planos', 'menu']);
+const VISIBLE_TABS = new Set(['index', 'disponiveis', 'simulados', 'quizes', 'menu']);
 
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useColorScheme();
