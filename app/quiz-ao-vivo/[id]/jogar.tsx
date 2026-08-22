@@ -211,7 +211,7 @@ export default function JogarScreen() {
     answerMutation.mutate(opt.id);
   };
 
-  const isCreator = ws.quiz?.is_creator ?? false;
+  const isCreator = ws.isCreator;
   const currentQ = ws.currentQuestion;
   const timeTotal = ws.quiz?.time_per_question ?? 30;
 
