@@ -8,6 +8,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -31,7 +32,7 @@ import { LiveQuizAPI } from '@/api/liveQuiz';
 import { useLiveQuizSocket } from '@/hooks/useLiveQuizSocket';
 import { LiveParticipant, WsEvent } from '@/types/liveQuiz';
 import { Avatar } from '@/components/ui/Avatar';
-import { toastError } from '@/components/ui/Toast';
+import { toastError, toastSuccess } from '@/components/ui/Toast';
 import { useAuth } from '@/hooks/useAuth';
 
 const GRAD = [
@@ -137,9 +138,8 @@ export default function SalaScreen() {
 
   const handleCopyCode = async () => {
     if (!quiz?.join_code) return;
-    try {
-      await Share.share({ message: `PIN do Quiz ao Vivo: ${quiz.join_code}` });
-    } catch {}
+    await Clipboard.setStringAsync(quiz.join_code);
+    toastSuccess('PIN copiado!');
   };
 
   const confirmCancel = () => {
