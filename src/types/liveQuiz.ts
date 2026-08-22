@@ -54,6 +54,7 @@ export interface LiveQuizCard {
   can_join: boolean;
   can_edit: boolean;
   join_code: string | null;
+  is_creator: boolean;
 }
 
 export interface LiveQuizDetail {
@@ -90,6 +91,7 @@ export interface LiveQuizDetail {
   my_speed_bonus_count: number;
   join_code: string | null;
   is_creator: boolean;
+  creator_id?: string;
 }
 
 export interface LiveQuizRankingEntry {

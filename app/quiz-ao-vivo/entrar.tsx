@@ -6,12 +6,13 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { ArrowLeft, Hash, Zap } from 'lucide-react-native';
+import { ArrowLeft, KeyRound, Zap } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -50,7 +51,8 @@ export default function EntrarLiveQuizScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
       {/* Header */}
       <LinearGradient colors={GRAD} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}>
@@ -69,12 +71,14 @@ export default function EntrarLiveQuizScreen() {
         </View>
       </LinearGradient>
 
-      <View
-        style={{ flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center', gap: 32 }}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         {/* Icon */}
         <View style={[styles.iconWrap, { backgroundColor: colors.primary + '18' }]}>
-          <Hash size={36} color={colors.primary} strokeWidth={2} />
+          <KeyRound size={36} color={colors.primary} strokeWidth={2} />
         </View>
 
         {/* PIN input */}
@@ -127,12 +131,19 @@ export default function EntrarLiveQuizScreen() {
             </>
           )}
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  scrollContent: {
+    flexGrow: 1,
+    padding: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 32,
+  },
   iconWrap: {
     width: 80,
     height: 80,

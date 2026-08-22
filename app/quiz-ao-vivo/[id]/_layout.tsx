@@ -6,6 +6,7 @@ export default function LiveQuizIdLayout() {
       <Stack.Screen name="sala" />
       <Stack.Screen name="jogar" />
       <Stack.Screen name="ranking" />
+      <Stack.Screen name="editar" />
     </Stack>
   );
 }

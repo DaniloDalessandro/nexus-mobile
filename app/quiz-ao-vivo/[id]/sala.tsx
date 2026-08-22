@@ -22,6 +22,7 @@ import {
   Share2,
   Crown,
   Clock,
+  KeyRound,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -155,7 +156,7 @@ export default function SalaScreen() {
     ]);
   };
 
-  const isCreator = quiz?.is_creator ?? false;
+  const isCreator = ws.isCreator;
   const participants = ws.participants;
   const canStart = isCreator && participants.length > 0;
 
@@ -196,7 +197,12 @@ export default function SalaScreen() {
           <View
             style={[styles.pinCard, { backgroundColor: colors.card, borderColor: colors.border }]}
           >
-            <Text style={[styles.pinLabel, { color: colors.mutedForeground }]}>PIN de acesso</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <KeyRound size={14} color={colors.mutedForeground} strokeWidth={2} />
+              <Text style={[styles.pinLabel, { color: colors.mutedForeground }]}>
+                PIN de acesso
+              </Text>
+            </View>
             <Text style={[styles.pinCode, { color: colors.primary }]}>{quiz.join_code}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
               <TouchableOpacity
@@ -285,7 +291,14 @@ export default function SalaScreen() {
           },
         ]}
       >
-        {isCreator ? (
+        {!quiz ? (
+          <View style={[styles.waitingBanner, { backgroundColor: colors.muted }]}>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={[styles.waitingBannerText, { color: colors.mutedForeground }]}>
+              Carregando sala...
+            </Text>
+          </View>
+        ) : isCreator ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <TouchableOpacity
               onPress={confirmCancel}
