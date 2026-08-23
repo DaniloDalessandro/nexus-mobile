@@ -6,11 +6,9 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
-  Animated,
-  Easing,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useCallback, useState, useMemo } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import {
   Trophy,
@@ -24,6 +22,7 @@ import {
   WifiOff,
   SkipForward,
 } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { LiveQuizAPI } from '@/api/liveQuiz';
@@ -31,7 +30,16 @@ import { useLiveQuizSocket } from '@/hooks/useLiveQuizSocket';
 import { LiveQuizOption, LiveParticipant, WsEvent } from '@/types/liveQuiz';
 import { useAuth } from '@/hooks/useAuth';
 
-/* ─── Timer bar ─────────────────────────────────────────────────────────────── */
+const GRAD = [
+  'hsl(252,72%,30%)',
+  'hsl(272,68%,40%)',
+  'hsl(300,74%,48%)',
+  'hsl(322,82%,56%)',
+] as const;
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+/* ─── Timer bar ─────────────────────────────────────────────────────────── */
 function TimerBar({
   secondsTotal,
   secondsRemaining,
@@ -39,17 +47,25 @@ function TimerBar({
   secondsTotal: number;
   secondsRemaining: number;
 }) {
-  const { colors } = useColorScheme();
   const pct = Math.max(0, Math.min(1, secondsRemaining / secondsTotal));
-  const color = pct > 0.4 ? colors.success : pct > 0.2 ? colors.warning : colors.destructive;
+  const color = pct > 0.4 ? '#22c55e' : pct > 0.2 ? '#f59e0b' : '#ef4444';
   return (
-    <View style={[styles.timerOuter, { backgroundColor: colors.muted }]}>
-      <View style={[styles.timerInner, { width: `${pct * 100}%`, backgroundColor: color }]} />
+    <View
+      style={{
+        height: 4,
+        backgroundColor: 'rgba(255,255,255,0.2)',
+        borderRadius: 2,
+        overflow: 'hidden',
+      }}
+    >
+      <View
+        style={{ height: 4, borderRadius: 2, width: `${pct * 100}%`, backgroundColor: color }}
+      />
     </View>
   );
 }
 
-/* ─── Ranking mini ──────────────────────────────────────────────────────────── */
+/* ─── Mini ranking ──────────────────────────────────────────────────────── */
 function MiniRanking({
   participants,
   userId,
@@ -58,13 +74,13 @@ function MiniRanking({
   userId?: string;
 }) {
   const { colors } = useColorScheme();
-  const top3 = participants.slice(0, 5);
+  const top5 = participants.slice(0, 5);
   return (
     <View
       style={[styles.miniRankCard, { backgroundColor: colors.card, borderColor: colors.border }]}
     >
       <Text style={[styles.miniRankTitle, { color: colors.foreground }]}>Ranking parcial</Text>
-      {top3.map((p, i) => (
+      {top5.map((p, i) => (
         <View
           key={p.id}
           style={[
@@ -85,7 +101,7 @@ function MiniRanking({
   );
 }
 
-/* ─── Main screen ───────────────────────────────────────────────────────────── */
+/* ─── Main screen ───────────────────────────────────────────────────────── */
 export default function JogarScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useColorScheme();
@@ -100,22 +116,10 @@ export default function JogarScreen() {
   );
   const [timer, setTimer] = useState<number>(30);
   const timerInterval = useRef<ReturnType<typeof setInterval> | null>(null);
-  const fadeAnim = useMemo(() => new Animated.Value(1), []);
-
-  const fadeIn = useCallback(() => {
-    fadeAnim.setValue(0);
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 350,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: true,
-    }).start();
-  }, [fadeAnim]);
 
   const handleWsEvent = useCallback(
     (event: WsEvent) => {
       if (navigatedRef.current) return;
-
       if (event.event === 'quiz_finished') {
         navigatedRef.current = true;
         router.replace(`/quiz-ao-vivo/${id}/ranking` as any);
@@ -131,23 +135,20 @@ export default function JogarScreen() {
           ]);
         }
       } else if (event.event === 'next_question' || event.event === 'quiz_started') {
-        // Reset per-question state
         setSelectedOption(null);
         setAnswered(false);
         setAnswerResult(null);
         const sec = (event as any).seconds_remaining ?? 30;
         setTimer(Math.ceil(sec));
-        fadeIn();
       } else if (event.event === 'question_closed') {
         if (timerInterval.current) clearInterval(timerInterval.current);
       }
     },
-    [id, user, fadeIn],
+    [id, user],
   );
 
   const ws = useLiveQuizSocket(id ?? null, handleWsEvent);
 
-  // Navigate away if quiz is already finished
   useEffect(() => {
     if (!navigatedRef.current && ws.quiz?.status === 'finished') {
       navigatedRef.current = true;
@@ -164,18 +165,16 @@ export default function JogarScreen() {
     if (ws.phase !== 'question') return;
     const sec = ws.secondsRemaining;
     if (sec === null) return;
-
     const initial = Math.ceil(sec);
     if (timerInterval.current) clearInterval(timerInterval.current);
     let tick = initial;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTimer(initial);
     timerInterval.current = setInterval(() => {
       tick -= 1;
       setTimer(tick <= 0 ? 0 : tick);
       if (tick <= 0) clearInterval(timerInterval.current!);
     }, 1000);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTimer(initial);
-
     return () => {
       if (timerInterval.current) clearInterval(timerInterval.current);
     };
@@ -184,13 +183,8 @@ export default function JogarScreen() {
 
   const answerMutation = useMutation({
     mutationFn: (optionId: string) => LiveQuizAPI.answer(id!, optionId),
-    onSuccess: (result) => {
-      setAnswerResult(result);
-    },
-    onError: (err: any) => {
-      // Already answered or time expired — just show as answered
-      setAnswerResult(null);
-    },
+    onSuccess: (result) => setAnswerResult(result),
+    onError: () => setAnswerResult(null),
   });
 
   const closeQuestionMutation = useMutation({
@@ -204,8 +198,7 @@ export default function JogarScreen() {
   });
 
   const handleSelectOption = (opt: LiveQuizOption) => {
-    if (answered || ws.phase !== 'question') return;
-    if (answerMutation.isPending) return;
+    if (answered || ws.phase !== 'question' || answerMutation.isPending) return;
     setSelectedOption(opt.id);
     setAnswered(true);
     answerMutation.mutate(opt.id);
@@ -215,7 +208,7 @@ export default function JogarScreen() {
   const currentQ = ws.currentQuestion;
   const timeTotal = ws.quiz?.time_per_question ?? 30;
 
-  /* ─── Phase: waiting ─── */
+  /* ─── Loading ─── */
   if (!ws.wsReady && !ws.quiz) {
     return (
       <View style={[styles.centered, { backgroundColor: colors.background }]}>
@@ -225,58 +218,42 @@ export default function JogarScreen() {
     );
   }
 
-  /* ─── Phase: question_closed ─── */
+  /* ─── Phase: closed ─────────────────────────────────────────────────── */
   if (ws.phase === 'closed') {
     const closedQ = ws.closedQuestion;
+    const correctAns = answered && answerResult?.is_correct;
+    const wrongAns = answered && !answerResult?.is_correct;
+    const headerBg = correctAns ? '#16a34a' : wrongAns ? '#dc2626' : '#64748b';
 
     return (
       <View style={[styles.flex, { backgroundColor: colors.background }]}>
+        {/* Result header */}
         <View
-          style={[
-            styles.closedHeader,
-            {
-              backgroundColor: answerResult?.is_correct
-                ? colors.success + '22'
-                : answered
-                  ? colors.destructive + '18'
-                  : colors.muted,
-              paddingTop: insets.top + 16,
-            },
-          ]}
+          style={[styles.closedHeader, { backgroundColor: headerBg, paddingTop: insets.top + 16 }]}
         >
-          <View style={styles.closedIconRow}>
-            {answered ? (
-              answerResult?.is_correct ? (
-                <View style={[styles.closedIcon, { backgroundColor: colors.success }]}>
-                  <Check size={28} color="#fff" strokeWidth={3} />
-                </View>
-              ) : (
-                <View style={[styles.closedIcon, { backgroundColor: colors.destructive }]}>
-                  <X size={28} color="#fff" strokeWidth={3} />
-                </View>
-              )
+          <View style={[styles.closedIcon, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
+            {correctAns ? (
+              <Check size={34} color="#fff" strokeWidth={3} />
+            ) : wrongAns ? (
+              <X size={34} color="#fff" strokeWidth={3} />
             ) : (
-              <View style={[styles.closedIcon, { backgroundColor: colors.mutedForeground }]}>
-                <Clock size={28} color="#fff" strokeWidth={2} />
-              </View>
+              <Clock size={34} color="#fff" strokeWidth={2} />
             )}
           </View>
-          <Text style={[styles.closedTitle, { color: colors.foreground }]}>
-            {answered ? (answerResult?.is_correct ? 'Correto!' : 'Incorreto') : 'Tempo esgotado'}
+          <Text style={styles.closedTitle}>
+            {correctAns ? 'Correto!' : wrongAns ? 'Incorreto' : 'Tempo esgotado'}
           </Text>
           {answerResult && (
-            <Text
-              style={[
-                styles.closedPoints,
-                { color: answerResult.is_correct ? colors.success : colors.destructive },
-              ]}
-            >
+            <Text style={styles.closedPoints}>
               {answerResult.is_correct ? `+${answerResult.points} pts` : 'Sem pontos'}
             </Text>
           )}
         </View>
 
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}>
+        <ScrollView
+          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 100 }}
+          showsVerticalScrollIndicator={false}
+        >
           {closedQ && (
             <View
               style={[
@@ -287,38 +264,53 @@ export default function JogarScreen() {
               <Text style={[styles.questionText, { color: colors.foreground }]}>
                 {closedQ.text}
               </Text>
-              {closedQ.options.map((opt) => {
-                const isCorrect = opt.is_correct;
-                const wasSelected = selectedOption === opt.id;
-                let bg = colors.muted;
-                let borderColor = 'transparent';
-                if (isCorrect) {
-                  bg = colors.success + '22';
-                  borderColor = colors.success;
-                } else if (wasSelected && !isCorrect) {
-                  bg = colors.destructive + '14';
-                  borderColor = colors.destructive;
-                }
 
-                return (
-                  <View
-                    key={opt.id}
-                    style={[
-                      styles.optionRow,
-                      { backgroundColor: bg, borderColor, borderWidth: 1.5 },
-                    ]}
-                  >
-                    {isCorrect ? (
-                      <Check size={16} color={colors.success} strokeWidth={2.5} />
-                    ) : wasSelected ? (
-                      <X size={16} color={colors.destructive} strokeWidth={2.5} />
-                    ) : null}
-                    <Text style={[styles.optionText, { color: colors.foreground }]}>
-                      {opt.text}
+              <View style={{ gap: 8, marginTop: 14 }}>
+                {closedQ.options.map((opt, idx) => {
+                  const isCorrect = opt.is_correct;
+                  const wasSelected = selectedOption === opt.id;
+                  const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
+
+                  let bg = colors.muted;
+                  let borderColor = 'transparent';
+                  let badgeBg = colors.border;
+                  let badgeContent: React.ReactNode = (
+                    <Text style={[styles.optionBadgeText, { color: colors.mutedForeground }]}>
+                      {letter}
                     </Text>
-                  </View>
-                );
-              })}
+                  );
+
+                  if (isCorrect) {
+                    bg = '#16a34a18';
+                    borderColor = '#16a34a';
+                    badgeBg = '#16a34a';
+                    badgeContent = <Check size={13} color="#fff" strokeWidth={3} />;
+                  } else if (wasSelected && !isCorrect) {
+                    bg = '#dc262614';
+                    borderColor = '#dc2626';
+                    badgeBg = '#dc2626';
+                    badgeContent = <X size={13} color="#fff" strokeWidth={3} />;
+                  }
+
+                  return (
+                    <View
+                      key={opt.id}
+                      style={[
+                        styles.optionRow,
+                        { backgroundColor: bg, borderColor, borderWidth: 1.5 },
+                      ]}
+                    >
+                      <View style={[styles.optionBadge, { backgroundColor: badgeBg }]}>
+                        {badgeContent}
+                      </View>
+                      <Text style={[styles.optionText, { color: colors.foreground }]}>
+                        {opt.text}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+
               {closedQ.explanation ? (
                 <View style={[styles.explanationBox, { backgroundColor: colors.primary + '12' }]}>
                   <Text style={[styles.explanationTitle, { color: colors.primary }]}>
@@ -337,188 +329,177 @@ export default function JogarScreen() {
           )}
         </ScrollView>
 
-        {/* Creator actions */}
-        {isCreator && (
-          <View
-            style={[
-              styles.bottomBar,
-              {
-                backgroundColor: colors.card,
-                borderTopColor: colors.border,
-                paddingBottom: insets.bottom + 12,
-              },
-            ]}
-          >
-            {!ws.isLast ? (
-              <TouchableOpacity
-                onPress={() => nextQuestionMutation.mutate()}
-                disabled={nextQuestionMutation.isPending}
-                activeOpacity={0.82}
-                style={[styles.nextBtn, { backgroundColor: colors.primary }]}
-              >
-                {nextQuestionMutation.isPending ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <>
-                    <Text style={styles.nextBtnText}>Próxima pergunta</Text>
-                    <ChevronRight size={20} color="#fff" strokeWidth={2.5} />
-                  </>
-                )}
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                onPress={() => nextQuestionMutation.mutate()}
-                disabled={nextQuestionMutation.isPending}
-                activeOpacity={0.82}
-                style={[styles.nextBtn, { backgroundColor: '#22c55e' }]}
-              >
-                {nextQuestionMutation.isPending ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <>
-                    <Trophy size={20} color="#fff" strokeWidth={2} />
-                    <Text style={styles.nextBtnText}>Ver resultado final</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
-        )}
-
-        {!isCreator && !ws.isLast && (
-          <View
-            style={[
-              styles.bottomBar,
-              {
-                backgroundColor: colors.card,
-                borderTopColor: colors.border,
-                paddingBottom: insets.bottom + 12,
-              },
-            ]}
-          >
-            <View style={[styles.waitingNextBanner, { backgroundColor: colors.muted }]}>
+        {/* Bottom bar */}
+        <View
+          style={[
+            styles.bottomBar,
+            {
+              backgroundColor: colors.card,
+              borderTopColor: colors.border,
+              paddingBottom: insets.bottom + 12,
+            },
+          ]}
+        >
+          {isCreator ? (
+            <TouchableOpacity
+              onPress={() => nextQuestionMutation.mutate()}
+              disabled={nextQuestionMutation.isPending}
+              activeOpacity={0.82}
+              style={[
+                styles.actionBtn,
+                { backgroundColor: ws.isLast ? '#16a34a' : colors.primary },
+              ]}
+            >
+              {nextQuestionMutation.isPending ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : ws.isLast ? (
+                <>
+                  <Trophy size={20} color="#fff" strokeWidth={2} />
+                  <Text style={styles.actionBtnText}>Ver resultado final</Text>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.actionBtnText}>Próxima pergunta</Text>
+                  <ChevronRight size={20} color="#fff" strokeWidth={2.5} />
+                </>
+              )}
+            </TouchableOpacity>
+          ) : (
+            <View style={[styles.waitingBanner, { backgroundColor: colors.muted }]}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={[styles.waitingNextText, { color: colors.mutedForeground }]}>
-                Aguardando próxima pergunta...
+              <Text style={[styles.waitingBannerText, { color: colors.mutedForeground }]}>
+                {ws.isLast ? 'Calculando resultado...' : 'Aguardando próxima pergunta...'}
               </Text>
             </View>
-          </View>
-        )}
+          )}
+        </View>
       </View>
     );
   }
 
-  /* ─── Phase: question ─── */
+  /* ─── Phase: question ───────────────────────────────────────────────── */
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View
-        style={[
-          styles.quizHeader,
-          {
-            backgroundColor: colors.card,
-            borderBottomColor: colors.border,
-            paddingTop: insets.top + 8,
-          },
-        ]}
+      {/* Gradient header — same visual language as simulado */}
+      <LinearGradient
+        colors={GRAD}
+        start={{ x: 0.16, y: 1 }}
+        end={{ x: 0.84, y: 0 }}
+        style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 14 }}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 10,
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={[styles.questionCounter, { color: colors.mutedForeground }]}>
-              {ws.currentQuestionIndex + 1}/{ws.quiz?.question_count ?? '?'}
+        {/* Row 1: quiz name + timer pill */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: '#fff' }} numberOfLines={1}>
+              {ws.quiz?.name ?? 'Quiz ao Vivo'}
             </Text>
-            {ws.wsReady ? (
-              <Wifi size={14} color={colors.success} strokeWidth={2} />
-            ) : (
-              <WifiOff size={14} color={colors.mutedForeground} strokeWidth={2} />
-            )}
+            <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 2 }}>
+              Questão {ws.currentQuestionIndex + 1} de {ws.quiz?.question_count ?? '?'}
+            </Text>
           </View>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            {ws.answeredCount > 0 && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Users size={13} color={colors.mutedForeground} />
-                <Text style={[styles.answeredText, { color: colors.mutedForeground }]}>
-                  {ws.answeredCount}/{ws.totalParticipants}
-                </Text>
-              </View>
-            )}
-            <Text
-              style={[
-                styles.timerText,
-                { color: timer < 10 ? colors.destructive : colors.foreground },
-              ]}
-            >
+          {ws.answeredCount > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Users size={12} color="rgba(255,255,255,0.65)" />
+              <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>
+                {ws.answeredCount}/{ws.totalParticipants}
+              </Text>
+            </View>
+          )}
+
+          <View style={styles.timerPill}>
+            <Clock size={13} color="#fff" strokeWidth={2.2} />
+            <Text style={[styles.timerPillText, { color: timer < 10 ? '#fca5a5' : '#fff' }]}>
               {timer}s
             </Text>
           </View>
         </View>
 
+        {/* Timer bar */}
         <TimerBar secondsTotal={timeTotal} secondsRemaining={timer} />
 
-        {/* Creator: close question button */}
-        {isCreator && (
-          <TouchableOpacity
-            onPress={() => closeQuestionMutation.mutate()}
-            disabled={closeQuestionMutation.isPending}
-            style={[styles.closeQBtn, { backgroundColor: colors.muted }]}
-          >
-            <SkipForward size={14} color={colors.mutedForeground} strokeWidth={2} />
-            <Text style={[styles.closeQText, { color: colors.mutedForeground }]}>
-              Encerrar rodada
+        {/* Row 3: WS status + Encerrar rodada */}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: 10,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            {ws.wsReady ? (
+              <Wifi size={12} color="rgba(255,255,255,0.55)" strokeWidth={2} />
+            ) : (
+              <WifiOff size={12} color="rgba(255,255,255,0.4)" strokeWidth={2} />
+            )}
+            <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.55)' }}>
+              {ws.wsReady ? 'Conectado' : 'Reconectando...'}
             </Text>
-          </TouchableOpacity>
-        )}
-      </View>
+          </View>
 
-      <Animated.ScrollView
-        style={{ opacity: fadeAnim }}
+          {isCreator && (
+            <TouchableOpacity
+              onPress={() => closeQuestionMutation.mutate()}
+              disabled={closeQuestionMutation.isPending}
+              style={styles.encerrarBtn}
+            >
+              <SkipForward size={13} color="#fff" strokeWidth={2} />
+              <Text style={styles.encerrarBtnText}>Encerrar rodada</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </LinearGradient>
+
+      {/* Question + options */}
+      <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Question text */}
-        {currentQ ? (
-          <View
-            style={[
-              styles.questionCard,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
-          >
+        {/* Question text card */}
+        <View
+          style={[
+            styles.questionCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          {currentQ ? (
             <Text style={[styles.questionText, { color: colors.foreground }]}>{currentQ.text}</Text>
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.questionCard,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
-          >
+          ) : (
             <ActivityIndicator color={colors.primary} />
-          </View>
-        )}
+          )}
+        </View>
 
-        {/* Options */}
-        {currentQ?.options.map((opt) => {
+        {/* Option buttons — with letter badge like simulado */}
+        {currentQ?.options.map((opt, idx) => {
           const isSelected = selectedOption === opt.id;
+          const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
+
           let bg = colors.card;
           let borderColor = colors.border;
-          let textColor = colors.foreground;
+          let badgeBg = colors.muted;
+          let badgeTextColor = colors.mutedForeground;
+          let badgeContent: React.ReactNode = (
+            <Text style={[styles.optionBadgeText, { color: badgeTextColor }]}>{letter}</Text>
+          );
 
           if (isSelected && answered) {
-            bg = answerResult?.is_correct ? colors.success + '22' : colors.destructive + '14';
-            borderColor = answerResult?.is_correct ? colors.success : colors.destructive;
-            textColor = answerResult?.is_correct ? colors.success : colors.destructive;
+            const correct = answerResult?.is_correct;
+            bg = correct ? '#16a34a18' : '#dc262614';
+            borderColor = correct ? '#16a34a' : '#dc2626';
+            badgeBg = correct ? '#16a34a' : '#dc2626';
+            badgeContent = correct ? (
+              <Check size={13} color="#fff" strokeWidth={3} />
+            ) : (
+              <X size={13} color="#fff" strokeWidth={3} />
+            );
           } else if (isSelected) {
             bg = colors.primary + '18';
             borderColor = colors.primary;
-            textColor = colors.primary;
+            badgeBg = colors.primary;
+            badgeContent = (
+              <Text style={[styles.optionBadgeText, { color: '#fff' }]}>{letter}</Text>
+            );
           }
 
           return (
@@ -529,23 +510,11 @@ export default function JogarScreen() {
               activeOpacity={0.75}
               style={[styles.optionBtn, { backgroundColor: bg, borderColor }]}
             >
-              <Text style={[styles.optionBtnText, { color: textColor }]}>{opt.text}</Text>
-              {isSelected &&
-                answered &&
-                (answerResult?.is_correct ? (
-                  <Check size={18} color={colors.success} strokeWidth={2.5} />
-                ) : (
-                  <X size={18} color={colors.destructive} strokeWidth={2.5} />
-                ))}
+              <View style={[styles.optionBadge, { backgroundColor: badgeBg }]}>{badgeContent}</View>
+              <Text style={[styles.optionBtnText, { color: colors.foreground }]}>{opt.text}</Text>
             </TouchableOpacity>
           );
         })}
-
-        {answered && !answerResult && answerMutation.isPending && (
-          <View style={{ alignItems: 'center', marginTop: 12 }}>
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        )}
 
         {answered && (
           <View style={[styles.answeredBadge, { backgroundColor: colors.muted }]}>
@@ -555,7 +524,7 @@ export default function JogarScreen() {
             </Text>
           </View>
         )}
-      </Animated.ScrollView>
+      </ScrollView>
     </View>
   );
 }
@@ -564,64 +533,79 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   loadingText: { fontSize: 14 },
-  quizHeader: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
+
+  // Timer pill in header
+  timerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    flexShrink: 0,
   },
-  questionCounter: { fontSize: 13, fontWeight: '600' },
-  timerText: { fontSize: 16, fontWeight: '800', minWidth: 32, textAlign: 'right' },
-  answeredText: { fontSize: 12 },
-  timerOuter: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  timerInner: {
-    height: 6,
-    borderRadius: 3,
-  },
-  closeQBtn: {
+  timerPillText: { fontWeight: '800', fontSize: 15 },
+
+  // Encerrar rodada button in header
+  encerrarBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    alignSelf: 'flex-end',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
-    marginTop: 8,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
-  closeQText: { fontSize: 12, fontWeight: '600' },
+  encerrarBtnText: { fontSize: 12, fontWeight: '700', color: '#fff' },
+
+  // Question card
   questionCard: {
     borderRadius: 16,
     borderWidth: 1,
     padding: 18,
     marginBottom: 14,
-    minHeight: 80,
+    minHeight: 72,
     justifyContent: 'center',
   },
-  questionText: { fontSize: 16, fontWeight: '600', lineHeight: 24 },
+  questionText: { fontSize: 15, fontWeight: '500', lineHeight: 22 },
+
+  // Option button (active question phase)
   optionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
     borderRadius: 14,
     borderWidth: 1.5,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
     marginBottom: 10,
   },
-  optionBtnText: { fontSize: 15, fontWeight: '600', flex: 1 },
+  optionBtnText: { fontSize: 14, fontWeight: '500', flex: 1, lineHeight: 20 },
+
+  // Option row (closed phase)
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    marginBottom: 8,
   },
-  optionText: { fontSize: 14, flex: 1 },
+  optionText: { fontSize: 14, flex: 1, lineHeight: 20 },
+
+  // Letter badge shared
+  optionBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionBadgeText: { fontSize: 13, fontWeight: '800' },
+
+  // Answered banner
   answeredBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -633,36 +617,41 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   answeredBadgeText: { fontSize: 13, fontWeight: '600' },
-  // Closed phase
+
+  // Closed phase header
   closedHeader: {
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingBottom: 24,
+    paddingBottom: 28,
     gap: 6,
   },
-  closedIconRow: { marginBottom: 4 },
   closedIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
+    width: 76,
+    height: 76,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 4,
   },
-  closedTitle: { fontSize: 22, fontWeight: '900' },
-  closedPoints: { fontSize: 16, fontWeight: '700' },
+  closedTitle: { fontSize: 24, fontWeight: '900', color: '#fff' },
+  closedPoints: { fontSize: 17, fontWeight: '700', color: 'rgba(255,255,255,0.9)' },
+
+  // Explanation box
   explanationBox: {
     borderRadius: 12,
     padding: 14,
-    marginTop: 12,
+    marginTop: 14,
     gap: 4,
   },
   explanationTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   explanationText: { fontSize: 14, lineHeight: 20 },
+
+  // Mini ranking
   miniRankCard: {
     borderRadius: 14,
     borderWidth: 1,
@@ -681,12 +670,14 @@ const styles = StyleSheet.create({
   miniRankPos: { fontSize: 13, fontWeight: '700', width: 20 },
   miniRankName: { flex: 1, fontSize: 13, fontWeight: '600' },
   miniRankScore: { fontSize: 13, fontWeight: '800' },
+
+  // Bottom bar
   bottomBar: {
     borderTopWidth: 1,
     paddingHorizontal: 16,
     paddingTop: 12,
   },
-  nextBtn: {
+  actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -694,8 +685,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 16,
   },
-  nextBtnText: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  waitingNextBanner: {
+  actionBtnText: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  waitingBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -703,5 +694,5 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 12,
   },
-  waitingNextText: { fontSize: 14, fontWeight: '600' },
+  waitingBannerText: { fontSize: 14, fontWeight: '600' },
 });
