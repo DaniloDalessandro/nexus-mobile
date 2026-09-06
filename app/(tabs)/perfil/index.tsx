@@ -2,16 +2,7 @@ import { View, Text, ScrollView, Pressable, TouchableOpacity, Switch } from 'rea
 import { router } from 'expo-router';
 import { useState, ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
-import {
-  Pencil,
-  LogOut,
-  Bell,
-  Lock,
-  ChevronRight,
-  Palette,
-} from 'lucide-react-native';
+import { Pencil, LogOut, Bell, Lock, ChevronRight, Palette, Trash2 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useThemeStore, ThemeMode } from '@/store/themeStore';
@@ -22,6 +13,14 @@ import { logout } from '@/api/auth';
 import { getApiHost } from '@/api/client';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeColors } from '@/constants/colors';
+import { DeleteAccountSheet } from '@/components/profile/DeleteAccountSheet';
+
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
 
 /* ─── SettingsItem ─────────────────────────────────────────────────────────── */
 function SettingsItem({
@@ -68,7 +67,9 @@ function SettingsItem({
       <View style={iconBox}>{icon}</View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>{title}</Text>
-        <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>{description}</Text>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 2 }}>
+          {description}
+        </Text>
       </View>
       {right}
     </View>
@@ -95,6 +96,7 @@ export default function PerfilScreen() {
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [showDeleteSheet, setShowDeleteSheet] = useState(false);
   const { mode: themeMode, setMode: setThemeMode } = useThemeStore();
 
   const themeModeLabel: Record<ThemeMode, string> = {
@@ -114,7 +116,9 @@ export default function PerfilScreen() {
   };
 
   const avatarUrl = profile?.avatar_url
-    ? (profile.avatar_url.startsWith('http') ? profile.avatar_url : `${getApiHost()}${profile.avatar_url}`)
+    ? profile.avatar_url.startsWith('http')
+      ? profile.avatar_url
+      : `${getApiHost()}${profile.avatar_url}`
     : null;
 
   if (!profile) return <ProfileSkeleton />;
@@ -137,7 +141,9 @@ export default function PerfilScreen() {
           alignItems: 'center',
         }}
       >
-        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>Meu Perfil</Text>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}>
+          Meu Perfil
+        </Text>
       </LinearGradient>
 
       {/* Avatar card */}
@@ -165,9 +171,13 @@ export default function PerfilScreen() {
             <Text style={{ fontSize: 19, fontWeight: '800', color: colors.foreground }}>
               {profile?.full_name || '—'}
             </Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{user?.email || '—'}</Text>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+              {user?.email || '—'}
+            </Text>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+          <View
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}
+          >
             {isAdmin && <Badge variant="default">Admin</Badge>}
             {isCreator && !isAdmin && <Badge variant="secondary">Criador</Badge>}
             <Badge variant="outline">Participante</Badge>
@@ -178,8 +188,14 @@ export default function PerfilScreen() {
             onPress={() => router.push('/editar-perfil')}
             activeOpacity={0.8}
             style={{
-              width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-              gap: 7, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12,
+              width: '100%',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
+              backgroundColor: colors.primary,
+              borderRadius: 12,
+              paddingVertical: 12,
             }}
             accessibilityRole="button"
             accessibilityLabel="Editar perfil"
@@ -190,13 +206,15 @@ export default function PerfilScreen() {
         </View>
 
         {/* Opções */}
-        <View style={{
-          backgroundColor: colors.card,
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.border,
-          overflow: 'hidden',
-        }}>
+        <View
+          style={{
+            backgroundColor: colors.card,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: colors.border,
+            overflow: 'hidden',
+          }}
+        >
           <SettingsItem
             icon={<Bell size={20} color={colors.mutedForeground} />}
             title="Notificações"
@@ -236,9 +254,14 @@ export default function PerfilScreen() {
           onPress={handleLogout}
           activeOpacity={0.8}
           style={{
-            flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-            gap: 8, borderRadius: 14, paddingVertical: 15,
-            borderWidth: 1.5, borderColor: `${colors.destructive}40`,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            borderRadius: 14,
+            paddingVertical: 15,
+            borderWidth: 1.5,
+            borderColor: `${colors.destructive}40`,
             backgroundColor: `${colors.destructive}12`,
             marginTop: 4,
           }}
@@ -250,8 +273,53 @@ export default function PerfilScreen() {
             Sair da conta
           </Text>
         </TouchableOpacity>
+
+        {/* ── Zona de perigo ───────────────────────────────────────────── */}
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            paddingTop: 20,
+            gap: 8,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              color: colors.mutedForeground,
+              letterSpacing: 0.8,
+              textTransform: 'uppercase',
+            }}
+          >
+            Zona de perigo
+          </Text>
+          <TouchableOpacity
+            onPress={() => setShowDeleteSheet(true)}
+            activeOpacity={0.8}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              borderRadius: 14,
+              paddingVertical: 15,
+              paddingHorizontal: 16,
+              borderWidth: 1.5,
+              borderColor: `${colors.destructive}30`,
+              backgroundColor: `${colors.destructive}08`,
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Excluir minha conta"
+          >
+            <Trash2 size={18} color={colors.destructive} />
+            <Text style={{ color: colors.destructive, fontWeight: '600', fontSize: 15 }}>
+              Excluir minha conta
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
+
+      <DeleteAccountSheet visible={showDeleteSheet} onClose={() => setShowDeleteSheet(false)} />
     </ScrollView>
   );
 }
-

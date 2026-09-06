@@ -104,3 +104,18 @@ export async function logout() {
     await useAuthStore.getState().clearAuth();
   }
 }
+
+export type DeletionReason =
+  'NOT_USING' | 'NOT_SATISFIED' | 'PROBLEMS' | 'DOES_NOT_MEET_NEEDS' | 'OTHER';
+
+export async function deleteAccount(reason: DeletionReason, reasonDetail?: string) {
+  await apiRequest('/accounts/me/delete/', {
+    method: 'DELETE',
+    body: JSON.stringify({ reason, reason_detail: reasonDetail ?? '' }),
+  });
+  // Limpa estado local após exclusão bem-sucedida
+  try {
+    await CookieManager.clearAll();
+  } catch {}
+  await useAuthStore.getState().clearAuth();
+}
