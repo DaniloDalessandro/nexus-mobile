@@ -1,7 +1,33 @@
-import { View, Text, TouchableOpacity, ScrollView, RefreshControl, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  RefreshControl,
+  StyleSheet,
+  Modal,
+  Pressable,
+  Share,
+  Alert,
+} from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Hash, Zap, Users, Clock, ChevronRight, Trash2 } from 'lucide-react-native';
+import {
+  Plus,
+  KeyRound,
+  Zap,
+  Users,
+  Clock,
+  ChevronRight,
+  Trash2,
+  MoreVertical,
+  Info,
+  Eye,
+  Trophy,
+  Pencil,
+  Share2,
+  X,
+} from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -36,12 +62,198 @@ const STATUS_COLOR: Record<LiveQuizStatus, string> = {
   cancelled: '#ef4444',
 };
 
+interface ActionItem {
+  label: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+  destructive?: boolean;
+}
+
+interface QuizActionsSheetProps {
+  visible: boolean;
+  quiz: LiveQuizCard | null;
+  onClose: () => void;
+  onDelete: (id: string) => void;
+  onCancel: (id: string) => void;
+}
+
+function QuizActionsSheet({ visible, quiz, onClose, onDelete, onCancel }: QuizActionsSheetProps) {
+  const { colors } = useColorScheme();
+  if (!quiz) return null;
+
+  const handleShare = async () => {
+    onClose();
+    try {
+      await Share.share({
+        message: quiz.join_code
+          ? `Entre no meu Quiz ao Vivo "${quiz.name}"!\n\nPIN: ${quiz.join_code}\n\nAcesse pelo app Quizzical Brain Builder.`
+          : `Confira o Quiz ao Vivo "${quiz.name}" no Quizzical Brain Builder!`,
+      });
+    } catch {}
+  };
+
+  const handleViewRoom = () => {
+    onClose();
+    router.push(`/quiz-ao-vivo/${quiz.id}/sala` as any);
+  };
+
+  const handleViewRanking = () => {
+    onClose();
+    router.push(`/quiz-ao-vivo/${quiz.id}/ranking` as any);
+  };
+
+  const handleEdit = () => {
+    onClose();
+    router.push(`/quiz-ao-vivo/${quiz.id}/editar` as any);
+  };
+
+  const handleInfo = () => {
+    onClose();
+    // Show info as alert for now — could navigate to a detail screen
+    Alert.alert(
+      quiz.name,
+      `Status: ${STATUS_LABEL[quiz.status]}\nQuestões: ${quiz.question_count}\nParticipantes: ${quiz.participant_count}\nCriado em: ${new Date(quiz.created_at).toLocaleDateString('pt-BR')}`,
+    );
+  };
+
+  const handleDelete = () => {
+    onClose();
+    if (quiz.status === 'active' || quiz.status === 'waiting') {
+      Alert.alert(
+        'Cancelar quiz?',
+        'O quiz será encerrado para todos os participantes. Esta ação não pode ser desfeita.',
+        [
+          { text: 'Manter', style: 'cancel' },
+          { text: 'Cancelar quiz', style: 'destructive', onPress: () => onCancel(quiz.id) },
+        ],
+      );
+    } else {
+      Alert.alert('Excluir quiz?', 'Esta ação não pode ser desfeita.', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Excluir', style: 'destructive', onPress: () => onDelete(quiz.id) },
+      ]);
+    }
+  };
+
+  // Build action items matching the web menu
+  const actions: ActionItem[] = [
+    {
+      label: 'Informações do quiz',
+      icon: <Info size={16} color={colors.foreground} strokeWidth={2} />,
+      onPress: handleInfo,
+    },
+  ];
+
+  if (quiz.can_join && (quiz.status === 'waiting' || quiz.status === 'draft')) {
+    actions.push({
+      label: 'Ver Sala',
+      icon: <Eye size={16} color={colors.foreground} strokeWidth={2} />,
+      onPress: handleViewRoom,
+    });
+  }
+
+  if (quiz.status === 'active' && quiz.can_join) {
+    actions.push({
+      label: 'Entrar',
+      icon: <Zap size={16} color={colors.foreground} strokeWidth={2} />,
+      onPress: handleViewRoom,
+    });
+  }
+
+  if (quiz.status === 'finished') {
+    actions.push({
+      label: 'Ranking Final',
+      icon: <Trophy size={16} color={colors.foreground} strokeWidth={2} />,
+      onPress: handleViewRanking,
+    });
+  }
+
+  if (quiz.can_edit && quiz.status === 'draft') {
+    actions.push({
+      label: 'Editar',
+      icon: <Pencil size={16} color={colors.foreground} strokeWidth={2} />,
+      onPress: handleEdit,
+    });
+  }
+
+  actions.push({
+    label: 'Compartilhar',
+    icon: <Share2 size={16} color={colors.foreground} strokeWidth={2} />,
+    onPress: handleShare,
+  });
+
+  // Creator can cancel/delete
+  if (quiz.is_creator) {
+    const isActive = quiz.status === 'active' || quiz.status === 'waiting';
+    if (!isActive && quiz.status === 'cancelled') {
+      // Already cancelled — only delete
+    }
+    if (quiz.status !== 'finished') {
+      actions.push({
+        label: isActive ? 'Cancelar quiz' : 'Excluir quiz',
+        icon: <Trash2 size={16} color={colors.destructive} strokeWidth={2} />,
+        onPress: handleDelete,
+        destructive: true,
+      });
+    } else {
+      actions.push({
+        label: 'Excluir quiz',
+        icon: <Trash2 size={16} color={colors.destructive} strokeWidth={2} />,
+        onPress: handleDelete,
+        destructive: true,
+      });
+    }
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
+        <Pressable
+          style={[styles.sheetContainer, { backgroundColor: colors.card }]}
+          onPress={() => {}}
+        >
+          <View style={styles.sheetHandle} />
+          <Text style={[styles.sheetTitle, { color: colors.foreground }]} numberOfLines={2}>
+            {quiz.name}
+          </Text>
+          <View style={[styles.sheetDivider, { backgroundColor: colors.border }]} />
+          {actions.map((action, i) => (
+            <TouchableOpacity
+              key={i}
+              onPress={action.onPress}
+              activeOpacity={0.7}
+              style={styles.actionRow}
+            >
+              {action.icon}
+              <Text
+                style={[
+                  styles.actionLabel,
+                  { color: action.destructive ? colors.destructive : colors.foreground },
+                ]}
+              >
+                {action.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity
+            onPress={onClose}
+            style={[styles.cancelAction, { borderTopColor: colors.border }]}
+          >
+            <X size={16} color={colors.mutedForeground} strokeWidth={2} />
+            <Text style={[styles.actionLabel, { color: colors.mutedForeground }]}>Fechar</Text>
+          </TouchableOpacity>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 function LiveQuizCardItem({
   quiz,
-  onDelete,
+  onMenuPress,
 }: {
   quiz: LiveQuizCard;
-  onDelete: (id: string) => void;
+  onMenuPress: (quiz: LiveQuizCard) => void;
 }) {
   const { colors } = useColorScheme();
   const statusColor = STATUS_COLOR[quiz.status];
@@ -63,15 +275,13 @@ function LiveQuizCardItem({
       <View style={styles.cardHeader}>
         <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
         <Text style={[styles.statusText, { color: statusColor }]}>{STATUS_LABEL[quiz.status]}</Text>
-        {quiz.can_edit && (
-          <TouchableOpacity
-            onPress={() => onDelete(quiz.id)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            style={{ marginLeft: 'auto' }}
-          >
-            <Trash2 size={16} color={colors.mutedForeground} strokeWidth={2} />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          onPress={() => onMenuPress(quiz)}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={{ marginLeft: 'auto' }}
+        >
+          <MoreVertical size={18} color={colors.mutedForeground} strokeWidth={2} />
+        </TouchableOpacity>
       </View>
 
       <Text style={[styles.cardName, { color: colors.foreground }]} numberOfLines={2}>
@@ -107,7 +317,7 @@ function LiveQuizCardItem({
 
       {quiz.join_code && quiz.status !== 'finished' && quiz.status !== 'cancelled' ? (
         <View style={[styles.codeRow, { backgroundColor: colors.muted }]}>
-          <Hash size={13} color={colors.mutedForeground} strokeWidth={2} />
+          <KeyRound size={13} color={colors.mutedForeground} strokeWidth={2} />
           <Text style={[styles.codeText, { color: colors.foreground }]}>PIN: {quiz.join_code}</Text>
         </View>
       ) : null}
@@ -143,6 +353,7 @@ export default function LiveQuizIndexScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [menuQuiz, setMenuQuiz] = useState<LiveQuizCard | null>(null);
 
   const { data, isLoading, refetch, isFetching } = useQuery({
     queryKey: ['live-quizzes'],
@@ -159,6 +370,15 @@ export default function LiveQuizIndexScreen() {
     onError: (err: any) => toastError('Erro ao excluir', err.message),
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => LiveQuizAPI.cancel(id),
+    onSuccess: () => {
+      toastSuccess('Quiz cancelado');
+      queryClient.invalidateQueries({ queryKey: ['live-quizzes'] });
+    },
+    onError: (err: any) => toastError('Erro ao cancelar', err.message),
+  });
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* Header */}
@@ -173,7 +393,7 @@ export default function LiveQuizIndexScreen() {
               onPress={() => router.push('/quiz-ao-vivo/entrar' as any)}
               style={styles.headerBtn}
             >
-              <Hash size={18} color="#fff" strokeWidth={2.5} />
+              <KeyRound size={18} color="#fff" strokeWidth={2.5} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => router.push('/quiz-ao-vivo/criar' as any)}
@@ -209,7 +429,7 @@ export default function LiveQuizIndexScreen() {
           />
         ) : (
           <>
-            {/* Enter by code CTA */}
+            {/* Enter by code CTA — visible to all (for joining OTHER quizzes) */}
             <TouchableOpacity
               onPress={() => router.push('/quiz-ao-vivo/entrar' as any)}
               style={[
@@ -218,7 +438,7 @@ export default function LiveQuizIndexScreen() {
               ]}
             >
               <View style={[styles.enterIcon, { backgroundColor: colors.primary + '18' }]}>
-                <Hash size={20} color={colors.primary} strokeWidth={2.5} />
+                <KeyRound size={20} color={colors.primary} strokeWidth={2.5} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.enterTitle, { color: colors.foreground }]}>
@@ -236,11 +456,20 @@ export default function LiveQuizIndexScreen() {
             </Text>
 
             {data.map((quiz) => (
-              <LiveQuizCardItem key={quiz.id} quiz={quiz} onDelete={setDeleteId} />
+              <LiveQuizCardItem key={quiz.id} quiz={quiz} onMenuPress={setMenuQuiz} />
             ))}
           </>
         )}
       </ScrollView>
+
+      {/* Actions Sheet */}
+      <QuizActionsSheet
+        visible={!!menuQuiz}
+        quiz={menuQuiz}
+        onClose={() => setMenuQuiz(null)}
+        onDelete={(id) => setDeleteId(id)}
+        onCancel={(id) => cancelMutation.mutate(id)}
+      />
 
       <AppDialog
         visible={!!deleteId}
@@ -335,4 +564,56 @@ const styles = StyleSheet.create({
   },
   enterTitle: { fontSize: 14, fontWeight: '700' },
   enterDesc: { fontSize: 12, marginTop: 1 },
+  // Actions sheet
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'flex-end',
+  },
+  sheetContainer: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+    paddingTop: 12,
+    gap: 4,
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(0,0,0,0.2)',
+    alignSelf: 'center',
+    marginBottom: 12,
+  },
+  sheetTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginBottom: 4,
+    paddingHorizontal: 4,
+  },
+  sheetDivider: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: 8,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 4,
+  },
+  actionLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  cancelAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 4,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: 8,
+  },
 });

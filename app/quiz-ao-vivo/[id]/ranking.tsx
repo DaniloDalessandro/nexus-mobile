@@ -167,13 +167,7 @@ export default function RankingScreen() {
               <RankRow
                 key={entry.id}
                 entry={entry}
-                isMe={
-                  user
-                    ? entry.name.includes(user.email) ||
-                      String(entry.position) ===
-                        String(data?.ranking.findIndex((r) => r.id === entry.id)! + 1)
-                    : false
-                }
+                isMe={!!user && String(entry.user_id) === String(user.id)}
               />
             ))
           )}

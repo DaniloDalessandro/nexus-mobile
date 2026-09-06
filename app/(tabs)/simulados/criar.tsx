@@ -318,6 +318,7 @@ export default function CriarSimuladoScreen() {
       end_date,
       time_limit_minutes: data.time_limit_minutes ? Number(data.time_limit_minutes) : null,
       allowed_attempts: data.allowed_attempts ? Number(data.allowed_attempts) : null,
+      max_participants: data.max_participants ? Number(data.max_participants) : null,
       scoring_mode: scoringMode,
       tiebreak_criteria: tiebreak.length > 0 ? tiebreak : undefined,
       disciplines,
@@ -416,36 +417,31 @@ export default function CriarSimuladoScreen() {
               )}
             />
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <Controller
-                  control={control}
-                  name="cargo"
-                  render={({ field }) => (
-                    <AppInput
-                      label="Cargo"
-                      placeholder="Ex: Analista"
-                      value={field.value}
-                      onChangeText={field.onChange}
-                    />
-                  )}
+            <Controller
+              control={control}
+              name="cargo"
+              render={({ field }) => (
+                <AppInput
+                  label="Cargo"
+                  placeholder="Ex: Analista Judiciário"
+                  value={field.value}
+                  onChangeText={field.onChange}
                 />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Controller
-                  control={control}
-                  name="orgao"
-                  render={({ field }) => (
-                    <AppInput
-                      label="Órgão"
-                      placeholder="Ex: TRT-2"
-                      value={field.value}
-                      onChangeText={field.onChange}
-                    />
-                  )}
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="orgao"
+              render={({ field }) => (
+                <AppInput
+                  label="Órgão"
+                  placeholder="Ex: TRT-2"
+                  value={field.value}
+                  onChangeText={field.onChange}
                 />
-              </View>
-            </View>
+              )}
+            />
 
             <Controller
               control={control}
