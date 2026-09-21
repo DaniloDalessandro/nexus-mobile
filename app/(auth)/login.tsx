@@ -373,7 +373,7 @@ export default function LoginScreen() {
                 }}
               >
                 <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Não tem conta?</Text>
-                <Link href="/(auth)/register" asChild>
+                <Link href="/(auth)/select-plan" asChild>
                   <Pressable
                     accessibilityRole="link"
                     hitSlop={8}

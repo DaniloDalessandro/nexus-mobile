@@ -61,6 +61,7 @@ export async function register(payload: {
   is_jurado?: boolean;
   is_military?: boolean;
   pcd?: boolean;
+  signup_plan?: string;
 }) {
   await apiRequest('/accounts/register/', {
     method: 'POST',
