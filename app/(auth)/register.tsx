@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Link, router } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -157,11 +157,21 @@ const STATES_FALLBACK = [
   'TO',
 ].map((s) => ({ label: s, value: s }));
 
+/* ── Plan display helpers ─────────────────────────────────────────────────── */
+const PLAN_LABELS: Record<string, string> = {
+  free: 'Grátis',
+  monthly: 'Mensal — R$ 29,90/mês',
+  quarterly: 'Trimestral — R$ 79,90/trim.',
+  yearly: 'Anual — R$ 299,90/ano',
+};
+
 /* ── Main ───────────────────────────────────────────────────────────────────── */
 export default function RegisterScreen() {
   const colors = Colors.light;
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(1);
+  const { plan: planParam } = useLocalSearchParams<{ plan?: string }>();
+  const selectedPlan = planParam || 'free';
 
   // Animations
   const headerOpacity = useSharedValue(0);
@@ -290,7 +300,7 @@ export default function RegisterScreen() {
     setStep((s) => Math.min(s + 1, 4));
   };
   const goBack = () => {
-    if (step === 1) router.replace('/(auth)/login');
+    if (step === 1) router.replace('/(auth)/select-plan');
     else setStep((s) => s - 1);
   };
 
@@ -351,6 +361,7 @@ export default function RegisterScreen() {
         academic_formations,
         certifications,
         languages,
+        signup_plan: selectedPlan,
       } as any);
       router.replace('/(tabs)');
     } catch (err: any) {
@@ -477,6 +488,69 @@ export default function RegisterScreen() {
                 </View>
               );
             })}
+          </View>
+
+          {/* Banner do plano escolhido */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginHorizontal: 20,
+              marginTop: 12,
+              marginBottom: 4,
+              paddingHorizontal: 14,
+              paddingVertical: 10,
+              backgroundColor: selectedPlan === 'free' ? '#f0fdf4' : '#ede9fe',
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: selectedPlan === 'free' ? '#bbf7d0' : '#ddd6fe',
+            }}
+          >
+            <View style={{ flex: 1, gap: 1 }}>
+              <Text
+                style={{
+                  fontSize: 11,
+                  fontWeight: '600',
+                  color: selectedPlan === 'free' ? '#16a34a' : '#6b38f2',
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.5,
+                }}
+              >
+                Plano escolhido
+              </Text>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '700',
+                  color: colors.foreground,
+                }}
+              >
+                {PLAN_LABELS[selectedPlan] ?? selectedPlan}
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => router.replace('/(auth)/select-plan')}
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.7 : 1,
+                paddingHorizontal: 10,
+                paddingVertical: 5,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: selectedPlan === 'free' ? '#86efac' : '#c4b5fd',
+                backgroundColor: selectedPlan === 'free' ? '#dcfce7' : '#f5f3ff',
+              })}
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: '600',
+                  color: selectedPlan === 'free' ? '#16a34a' : '#6b38f2',
+                }}
+              >
+                Alterar plano
+              </Text>
+            </Pressable>
           </View>
 
           <ScrollView

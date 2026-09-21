@@ -39,4 +39,9 @@ export interface MeResponse {
   email: string;
   profile: Profile;
   roles: UserRole[];
+  signup_plan?: string;
+  can_access_simulados?: boolean;
+  has_platform_access?: boolean;
+  trial_is_active?: boolean;
+  trial_days_remaining?: number;
 }
