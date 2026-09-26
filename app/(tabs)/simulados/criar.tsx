@@ -283,7 +283,13 @@ export default function CriarSimuladoScreen() {
       toastSuccess('Simulado criado!');
       router.replace(('/simulados/' + quiz.id + '/informacoes') as any);
     },
-    onError: (err: any) => toastError('Erro ao criar', err.message),
+    onError: (err: any) => {
+      if (err?.status === 403) {
+        router.push('/paywall' as any);
+        return;
+      }
+      toastError('Erro ao criar', err.message);
+    },
   });
 
   const onSubmit = (data: any) => {

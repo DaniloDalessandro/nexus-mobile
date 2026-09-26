@@ -235,6 +235,10 @@ export default function GerarPlanoScreen() {
         }
       }, 2000);
     } catch (e: any) {
+      if (e?.status === 403) {
+        router.push('/paywall' as any);
+        return;
+      }
       setError(e?.message ?? 'Erro ao enviar o edital.');
       setStep('error');
     }
@@ -274,6 +278,10 @@ export default function GerarPlanoScreen() {
         }
       }, 2000);
     } catch (e: any) {
+      if (e?.status === 403) {
+        router.push('/paywall' as any);
+        return;
+      }
       setError(e?.message ?? 'Erro ao gerar o plano.');
       setStep('error');
     }

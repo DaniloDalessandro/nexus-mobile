@@ -53,7 +53,13 @@ export default function ParticiparScreen() {
       setParticipationId(data.participation_id);
       setQuestions(data.questions);
     },
-    onError: (err: any) => toastError('Erro ao iniciar', err.message),
+    onError: (err: any) => {
+      if (err?.status === 403) {
+        router.push('/paywall' as any);
+        return;
+      }
+      toastError('Erro ao iniciar', err.message);
+    },
   });
 
   useEffect(() => {
