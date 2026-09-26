@@ -41,6 +41,13 @@
       "expo-secure-store",
       "@react-native-vector-icons/material-design-icons"
     ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/aa83f641-cdb7-4288-a887-6c3454bd6489",
+      "fallbackToCacheTimeout": 0
+    },
     "experiments": {
       "typedRoutes": true
     },

@@ -40,7 +40,7 @@ yarn-error.*
 *.tsbuildinfo
 
 # EAS
-/eas.json
+
 
 # Build artifacts
 *.apk
