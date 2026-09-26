@@ -268,8 +268,8 @@ export default function SelectPlanScreen() {
             paddingBottom: insets.bottom + 16,
           }}
         >
-          Os planos pagos incluem 3 meses de teste gratuito. Sem cobrança automática ao fim do
-          período de teste.
+          O plano gratuito é permanente. A assinatura desbloqueia simulados, IA e recursos
+          avançados.
         </Text>
       </Animated.View>
     </View>

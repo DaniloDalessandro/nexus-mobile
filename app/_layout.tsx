@@ -10,6 +10,8 @@ import * as Linking from 'expo-linking';
 import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useSubscription } from '@/hooks/useSubscription';
+import { configureRevenueCat } from '@/services/subscription';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { PaperProvider, Portal } from 'react-native-paper';
@@ -60,10 +62,20 @@ function handleDeepLink(url: string) {
 }
 
 function AppProviders({ children }: { children: React.ReactNode }) {
-  useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  useSubscription();
 
   // Push notifications (só ativa após login)
   usePushNotifications();
+
+  // Inicializa RevenueCat quando o usuário estiver logado
+  useEffect(() => {
+    if (user?.id) {
+      configureRevenueCat(String(user.id));
+    }
+  }, [user?.id]);
+
+  // trialExpiredNoPlan sempre false — plano gratuito é permanente, sem redirecionamento forçado
 
   // Deep links — link inicial (app estava fechada)
   useEffect(() => {
@@ -126,6 +138,7 @@ export default function RootLayout() {
                       <Stack.Screen name="editar-perfil" />
                       <Stack.Screen name="trocar-senha" />
                       <Stack.Screen name="quiz-ao-vivo" />
+                      <Stack.Screen name="paywall" options={{ gestureEnabled: false }} />
                     </Stack>
                     <FlashMessage position="top" />
                   </AppProviders>

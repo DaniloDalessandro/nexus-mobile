@@ -42,6 +42,7 @@ export interface MeResponse {
   signup_plan?: string;
   can_access_simulados?: boolean;
   has_platform_access?: boolean;
+  has_active_subscription?: boolean;
   trial_is_active?: boolean;
   trial_days_remaining?: number;
 }

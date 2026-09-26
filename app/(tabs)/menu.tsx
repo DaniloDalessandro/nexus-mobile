@@ -25,8 +25,10 @@ import {
   FileText,
   Zap,
   Brain,
+  CreditCard,
 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useThemeStore, ThemeMode } from '@/store/themeStore';
 import { Avatar } from '@/components/ui/Avatar';
@@ -179,6 +181,7 @@ function ItemRow({
 /* ─── MenuScreen ──────────────────────────────────────────────────────────── */
 export default function MenuScreen() {
   const { user, profile, isAdmin, isCreator } = useAuth();
+  const { hasActiveSubscription } = useSubscription();
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -243,6 +246,19 @@ export default function MenuScreen() {
             onPress: () => router.push('/editar-perfil'),
             rightType: 'chevron',
           },
+          ...(!hasActiveSubscription
+            ? [
+                {
+                  id: 'assinar',
+                  title: 'Assinar plano premium',
+                  Icon: CreditCard,
+                  iconBg: 'rgba(107,56,242,0.14)',
+                  iconColor: '#6b38f2',
+                  onPress: () => router.push('/paywall' as any),
+                  rightType: 'chevron' as const,
+                },
+              ]
+            : []),
         ],
       },
       {
@@ -343,7 +359,7 @@ export default function MenuScreen() {
         ],
       },
     ],
-    [cycleTheme],
+    [cycleTheme, hasActiveSubscription],
   );
 
   if (!profile) return <ProfileSkeleton />;
