@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,17 +9,22 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Dimensions,
-  Linking,
 } from 'react-native';
+import {
+  GoogleSignin,
+  isSuccessResponse,
+  isErrorWithCode,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Link, router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Brain } from 'lucide-react-native';
 import { AppInput, AppPasswordInput } from '@/components/ui/AppInput';
-import { login } from '@/api/auth';
+import { login, googleLogin } from '@/api/auth';
 import { loginSchema } from '@/utils/validation';
-import { getApiHost } from '@/api/client';
 import { toastError } from '@/components/ui/Toast';
 import { Colors } from '@/constants/colors';
 import Animated, {
@@ -32,6 +37,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse } from 'react-native-svg';
 import type { z } from 'zod';
+
+GoogleSignin.configure({
+  // Client OAuth do tipo Web (mesmo projeto GCP do client Android) — usado como audience do token
+  webClientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
+  scopes: ['openid', 'email', 'profile'],
+});
 
 const { width: W } = Dimensions.get('window');
 
@@ -98,6 +109,33 @@ export default function LoginScreen() {
     transform: [{ translateY: btnY.value }],
   }));
 
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const handleGoogleLogin = async () => {
+    if (!process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID) {
+      toastError('Indisponível', 'Login com Google não está configurado.');
+      return;
+    }
+    try {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const response = await GoogleSignin.signIn();
+      if (!isSuccessResponse(response)) return; // usuário cancelou
+      setIsGoogleLoading(true);
+      const { accessToken } = await GoogleSignin.getTokens();
+      await googleLogin(accessToken);
+      router.replace('/(tabs)');
+    } catch (e: any) {
+      if (isErrorWithCode(e) && e.code === statusCodes.IN_PROGRESS) return;
+      if (isErrorWithCode(e) && e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        toastError('Erro', 'Google Play Services indisponível neste dispositivo.');
+        return;
+      }
+      toastError('Erro', e?.message || 'Falha no login com Google');
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
   const {
     control,
     handleSubmit,
@@ -130,13 +168,6 @@ export default function LoginScreen() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleGoogleLogin = () => {
-    const url = `${getApiHost()}/api/accounts/auth/google/`;
-    Linking.openURL(url).catch(() =>
-      toastError('Erro', 'Não foi possível abrir o Google. Tente pelo navegador.'),
-    );
-  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.primary }}>
@@ -322,6 +353,7 @@ export default function LoginScreen() {
               {/* Google */}
               <TouchableOpacity
                 onPress={handleGoogleLogin}
+                disabled={isGoogleLoading || isSubmitting}
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="Entrar com Google"
@@ -335,25 +367,34 @@ export default function LoginScreen() {
                   borderRadius: 12,
                   height: 52,
                   backgroundColor: colors.card,
+                  opacity: isGoogleLoading ? 0.6 : 1,
                 }}
               >
-                <View
-                  style={{
-                    width: 26,
-                    height: 26,
-                    borderRadius: 13,
-                    backgroundColor: '#4285F4',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text style={{ fontSize: 14, fontWeight: '900', color: 'white', lineHeight: 18 }}>
-                    G
-                  </Text>
-                </View>
-                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>
-                  Entrar com Google
-                </Text>
+                {isGoogleLoading ? (
+                  <ActivityIndicator color={colors.primary} size="small" />
+                ) : (
+                  <>
+                    <View
+                      style={{
+                        width: 26,
+                        height: 26,
+                        borderRadius: 13,
+                        backgroundColor: '#4285F4',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Text
+                        style={{ fontSize: 14, fontWeight: '900', color: 'white', lineHeight: 18 }}
+                      >
+                        G
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: colors.foreground }}>
+                      Entrar com Google
+                    </Text>
+                  </>
+                )}
               </TouchableOpacity>
 
               {/* Divider */}

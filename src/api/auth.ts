@@ -41,7 +41,7 @@ export async function login(email: string, password: string) {
     if (single) CookieManager.setFromResponse(apiHost, single).catch(() => {});
   }
   const user = { id: me.id, email: me.email, username: me.email };
-  useAuthStore.getState().setAuth(user, me.profile, me.roles);
+  useAuthStore.getState().setAuth(user, me.profile, me.roles, me);
   return me;
 }
 
@@ -104,6 +104,44 @@ export async function logout() {
     } catch {}
     await useAuthStore.getState().clearAuth();
   }
+}
+
+export async function googleLogin(accessToken: string) {
+  const baseUrl = getBaseUrl();
+  const response = await fetch(`${baseUrl}/accounts/auth/google/credential/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    body: JSON.stringify({ access_token: accessToken }),
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    let error;
+    try {
+      error = JSON.parse(errorText);
+    } catch {
+      error = { detail: errorText };
+    }
+    const message = error?.detail || error?.message || JSON.stringify(error);
+    throw new ApiError(response.status, message, error);
+  }
+  const me: MeResponse = await response.json();
+  const apiHost = baseUrl.endsWith('/api') ? baseUrl.slice(0, -4) : baseUrl;
+  try {
+    response.headers.forEach((value: string, key: string) => {
+      if (key.toLowerCase() === 'set-cookie')
+        CookieManager.setFromResponse(apiHost, value).catch(() => {});
+    });
+  } catch {
+    const single = response.headers.get('set-cookie');
+    if (single) CookieManager.setFromResponse(apiHost, single).catch(() => {});
+  }
+  const user = { id: me.id, email: me.email, username: me.email };
+  useAuthStore.getState().setAuth(user, me.profile, me.roles, me);
+  return me;
 }
 
 export type DeletionReason =

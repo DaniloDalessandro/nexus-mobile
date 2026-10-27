@@ -5,7 +5,7 @@
     "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "nexusai",
+    "scheme": ["nexusai", "com.nexusai.app"],
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/images/splash.png",
@@ -39,7 +39,8 @@
       "expo-asset",
       "expo-font",
       "expo-secure-store",
-      "@react-native-vector-icons/material-design-icons"
+      "@react-native-vector-icons/material-design-icons",
+      "expo-web-browser"
     ],
     "runtimeVersion": "1.1.0",
     "updates": {

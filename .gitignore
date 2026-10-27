@@ -51,3 +51,9 @@ yarn-error.*
 
 expo-env.d.ts
 # @end expo-cli
+# Keystore de debug do NexusAI (senha pública "android") — versionado para builds de debug em qualquer máquina
+!android/app/nexusai-debug.keystore
+
+# Automação da Play Console e artefatos locais (contêm sessão/credenciais e binários) — não versionar
+store-assets/
+scripts/

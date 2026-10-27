@@ -13,7 +13,9 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://nexusimulator.com/api",
         "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_RC_GOOGLE_KEY": "goog_MqqAZpbXxjaQpQkXkfBDVCtXkZd"
+        "EXPO_PUBLIC_RC_GOOGLE_KEY": "goog_MqqAZpbXxjaQpQkXkfBDVCtXkZd",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "616737011401-3oifcaf9cf94naqrvk5kho93fmul651i.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "616737011401-je5gigokj3680p53vqp8f3ud6gbghdeg.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -22,11 +24,18 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://nexusimulator.com/api",
         "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_RC_GOOGLE_KEY": "goog_MqqAZpbXxjaQpQkXkfBDVCtXkZd"
+        "EXPO_PUBLIC_RC_GOOGLE_KEY": "goog_MqqAZpbXxjaQpQkXkfBDVCtXkZd",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "616737011401-3oifcaf9cf94naqrvk5kho93fmul651i.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "616737011401-je5gigokj3680p53vqp8f3ud6gbghdeg.apps.googleusercontent.com"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "C:/Users/Danil/nexusai-play-key.json",
+        "track": "internal"
+      }
+    }
   }
 }
