@@ -34,7 +34,7 @@
     "production": {
       "android": {
         "serviceAccountKeyPath": "C:/Users/Danil/nexusai-play-key.json",
-        "track": "internal"
+        "track": "alpha"
       }
     }
   }

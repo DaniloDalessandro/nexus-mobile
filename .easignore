@@ -35,3 +35,7 @@ prototipo/
 *.lock
 !package-lock.json
 .DS_Store
+
+# Artefatos locais da Play Console
+store-assets/
+scripts/
