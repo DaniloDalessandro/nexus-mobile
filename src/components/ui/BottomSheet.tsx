@@ -1,8 +1,4 @@
-import {
-  BottomSheetModal,
-  BottomSheetModalProvider,
-  BottomSheetView,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetModalProvider, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useCallback, forwardRef } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { X } from 'lucide-react-native';
@@ -47,7 +43,12 @@ export const BottomSheet = forwardRef<BottomSheetModal, BottomSheetProps>(
           {(title || onClose) && (
             <View className="flex-row items-center justify-between mb-3">
               {title ? (
-                <Text className="text-lg font-semibold text-foreground flex-1 mr-2" numberOfLines={2}>{title}</Text>
+                <Text
+                  className="text-lg font-semibold text-foreground flex-1 mr-2"
+                  numberOfLines={2}
+                >
+                  {title}
+                </Text>
               ) : (
                 <View className="flex-1" />
               )}

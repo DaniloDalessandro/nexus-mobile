@@ -17,7 +17,14 @@ interface SelectProps {
   error?: string;
 }
 
-export function Select({ label, options, value, onChange, placeholder = 'Selecione', error }: SelectProps) {
+export function Select({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder = 'Selecione',
+  error,
+}: SelectProps) {
   const { colors } = useColorScheme();
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
@@ -58,9 +65,7 @@ export function Select({ label, options, value, onChange, placeholder = 'Selecio
         <ChevronDown size={18} color={colors.mutedForeground} />
       </Pressable>
 
-      {error && (
-        <Text style={{ fontSize: 12, color: colors.destructive }}>{error}</Text>
-      )}
+      {error && <Text style={{ fontSize: 12, color: colors.destructive }}>{error}</Text>}
 
       <Modal
         visible={open}
@@ -91,7 +96,9 @@ export function Select({ label, options, value, onChange, placeholder = 'Selecio
           >
             {/* Drag handle */}
             <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 2 }}>
-              <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+              <View
+                style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border }}
+              />
             </View>
 
             {/* Header */}
@@ -122,7 +129,10 @@ export function Select({ label, options, value, onChange, placeholder = 'Selecio
               keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => (
                 <TouchableOpacity
-                  onPress={() => { onChange(item.value); setOpen(false); }}
+                  onPress={() => {
+                    onChange(item.value);
+                    setOpen(false);
+                  }}
                   activeOpacity={0.7}
                   style={{
                     flexDirection: 'row',

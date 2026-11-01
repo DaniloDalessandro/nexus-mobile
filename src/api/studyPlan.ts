@@ -2,11 +2,13 @@ import { apiRequest, getBaseUrl, getApiHost } from './client';
 import CookieManager from '@react-native-cookies/cookies';
 import { StudyPlan, StudyPlanSummary, JobStatus, AnalyzeEditalStatus } from '@/types/studyPlan';
 
-async function uploadEdital(
-  file: { uri: string; name: string; type: string },
-): Promise<{ job_id: string }> {
+async function uploadEdital(file: {
+  uri: string;
+  name: string;
+  type: string;
+}): Promise<{ job_id: string }> {
   const apiHost = getApiHost();
-  const cookies = await CookieManager.get(apiHost).catch(() => ({} as Record<string, any>));
+  const cookies = await CookieManager.get(apiHost).catch(() => ({}) as Record<string, any>);
   const cookieHeader = Object.entries(cookies)
     .map(([k, v]: [string, any]) => `${k}=${v.value}`)
     .join('; ');
@@ -27,7 +29,9 @@ async function uploadEdital(
 
   const setCookieHeader = response.headers.get('set-cookie');
   if (setCookieHeader) {
-    try { await CookieManager.setFromResponse(apiHost, setCookieHeader); } catch {}
+    try {
+      await CookieManager.setFromResponse(apiHost, setCookieHeader);
+    } catch {}
   }
 
   if (!response.ok) {
@@ -50,8 +54,7 @@ export const StudyPlanAPI = {
       { method: 'PATCH' },
     ),
 
-  analyzeEdital: (file: { uri: string; name: string; type: string }) =>
-    uploadEdital(file),
+  analyzeEdital: (file: { uri: string; name: string; type: string }) => uploadEdital(file),
 
   analyzeStatus: (jobId: string) =>
     apiRequest<AnalyzeEditalStatus>(`/study-plans/analyze/${jobId}/status/`),
