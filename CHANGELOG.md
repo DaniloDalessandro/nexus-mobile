@@ -7,7 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.1.0] - 2026-07-28
+## [Unreleased]
+
+### Added
+
+- **Free-plan banner** above the tab bar, shown once per login (#1).
+- Tests for `notificationStore` actions, `themeStore`, `ErrorBoundary`, `Toast` and `Skeletons`; coverage now above the 60% threshold (#2).
+
+### Fixed
+
+- Components created during render in `QuizCard`, `CreateQuizWithAiSheet` and the Help screen were re-mounted on every render and lost their internal state (#2).
+- `trocar-senha` uses `useWatch` (React Compiler compatible) (#2).
+
+### Infrastructure
+
+- CI green again: ESLint, Prettier, `tsc` and Jest coverage all pass (#2).
+- CI runs once per push and cancels outdated runs; `.gitattributes` enforces LF; unused prototypes and screenshots removed (#3).
+
+## [1.2.0] - 2026-10-27
+
+Android `versionCode` 3.
+
+### Added
+
+- Native Google sign-in (`@react-native-google-signin`).
+
+### Changed
+
+- Home screen and subscription adjustments.
+
+## [1.1.0] - 2026-09-26
+
+Android `versionCode` 2. First build with OTA updates (`runtimeVersion` 1.1.0).
+
+### Added
+
+- **Live Quiz** with WebSocket: create, join, play and ranking.
+- Account deletion flow.
+- Plan selection carousel on sign-up.
+- EAS OTA updates.
+
+### Changed
+
+- Free plan is now permanent (trial period removed).
+- A 403 response opens `/paywall` instead of showing a toast.
+
+The items below were added on 2026-07-28 and shipped in this same build.
 
 ### Added
 
