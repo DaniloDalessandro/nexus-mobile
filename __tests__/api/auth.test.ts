@@ -76,6 +76,7 @@ describe('login', () => {
       { id: fakeMe.id, email: fakeMe.email, username: fakeMe.email },
       fakeMe.profile,
       fakeMe.roles,
+      fakeMe,
     );
   });
 
