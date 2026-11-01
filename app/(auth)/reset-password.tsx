@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,7 +39,7 @@ export default function ResetPasswordScreen() {
       await resetPassword(data.token, data.password, data.password_confirm);
       toastSuccess('Senha redefinida', 'Você já pode fazer login com a nova senha');
       router.replace('/(auth)/login');
-    } catch (err: any) {
+    } catch {
       toastError('Erro', 'Não foi possível redefinir a senha. O link pode ter expirado.');
     }
   };

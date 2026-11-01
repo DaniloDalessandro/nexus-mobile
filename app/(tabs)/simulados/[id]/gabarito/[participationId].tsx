@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Check, X } from 'lucide-react-native';
 import { BackButton } from '@/components/layout/BackButton';
@@ -38,8 +38,12 @@ export default function GabaritoScreen() {
   if (isLoading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0.16, y: 1 }}
+          end={{ x: 0.84, y: 0 }}
+          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
@@ -53,8 +57,12 @@ export default function GabaritoScreen() {
   if (isError) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0.16, y: 1 }}
+          end={{ x: 0.84, y: 0 }}
+          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
@@ -73,14 +81,21 @@ export default function GabaritoScreen() {
   if (!data) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <LinearGradient colors={GRAD_DEEP} start={{ x: 0.16, y: 1 }} end={{ x: 0.84, y: 0 }}
-          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}>
+        <LinearGradient
+          colors={GRAD_DEEP}
+          start={{ x: 0.16, y: 1 }}
+          end={{ x: 0.84, y: 0 }}
+          style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16 }}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>Gabarito</Text>
           </View>
         </LinearGradient>
-        <EmptyState title="Gabarito não disponível" description="Você ainda não finalizou este simulado" />
+        <EmptyState
+          title="Gabarito não disponível"
+          description="Você ainda não finalizou este simulado"
+        />
       </View>
     );
   }
@@ -109,12 +124,32 @@ export default function GabaritoScreen() {
         colors={GRAD_DEEP}
         start={{ x: 0.16, y: 1 }}
         end={{ x: 0.84, y: 0 }}
-        style={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 16, overflow: 'hidden' }}
+        style={{
+          paddingTop: insets.top + 12,
+          paddingHorizontal: 18,
+          paddingBottom: 16,
+          overflow: 'hidden',
+        }}
       >
         {/* Glow */}
-        <View style={{ position: 'absolute', top: -80, right: -50, width: 200, height: 200, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 100 }} pointerEvents="none" />
+        <View
+          style={{
+            position: 'absolute',
+            top: -80,
+            right: -50,
+            width: 200,
+            height: 200,
+            backgroundColor: 'rgba(255,255,255,0.16)',
+            borderRadius: 100,
+          }}
+          pointerEvents="none"
+        />
         {/* Grid texture */}
-        <Svg style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} opacity={0.07} pointerEvents="none">
+        <Svg
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          opacity={0.07}
+          pointerEvents="none"
+        >
           <Defs>
             <Pattern id="grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
               <Line x1="0" y1="0" x2="40" y2="0" stroke="white" strokeWidth="1" />
@@ -128,11 +163,17 @@ export default function GabaritoScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
           <BackButton variant="gradient" fallbackHref={`/simulados/${id}/informacoes`} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: -0.01 }} numberOfLines={1}>
+            <Text
+              style={{ color: '#fff', fontSize: 15, fontWeight: '800', letterSpacing: -0.01 }}
+              numberOfLines={1}
+            >
               Gabarito
             </Text>
             {data.quiz_title && (
-              <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, marginTop: 1 }} numberOfLines={1}>
+              <Text
+                style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, marginTop: 1 }}
+                numberOfLines={1}
+              >
                 {data.quiz_title}
               </Text>
             )}
@@ -141,27 +182,75 @@ export default function GabaritoScreen() {
 
         {/* Stats cards */}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.20)', borderRadius: 12, padding: 8, alignItems: 'center' }}>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(255,255,255,0.14)',
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.20)',
+              borderRadius: 12,
+              padding: 8,
+              alignItems: 'center',
+            }}
+          >
             <Text style={{ fontSize: 16, fontWeight: '900', color: '#fff' }}>{correctCount}</Text>
-            <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>Corretas</Text>
+            <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
+              Corretas
+            </Text>
           </View>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.20)', borderRadius: 12, padding: 8, alignItems: 'center' }}>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(255,255,255,0.14)',
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.20)',
+              borderRadius: 12,
+              padding: 8,
+              alignItems: 'center',
+            }}
+          >
             <Text style={{ fontSize: 16, fontWeight: '900', color: '#fff' }}>{wrongCount}</Text>
-            <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>Erradas</Text>
+            <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
+              Erradas
+            </Text>
           </View>
-          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.20)', borderRadius: 12, padding: 8, alignItems: 'center' }}>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(255,255,255,0.14)',
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.20)',
+              borderRadius: 12,
+              padding: 8,
+              alignItems: 'center',
+            }}
+          >
             <Text style={{ fontSize: 16, fontWeight: '900', color: '#fff' }}>{pct}%</Text>
-            <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>Aproveitamento</Text>
+            <Text style={{ fontSize: 9, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
+              Aproveitamento
+            </Text>
           </View>
         </View>
       </LinearGradient>
 
       {/* Filter tabs */}
-      <View style={{ height: 54, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+      <View
+        style={{
+          height: 54,
+          backgroundColor: colors.card,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.border,
+        }}
+      >
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 6, paddingHorizontal: 18, paddingVertical: 10, alignItems: 'center' }}
+          contentContainerStyle={{
+            gap: 6,
+            paddingHorizontal: 18,
+            paddingVertical: 10,
+            alignItems: 'center',
+          }}
           style={{ flex: 1 }}
         >
           {filters.map((f) => {
@@ -177,13 +266,34 @@ export default function GabaritoScreen() {
                     colors={GRAD_BRAND}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
-                    style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: 'transparent' }}
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 7,
+                      borderRadius: 99,
+                      borderWidth: 1.5,
+                      borderColor: 'transparent',
+                    }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#fff' }}>{f.label}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#fff' }}>
+                      {f.label}
+                    </Text>
                   </LinearGradient>
                 ) : (
-                  <View style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 99, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.card }}>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground }}>{f.label}</Text>
+                  <View
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 7,
+                      borderRadius: 99,
+                      borderWidth: 1.5,
+                      borderColor: colors.border,
+                      backgroundColor: colors.card,
+                    }}
+                  >
+                    <Text
+                      style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground }}
+                    >
+                      {f.label}
+                    </Text>
                   </View>
                 )}
               </Pressable>
@@ -195,7 +305,12 @@ export default function GabaritoScreen() {
       {/* Question list */}
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 28, gap: 10 }}
+        contentContainerStyle={{
+          paddingHorizontal: 18,
+          paddingTop: 14,
+          paddingBottom: 28,
+          gap: 10,
+        }}
         showsVerticalScrollIndicator={false}
       >
         {answers.map((a: GabaritoAnswer, listIdx: number) => {
@@ -209,16 +324,41 @@ export default function GabaritoScreen() {
           return (
             <View
               key={a.question_id}
-              style={{ borderWidth: 1.5, borderColor: cardBorderColor, backgroundColor: cardBg, borderRadius: 14, padding: 12 }}
+              style={{
+                borderWidth: 1.5,
+                borderColor: cardBorderColor,
+                backgroundColor: cardBg,
+                borderRadius: 14,
+                padding: 12,
+              }}
             >
               {/* Header row: number | discipline pill | status text+icon */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <View style={{ width: 24, height: 24, borderRadius: 7, backgroundColor: badgeBg, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <View
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: 7,
+                    backgroundColor: badgeBg,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
                   <Text style={{ fontSize: 11, fontWeight: '800', color: '#fff' }}>{qNum}</Text>
                 </View>
                 {a.discipline_name ? (
                   <Text
-                    style={{ flex: 1, fontSize: 10, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: 'hsla(260, 100%, 65%, 0.10)', color: C_PRIMARY }}
+                    style={{
+                      flex: 1,
+                      fontSize: 10,
+                      fontWeight: '700',
+                      paddingHorizontal: 9,
+                      paddingVertical: 3,
+                      borderRadius: 99,
+                      backgroundColor: 'hsla(260, 100%, 65%, 0.10)',
+                      color: C_PRIMARY,
+                    }}
                     numberOfLines={1}
                   >
                     {a.discipline_name}
@@ -227,10 +367,11 @@ export default function GabaritoScreen() {
                   <View style={{ flex: 1 }} />
                 )}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-                  {isCorrect
-                    ? <Check size={13} color={statusColor} strokeWidth={2.5} />
-                    : <X size={13} color={statusColor} strokeWidth={2.5} />
-                  }
+                  {isCorrect ? (
+                    <Check size={13} color={statusColor} strokeWidth={2.5} />
+                  ) : (
+                    <X size={13} color={statusColor} strokeWidth={2.5} />
+                  )}
                   <Text style={{ fontSize: 11, fontWeight: '800', color: statusColor }}>
                     {isCorrect ? 'Correta' : 'Errada'}
                   </Text>
@@ -238,7 +379,15 @@ export default function GabaritoScreen() {
               </View>
 
               {/* Question text */}
-              <Text style={{ fontSize: 12.5, lineHeight: 18, fontWeight: '500', color: colors.foreground, marginBottom: 10 }}>
+              <Text
+                style={{
+                  fontSize: 12.5,
+                  lineHeight: 18,
+                  fontWeight: '500',
+                  color: colors.foreground,
+                  marginBottom: 10,
+                }}
+              >
                 {a.question_text}
               </Text>
 
@@ -280,16 +429,50 @@ export default function GabaritoScreen() {
                   return (
                     <View
                       key={opt.id}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 9, borderRadius: 9, borderWidth: 1, borderColor: border, backgroundColor: bg }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                        paddingVertical: 7,
+                        paddingHorizontal: 9,
+                        borderRadius: 9,
+                        borderWidth: 1,
+                        borderColor: border,
+                        backgroundColor: bg,
+                      }}
                     >
-                      <View style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, backgroundColor: letterBg, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 10.5, fontWeight: '800', color: letterColor }}>{letter}</Text>
+                      <View
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: 6,
+                          flexShrink: 0,
+                          backgroundColor: letterBg,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Text style={{ fontSize: 10.5, fontWeight: '800', color: letterColor }}>
+                          {letter}
+                        </Text>
                       </View>
-                      <Text style={{ flex: 1, fontSize: 11.5, lineHeight: 15, fontWeight: weight, color: textColor }}>
+                      <Text
+                        style={{
+                          flex: 1,
+                          fontSize: 11.5,
+                          lineHeight: 15,
+                          fontWeight: weight,
+                          color: textColor,
+                        }}
+                      >
                         {opt.text}
                       </Text>
                       {tag && (
-                        <Text style={{ flexShrink: 0, fontSize: 9, fontWeight: '800', color: tagColor }}>{tag}</Text>
+                        <Text
+                          style={{ flexShrink: 0, fontSize: 9, fontWeight: '800', color: tagColor }}
+                        >
+                          {tag}
+                        </Text>
                       )}
                     </View>
                   );

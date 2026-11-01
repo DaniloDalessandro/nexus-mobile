@@ -1,8 +1,6 @@
 // ─── Mocks de módulos nativos e externos ─────────────────────────────────────
 
-jest.mock('react-native-reanimated', () =>
-  require('react-native-reanimated/mock'),
-);
+jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
 jest.mock('expo-linear-gradient', () => ({
   LinearGradient: 'LinearGradient',
@@ -48,13 +46,32 @@ jest.mock('@/hooks/useColorScheme', () => ({
 // Mock react-native-paper com implementações simples
 jest.mock('react-native-paper', () => {
   const React = require('react');
-  const { View, TextInput: RNTextInput, Text, TouchableOpacity, ActivityIndicator: RNActivity } = require('react-native');
+  const {
+    View,
+    TextInput: RNTextInput,
+    Text,
+    TouchableOpacity,
+    ActivityIndicator: RNActivity,
+  } = require('react-native');
 
   const MockTextInput = (props) => {
-    const { label, value, onChangeText, error, right, secureTextEntry,
-            placeholder, keyboardType, autoCapitalize, returnKeyType,
-            editable, maxLength, multiline, numberOfLines } = props;
-    return React.createElement(View, { testID: 'paper-text-input' },
+    const {
+      value,
+      onChangeText,
+      right,
+      secureTextEntry,
+      placeholder,
+      keyboardType,
+      autoCapitalize,
+      returnKeyType,
+      editable,
+      maxLength,
+      multiline,
+      numberOfLines,
+    } = props;
+    return React.createElement(
+      View,
+      { testID: 'paper-text-input' },
       React.createElement(RNTextInput, {
         value,
         onChangeText,
@@ -72,9 +89,11 @@ jest.mock('react-native-paper', () => {
     );
   };
 
-  MockTextInput.Icon = (props) => {
+  MockTextInput.Icon = function MockTextInputIcon(props) {
     const { icon, onPress } = props;
-    return React.createElement(TouchableOpacity, { onPress, testID: 'icon-' + icon },
+    return React.createElement(
+      TouchableOpacity,
+      { onPress, testID: 'icon-' + icon },
       React.createElement(Text, null, icon),
     );
   };
@@ -83,7 +102,12 @@ jest.mock('react-native-paper', () => {
     const { children, onPress, disabled, accessibilityLabel } = props;
     return React.createElement(
       TouchableOpacity,
-      { onPress: disabled ? undefined : onPress, disabled, testID: 'paper-button', accessibilityLabel },
+      {
+        onPress: disabled ? undefined : onPress,
+        disabled,
+        testID: 'paper-button',
+        accessibilityLabel,
+      },
       React.createElement(Text, null, typeof children === 'string' ? children : null),
     );
   };
