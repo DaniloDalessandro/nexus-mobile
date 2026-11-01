@@ -8,6 +8,20 @@ jest.mock('expo-linear-gradient', () => ({
   LinearGradient: 'LinearGradient',
 }));
 
+// SecureStore em memória (usado pelo aviso do plano gratuito via authStore)
+jest.mock('expo-secure-store', () => {
+  const store = new Map();
+  return {
+    getItemAsync: jest.fn(async (k) => (store.has(k) ? store.get(k) : null)),
+    setItemAsync: jest.fn(async (k, v) => {
+      store.set(k, v);
+    }),
+    deleteItemAsync: jest.fn(async (k) => {
+      store.delete(k);
+    }),
+  };
+});
+
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
   Link: 'Link',
