@@ -6,7 +6,7 @@ import { fakeNotifications, fakeMe, fakeQuizzes } from '@/mocks/fixtures';
 
 // Mock fetch globalmente
 const mockFetch = jest.fn();
-global.fetch = mockFetch;
+globalThis.fetch = mockFetch;
 
 function mockResponse(data: unknown, status = 200) {
   const body = JSON.stringify(data);

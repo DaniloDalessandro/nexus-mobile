@@ -6,7 +6,7 @@
  */
 
 const mockFetch = jest.fn();
-global.fetch = mockFetch;
+globalThis.fetch = mockFetch;
 
 jest.mock('@react-native-cookies/cookies', () => ({
   get: jest.fn().mockResolvedValue({}),

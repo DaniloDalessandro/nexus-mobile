@@ -5,7 +5,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BackButton } from '@/components/layout/BackButton';
 import React from 'react';
 
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
 
 interface HeaderProps {
   title: string;
@@ -16,15 +21,34 @@ interface HeaderProps {
   fallbackHref?: string;
 }
 
-export function Header({ title, showBack = true, rightAction, transparent, fallbackHref = '/(tabs)' }: HeaderProps) {
+export function Header({
+  title,
+  showBack = true,
+  rightAction,
+  transparent,
+  fallbackHref = '/(tabs)',
+}: HeaderProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useColorScheme();
 
   if (transparent) {
     return (
-      <View style={{ backgroundColor: 'transparent', paddingTop: insets.top + 12, paddingBottom: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View
+        style={{
+          backgroundColor: 'transparent',
+          paddingTop: insets.top + 12,
+          paddingBottom: 14,
+          paddingHorizontal: 18,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
         {showBack && <BackButton variant="light" fallbackHref={fallbackHref} />}
-        <Text style={{ flex: 1, fontSize: 17, fontWeight: '700', color: colors.foreground }} numberOfLines={1}>
+        <Text
+          style={{ flex: 1, fontSize: 17, fontWeight: '700', color: colors.foreground }}
+          numberOfLines={1}
+        >
           {title}
         </Text>
         {rightAction}
@@ -47,7 +71,10 @@ export function Header({ title, showBack = true, rightAction, transparent, fallb
       }}
     >
       {showBack && <BackButton variant="gradient" fallbackHref={fallbackHref} />}
-      <Text style={{ flex: 1, fontSize: 18, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }} numberOfLines={1}>
+      <Text
+        style={{ flex: 1, fontSize: 18, fontWeight: '800', color: '#fff', letterSpacing: -0.2 }}
+        numberOfLines={1}
+      >
         {title}
       </Text>
       {rightAction}

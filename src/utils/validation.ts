@@ -2,8 +2,7 @@ import { z } from 'zod';
 
 export const emailSchema = z.string().email('E-mail inválido');
 export const passwordSchema = z.string().min(8, 'Mínimo 8 caracteres');
-export const requiredString = (label: string) =>
-  z.string().min(1, `${label} obrigatório`);
+export const requiredString = (label: string) => z.string().min(1, `${label} obrigatório`);
 
 export const loginSchema = z.object({
   email: emailSchema,

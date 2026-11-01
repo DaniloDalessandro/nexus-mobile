@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { TextInput, Text, View } from 'react-native';
 import { cn } from '@/utils/cn';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import React from 'react';
 
 interface InputProps extends React.ComponentProps<typeof TextInput> {
   label?: string;
@@ -10,7 +9,15 @@ interface InputProps extends React.ComponentProps<typeof TextInput> {
   className?: string;
 }
 
-export function Input({ label, error, className, onFocus, onBlur, editable, ...props }: InputProps) {
+export function Input({
+  label,
+  error,
+  className,
+  onFocus,
+  onBlur,
+  editable,
+  ...props
+}: InputProps) {
   const { colors } = useColorScheme();
   const [focused, setFocused] = useState(false);
   const isDisabled = editable === false;
@@ -26,8 +33,14 @@ export function Input({ label, error, className, onFocus, onBlur, editable, ...p
         )}
         style={!error && focused ? { borderColor: colors.primary } : undefined}
         placeholderTextColor={colors.mutedForeground}
-        onFocus={(e) => { setFocused(true); onFocus?.(e); }}
-        onBlur={(e) => { setFocused(false); onBlur?.(e); }}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         editable={editable}
         {...props}
       />

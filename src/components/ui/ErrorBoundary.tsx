@@ -64,7 +64,10 @@ function ErrorFallback({
   const { colors } = useColorScheme();
   return (
     <View className="flex-1 items-center justify-center px-8 gap-5 bg-background">
-      <View className="w-20 h-20 rounded-full items-center justify-center" style={{ backgroundColor: `${colors.destructive}15` }}>
+      <View
+        className="w-20 h-20 rounded-full items-center justify-center"
+        style={{ backgroundColor: `${colors.destructive}15` }}
+      >
         <AlertTriangle size={36} color={colors.destructive} />
       </View>
       <View className="gap-2 items-center">

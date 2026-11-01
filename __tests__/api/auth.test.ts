@@ -4,7 +4,7 @@
  */
 
 const mockFetch = jest.fn();
-global.fetch = mockFetch;
+globalThis.fetch = mockFetch;
 
 const mockSetAuth = jest.fn();
 const mockClearAuth = jest.fn();
@@ -76,6 +76,7 @@ describe('login', () => {
       { id: fakeMe.id, email: fakeMe.email, username: fakeMe.email },
       fakeMe.profile,
       fakeMe.roles,
+      fakeMe,
     );
   });
 

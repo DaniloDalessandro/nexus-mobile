@@ -6,6 +6,5 @@ export const NotificationsAPI = {
   markRead: (id: string) =>
     apiRequest<void>(`/simulados/notifications/${id}/read/`, { method: 'POST' }),
   markAllRead: () => apiRequest<void>('/simulados/notifications/read-all/', { method: 'POST' }),
-  delete: (id: string) =>
-    apiRequest<void>(`/simulados/notifications/${id}/`, { method: 'DELETE' }),
+  delete: (id: string) => apiRequest<void>(`/simulados/notifications/${id}/`, { method: 'DELETE' }),
 };
