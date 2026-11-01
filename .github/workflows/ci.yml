@@ -1,10 +1,17 @@
 name: CI
 
 on:
+  # Branches de trabalho são validadas pelo pull_request; push só nas branches principais.
+  # (Antes cada push em branch com PR aberto rodava o CI duas vezes.)
   push:
-    branches: [main, develop, 'feature/**', 'fix/**', 'chore/**']
+    branches: [main, develop]
   pull_request:
     branches: [main, develop]
+
+# Um push novo cancela o run anterior da mesma branch/PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
