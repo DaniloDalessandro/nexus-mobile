@@ -1,0 +1,21 @@
+# Fim de linha LF em todo o projeto, inclusive no Windows.
+# Sem isto o Git converte para CRLF na máquina local e o Prettier local
+# acusa "Code style issues" que o CI (Linux, LF) não vê.
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.keystore binary
+*.jks binary
