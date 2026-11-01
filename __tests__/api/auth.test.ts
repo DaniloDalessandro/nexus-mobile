@@ -4,7 +4,7 @@
  */
 
 const mockFetch = jest.fn();
-global.fetch = mockFetch;
+globalThis.fetch = mockFetch;
 
 const mockSetAuth = jest.fn();
 const mockClearAuth = jest.fn();
