@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Snackbar } from 'react-native-paper';
-import { useColorScheme } from '@/hooks/useColorScheme';
 
 type SnackbarType = 'success' | 'error' | 'info' | 'warning';
 

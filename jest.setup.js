@@ -2,10 +2,6 @@
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
-jest.mock('expo-linear-gradient', () => ({
-  LinearGradient: 'LinearGradient',
-}));
-
 // SecureStore em memória (usado pelo aviso do plano gratuito via authStore)
 jest.mock('expo-secure-store', () => {
   const store = new Map();
@@ -19,6 +15,10 @@ jest.mock('expo-secure-store', () => {
     }),
   };
 });
+
+jest.mock('expo-linear-gradient', () => ({
+  LinearGradient: 'LinearGradient',
+}));
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
@@ -70,10 +70,8 @@ jest.mock('react-native-paper', () => {
 
   const MockTextInput = (props) => {
     const {
-      label,
       value,
       onChangeText,
-      error,
       right,
       secureTextEntry,
       placeholder,
@@ -105,7 +103,7 @@ jest.mock('react-native-paper', () => {
     );
   };
 
-  MockTextInput.Icon = (props) => {
+  MockTextInput.Icon = function MockTextInputIcon(props) {
     const { icon, onPress } = props;
     return React.createElement(
       TouchableOpacity,

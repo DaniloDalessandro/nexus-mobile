@@ -24,10 +24,10 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       const data = await apiRequest<NotificationsResponse | AppNotification[]>(
         '/simulados/notifications/',
       );
-      const notifs = Array.isArray(data) ? data : data.notifications ?? [];
+      const notifs = Array.isArray(data) ? data : (data.notifications ?? []);
       const unreadCount = Array.isArray(data)
         ? notifs.filter((n) => !n.is_read).length
-        : (data as NotificationsResponse).unread_count ?? notifs.filter((n) => !n.is_read).length;
+        : ((data as NotificationsResponse).unread_count ?? notifs.filter((n) => !n.is_read).length);
       set({
         notifications: notifs,
         unreadCount,

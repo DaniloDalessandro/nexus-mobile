@@ -31,7 +31,7 @@ export function Button({
   accessibilityLabel,
   style,
 }: ButtonProps) {
-  const { colors, isDark } = useColorScheme();
+  const { colors } = useColorScheme();
   const isDisabled = disabled || loading;
 
   const baseStyles = 'flex-row items-center justify-center rounded-lg';
@@ -67,9 +67,7 @@ export function Button({
         className,
       )}
     >
-      {loading && (
-        <ActivityIndicator size="small" color={indicatorColor} className="mr-2" />
-      )}
+      {loading && <ActivityIndicator size="small" color={indicatorColor} className="mr-2" />}
       {typeof children === 'string' ? (
         <Text
           className={cn(

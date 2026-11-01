@@ -88,9 +88,12 @@ export default function ConfiguracoesScreen() {
           >
             <View
               style={{
-                width: 40, height: 40, borderRadius: 20,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
                 backgroundColor: colors.muted,
-                alignItems: 'center', justifyContent: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <User size={20} color={colors.mutedForeground} />
@@ -120,9 +123,12 @@ export default function ConfiguracoesScreen() {
           >
             <View
               style={{
-                width: 40, height: 40, borderRadius: 20,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
                 backgroundColor: colors.muted,
-                alignItems: 'center', justifyContent: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <Bell size={20} color={colors.mutedForeground} />
@@ -158,9 +164,12 @@ export default function ConfiguracoesScreen() {
           >
             <View
               style={{
-                width: 40, height: 40, borderRadius: 20,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
                 backgroundColor: colors.muted,
-                alignItems: 'center', justifyContent: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <Shield size={20} color={colors.mutedForeground} />

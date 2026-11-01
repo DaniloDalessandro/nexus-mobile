@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { Lock } from 'lucide-react-native';
 import { Header } from '@/components/layout/Header';
 import { goBackSafe } from '@/components/layout/BackButton';
@@ -18,11 +18,15 @@ interface FormValues {
 export default function TrocarSenhaScreen() {
   const { colors } = useColorScheme();
 
-  const { control, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm<FormValues>({
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
     defaultValues: { old_password: '', new_password: '', confirm_password: '' },
   });
 
-  const newPassword = watch('new_password');
+  const newPassword = useWatch({ control, name: 'new_password' });
 
   const onSubmit = async (data: FormValues) => {
     try {

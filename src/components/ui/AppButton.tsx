@@ -54,28 +54,29 @@ export function AppButton({
       disabled={isDisabled}
       icon={loading ? undefined : icon}
       accessibilityLabel={accessibilityLabel}
-      style={[
-        styles.base,
-        { height, borderRadius: 12 },
-        fullWidth && styles.fullWidth,
-        style,
-      ]}
+      style={[styles.base, { height, borderRadius: 12 }, fullWidth && styles.fullWidth, style]}
       contentStyle={{ height, flexDirection: 'row', alignItems: 'center' }}
       labelStyle={{ fontSize, fontWeight: '700', letterSpacing: 0.1 }}
       buttonColor={
-        variant === 'primary' ? colors.primary :
-        variant === 'destructive' ? colors.destructive :
-        undefined
+        variant === 'primary'
+          ? colors.primary
+          : variant === 'destructive'
+            ? colors.destructive
+            : undefined
       }
       textColor={
         variant === 'primary' || variant === 'destructive'
           ? '#ffffff'
           : variant === 'ghost' || variant === 'outline'
-          ? colors.primary
-          : undefined
+            ? colors.primary
+            : undefined
       }
     >
-      {loading ? <ActivityIndicator size={16} color={variant === 'primary' ? '#fff' : colors.primary} /> : children}
+      {loading ? (
+        <ActivityIndicator size={16} color={variant === 'primary' ? '#fff' : colors.primary} />
+      ) : (
+        children
+      )}
     </PaperButton>
   );
 }

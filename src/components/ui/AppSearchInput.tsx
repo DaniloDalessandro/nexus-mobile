@@ -26,7 +26,10 @@ export function AppSearchInput({
       onChangeText={onChangeText}
       placeholder={placeholder}
       autoFocus={autoFocus}
-      onClearIconPress={() => { onChangeText(''); onClear?.(); }}
+      onClearIconPress={() => {
+        onChangeText('');
+        onClear?.();
+      }}
       style={[styles.searchbar, { backgroundColor: colors.muted }]}
       inputStyle={{ color: colors.foreground, fontSize: 15 }}
       iconColor={colors.mutedForeground}

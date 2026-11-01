@@ -1,5 +1,10 @@
 import { Pressable } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  Easing,
+} from 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { cn } from '@/utils/cn';
 import React, { useEffect } from 'react';

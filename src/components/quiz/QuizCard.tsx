@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import {
-  MoreVertical, Play, Globe, Lock,
-  BookOpen, BookmarkCheck,
-} from 'lucide-react-native';
+import { MoreVertical, Play, Globe, Lock, BookOpen, BookmarkCheck } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { formatDate } from '@/utils/date';
@@ -15,7 +12,7 @@ function isQuizActive(quiz: MyQuiz) {
   if (!quiz.is_active) return false;
   const now = Date.now();
   const s = quiz.start_date ? new Date(quiz.start_date).getTime() : null;
-  const e = quiz.end_date   ? new Date(quiz.end_date).getTime()   : null;
+  const e = quiz.end_date ? new Date(quiz.end_date).getTime() : null;
   if (s && now < s) return false;
   if (e && now > e) return false;
   return true;
@@ -38,59 +35,93 @@ interface QuizCardProps {
 
 type Tab = 'info' | 'regras' | 'disciplinas';
 
-export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: QuizCardProps) {
-  const { colors, isDark } = useColorScheme();
-  const [tab, setTab] = useState<Tab>('info');
-
-  const active    = isQuizActive(quiz);
-  const published = quiz.status === 'published';
-  const isOwner   = quiz.origin === 'mine';
-  const pct       = quiz.my_last_participation?.percentage ?? null;
-  const title     = cleanTitle(quiz.title);
-
-  // Accent bar
-  const accentColors: [string, string] =
-    active && published ? ['#4338ca', '#a855f7'] :
-    quiz.status === 'draft' ? ['#f59e0b', '#fbbf24'] :
-    [colors.border, colors.border];
-
-  // Score color
-  const scoreColor =
-    pct === null        ? null :
-    pct >= 70           ? '#16a34a' :
-    pct >= 50           ? '#ca8a04' :
-                          '#dc2626';
-
-  // Pill helper
-  const Pill = ({
-    bg, border, textColor, label, Icon,
-  }: {
-    bg: string; border: string; textColor: string; label: string; Icon?: React.ElementType;
-  }) => (
-    <View style={{
-      flexDirection: 'row', alignItems: 'center', gap: 3,
-      paddingHorizontal: 8, paddingVertical: 3,
-      borderRadius: 99, backgroundColor: bg, borderWidth: 1, borderColor: border,
-    }}>
+// Pill helper
+function Pill({
+  bg,
+  border,
+  textColor,
+  label,
+  Icon,
+}: {
+  bg: string;
+  border: string;
+  textColor: string;
+  label: string;
+  Icon?: React.ElementType;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 3,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 99,
+        backgroundColor: bg,
+        borderWidth: 1,
+        borderColor: border,
+      }}
+    >
       {Icon && <Icon size={10} color={textColor} />}
       <Text style={{ fontSize: 10, fontWeight: '700', color: textColor }}>{label}</Text>
     </View>
   );
+}
 
-  // Stat cell
-  const Stat = ({ label, value }: { label: string; value: string | React.ReactNode }) => (
+// Stat cell
+function Stat({
+  label,
+  value,
+  colors,
+}: {
+  label: string;
+  value: string | React.ReactNode;
+  colors: { mutedForeground: string; foreground: string };
+}) {
+  return (
     <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
-      <Text style={{
-        fontSize: 9, fontWeight: '600', color: colors.mutedForeground,
-        textTransform: 'uppercase', letterSpacing: 0.6,
-      }}>
+      <Text
+        style={{
+          fontSize: 9,
+          fontWeight: '600',
+          color: colors.mutedForeground,
+          textTransform: 'uppercase',
+          letterSpacing: 0.6,
+        }}
+      >
         {label}
       </Text>
-      {typeof value === 'string'
-        ? <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>{value}</Text>
-        : value}
+      {typeof value === 'string' ? (
+        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.foreground }}>{value}</Text>
+      ) : (
+        value
+      )}
     </View>
   );
+}
+
+export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: QuizCardProps) {
+  const { colors, isDark } = useColorScheme();
+  const [tab, setTab] = useState<Tab>('info');
+
+  const active = isQuizActive(quiz);
+  const published = quiz.status === 'published';
+  const isOwner = quiz.origin === 'mine';
+  const pct = quiz.my_last_participation?.percentage ?? null;
+  const title = cleanTitle(quiz.title);
+
+  // Accent bar
+  const accentColors: [string, string] =
+    active && published
+      ? ['#4338ca', '#a855f7']
+      : quiz.status === 'draft'
+        ? ['#f59e0b', '#fbbf24']
+        : [colors.border, colors.border];
+
+  // Score color
+  const scoreColor =
+    pct === null ? null : pct >= 70 ? '#16a34a' : pct >= 50 ? '#ca8a04' : '#dc2626';
 
   // Tab label
   const disciplines = quiz.disciplines ?? [];
@@ -106,25 +137,28 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
     : quiz.end_date
       ? formatDate(quiz.end_date)
       : '—';
-  const terminoColor = !quiz.is_indeterminate && !active && published
-    ? '#dc2626'
-    : quiz.is_indeterminate
-      ? '#2563eb'
-      : colors.foreground;
+  const terminoColor =
+    !quiz.is_indeterminate && !active && published
+      ? '#dc2626'
+      : quiz.is_indeterminate
+        ? '#2563eb'
+        : colors.foreground;
 
   return (
-    <View style={{
-      borderRadius: 16,
-      backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: 'hidden',
-      elevation: 2,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.07,
-      shadowRadius: 8,
-    }}>
+    <View
+      style={{
+        borderRadius: 16,
+        backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
+        overflow: 'hidden',
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.07,
+        shadowRadius: 8,
+      }}
+    >
       {/* ── Accent bar ── */}
       <LinearGradient
         colors={accentColors}
@@ -134,10 +168,26 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
       />
 
       {/* ── Header: title + cargo | status + menu ── */}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          gap: 8,
+          paddingHorizontal: 14,
+          paddingTop: 12,
+          paddingBottom: 10,
+        }}
+      >
         {/* Title + cargo — tappable for navigation */}
-        <TouchableOpacity onPress={onPress} activeOpacity={0.8} style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.foreground, lineHeight: 18 }} numberOfLines={2}>
+        <TouchableOpacity
+          onPress={onPress}
+          activeOpacity={0.8}
+          style={{ flex: 1, minWidth: 0, gap: 2 }}
+        >
+          <Text
+            style={{ fontSize: 13, fontWeight: '700', color: colors.foreground, lineHeight: 18 }}
+            numberOfLines={2}
+          >
             {title}
           </Text>
           {!!quiz.cargo && (
@@ -148,22 +198,60 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
         </TouchableOpacity>
 
         {/* Status pill + menu */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0, marginTop: -2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            flexShrink: 0,
+            marginTop: -2,
+          }}
+        >
           {quiz.status === 'draft' && (
-            <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: isDark ? 'rgba(245,158,11,0.15)' : '#fef3c7', borderWidth: 1, borderColor: isDark ? 'rgba(245,158,11,0.3)' : '#fde68a' }}>
-              <Text style={{ fontSize: 9, fontWeight: '700', color: isDark ? '#fbbf24' : '#b45309' }}>Rascunho</Text>
+            <View
+              style={{
+                paddingHorizontal: 7,
+                paddingVertical: 3,
+                borderRadius: 99,
+                backgroundColor: isDark ? 'rgba(245,158,11,0.15)' : '#fef3c7',
+                borderWidth: 1,
+                borderColor: isDark ? 'rgba(245,158,11,0.3)' : '#fde68a',
+              }}
+            >
+              <Text
+                style={{ fontSize: 9, fontWeight: '700', color: isDark ? '#fbbf24' : '#b45309' }}
+              >
+                Rascunho
+              </Text>
             </View>
           )}
           {published && !active && (
-            <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ fontSize: 9, fontWeight: '700', color: colors.mutedForeground }}>Encerrado</Text>
+            <View
+              style={{
+                paddingHorizontal: 7,
+                paddingVertical: 3,
+                borderRadius: 99,
+                backgroundColor: colors.muted,
+                borderWidth: 1,
+                borderColor: colors.border,
+              }}
+            >
+              <Text style={{ fontSize: 9, fontWeight: '700', color: colors.mutedForeground }}>
+                Encerrado
+              </Text>
             </View>
           )}
           {onMenuPress && (
             <TouchableOpacity
               onPress={onMenuPress}
               hitSlop={8}
-              style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 8,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
             >
               <MoreVertical size={16} color={colors.mutedForeground} />
             </TouchableOpacity>
@@ -172,12 +260,21 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
       </View>
 
       {/* ── Divider ── */}
-      <View style={{ marginHorizontal: 14, height: 1, backgroundColor: colors.border, opacity: 0.4 }} />
+      <View
+        style={{ marginHorizontal: 14, height: 1, backgroundColor: colors.border, opacity: 0.4 }}
+      />
 
       {/* ── Tabs ── */}
       <View style={{ paddingHorizontal: 14, paddingTop: 10 }}>
         {/* Switcher */}
-        <View style={{ flexDirection: 'row', backgroundColor: colors.muted, borderRadius: 8, padding: 2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            backgroundColor: colors.muted,
+            borderRadius: 8,
+            padding: 2,
+          }}
+        >
           {(['info', 'regras', 'disciplinas'] as Tab[]).map((t) => (
             <TouchableOpacity
               key={t}
@@ -196,7 +293,13 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
                 shadowRadius: 2,
               }}
             >
-              <Text style={{ fontSize: 10, fontWeight: '600', color: tab === t ? colors.foreground : colors.mutedForeground }}>
+              <Text
+                style={{
+                  fontSize: 10,
+                  fontWeight: '600',
+                  color: tab === t ? colors.foreground : colors.mutedForeground,
+                }}
+              >
                 {TAB_LABELS[t]}
               </Text>
             </TouchableOpacity>
@@ -208,12 +311,17 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
           {tab === 'info' && (
             <View style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row' }}>
-                <Stat label="Tipo" value={quiz.nature_name || '—'} />
-                <Stat label="Questões" value={String(quiz.question_count)} />
+                <Stat colors={colors} label="Tipo" value={quiz.nature_name || '—'} />
+                <Stat colors={colors} label="Questões" value={String(quiz.question_count)} />
               </View>
               <View style={{ flexDirection: 'row' }}>
-                <Stat label="Início" value={quiz.start_date ? formatDate(quiz.start_date) : '—'} />
                 <Stat
+                  colors={colors}
+                  label="Início"
+                  value={quiz.start_date ? formatDate(quiz.start_date) : '—'}
+                />
+                <Stat
+                  colors={colors}
                   label="Término"
                   value={
                     <Text style={{ fontSize: 12, fontWeight: '700', color: terminoColor }}>
@@ -227,9 +335,14 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
 
           {tab === 'regras' && (
             <View style={{ flexDirection: 'row' }}>
-              <Stat label="Banca" value={quiz.banca_sigla || '—'} />
-              <Stat label="Pontuação" value={quiz.scoring_mode === 'negative' ? 'Negativa' : 'Padrão'} />
+              <Stat colors={colors} label="Banca" value={quiz.banca_sigla || '—'} />
               <Stat
+                colors={colors}
+                label="Pontuação"
+                value={quiz.scoring_mode === 'negative' ? 'Negativa' : 'Padrão'}
+              />
+              <Stat
+                colors={colors}
                 label="Tentativas"
                 value={
                   quiz.allowed_attempts == null
@@ -240,8 +353,8 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
             </View>
           )}
 
-          {tab === 'disciplinas' && (
-            disciplines.length === 0 ? (
+          {tab === 'disciplinas' &&
+            (disciplines.length === 0 ? (
               <Text style={{ fontSize: 11, color: colors.mutedForeground, textAlign: 'center' }}>
                 Nenhuma disciplina cadastrada
               </Text>
@@ -251,27 +364,42 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
                   <View
                     key={d.discipline_id}
                     style={{
-                      paddingHorizontal: 8, paddingVertical: 3,
-                      borderRadius: 99, backgroundColor: colors.muted,
-                      borderWidth: 1, borderColor: colors.border,
+                      paddingHorizontal: 8,
+                      paddingVertical: 3,
+                      borderRadius: 99,
+                      backgroundColor: colors.muted,
+                      borderWidth: 1,
+                      borderColor: colors.border,
                     }}
                   >
-                    <Text style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}>
+                    <Text
+                      style={{ fontSize: 10, fontWeight: '600', color: colors.mutedForeground }}
+                    >
                       {d.discipline_name}
                     </Text>
                   </View>
                 ))}
               </View>
-            )
-          )}
+            ))}
         </View>
       </View>
 
       {/* ── Divider ── */}
-      <View style={{ marginHorizontal: 14, height: 1, backgroundColor: colors.border, opacity: 0.4 }} />
+      <View
+        style={{ marginHorizontal: 14, height: 1, backgroundColor: colors.border, opacity: 0.4 }}
+      />
 
       {/* ── Origin + Visibility + score badge ── */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingHorizontal: 14, paddingVertical: 9 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 6,
+          paddingHorizontal: 14,
+          paddingVertical: 9,
+        }}
+      >
         {isOwner ? (
           <Pill
             bg={isDark ? 'rgba(22,163,74,0.15)' : '#dcfce7'}
@@ -313,14 +441,30 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
           <View style={{ marginLeft: 'auto' }}>
             <Pill
               bg={
-                pct >= 70 ? (isDark ? 'rgba(22,163,74,0.15)' : '#dcfce7') :
-                pct >= 50 ? (isDark ? 'rgba(202,138,4,0.15)'  : '#fef9c3') :
-                            (isDark ? 'rgba(220,38,38,0.15)'  : '#fee2e2')
+                pct >= 70
+                  ? isDark
+                    ? 'rgba(22,163,74,0.15)'
+                    : '#dcfce7'
+                  : pct >= 50
+                    ? isDark
+                      ? 'rgba(202,138,4,0.15)'
+                      : '#fef9c3'
+                    : isDark
+                      ? 'rgba(220,38,38,0.15)'
+                      : '#fee2e2'
               }
               border={
-                pct >= 70 ? (isDark ? 'rgba(22,163,74,0.3)' : '#86efac') :
-                pct >= 50 ? (isDark ? 'rgba(202,138,4,0.3)'  : '#fde047') :
-                            (isDark ? 'rgba(220,38,38,0.3)'  : '#fca5a5')
+                pct >= 70
+                  ? isDark
+                    ? 'rgba(22,163,74,0.3)'
+                    : '#86efac'
+                  : pct >= 50
+                    ? isDark
+                      ? 'rgba(202,138,4,0.3)'
+                      : '#fde047'
+                    : isDark
+                      ? 'rgba(220,38,38,0.3)'
+                      : '#fca5a5'
               }
               textColor={scoreColor}
               label={`${pct.toFixed(0)}%`}
@@ -342,7 +486,13 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
               colors={active ? GRAD_BRAND : ([colors.muted, colors.muted] as [string, string])}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={{ height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+              style={{
+                height: 38,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+              }}
             >
               <Play
                 size={13}
@@ -350,7 +500,13 @@ export function QuizCard({ quiz, onPress, onParticipate, onMenuPress, action }: 
                 fill={active ? '#fff' : colors.mutedForeground}
                 strokeWidth={0}
               />
-              <Text style={{ fontSize: 13, fontWeight: '700', color: active ? '#fff' : colors.mutedForeground }}>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '700',
+                  color: active ? '#fff' : colors.mutedForeground,
+                }}
+              >
                 {!active ? 'Encerrado' : pct !== null ? 'Continuar' : 'Participar'}
               </Text>
             </LinearGradient>
