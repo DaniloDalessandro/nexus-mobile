@@ -31,6 +31,16 @@ module.exports = defineConfig([
     },
   },
 
+  // Scripts de automação locais (Node/CommonJS): __dirname, Buffer etc.
+  {
+    files: ['scripts/**/*.{js,mjs}'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+
   // Ignorar artefatos de build, caches e pastas não relevantes ao lint
   {
     ignores: [

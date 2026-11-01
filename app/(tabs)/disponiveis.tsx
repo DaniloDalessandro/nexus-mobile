@@ -17,7 +17,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type Filter = 'pending' | 'accepted' | 'declined';
 
 // gradient-brand-deep (header): 160deg purple → pink
-const GRAD_DEEP = ['hsl(252, 72%, 30%)', 'hsl(272, 68%, 40%)', 'hsl(300, 74%, 48%)', 'hsl(322, 82%, 56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252, 72%, 30%)',
+  'hsl(272, 68%, 40%)',
+  'hsl(300, 74%, 48%)',
+  'hsl(322, 82%, 56%)',
+] as const;
 const GRAD_BRAND = ['hsl(258, 90%, 62%)', 'hsl(300, 88%, 60%)', 'hsl(324, 92%, 64%)'] as const;
 const GRAD_RED = ['#dc2626', '#ef4444'] as const;
 
@@ -66,8 +71,8 @@ export default function ConvitesTabScreen() {
     filter === 'pending'
       ? 'Você não tem convites pendentes.'
       : filter === 'accepted'
-      ? 'Nenhum convite aceito ainda.'
-      : 'Nenhum convite recusado.';
+        ? 'Nenhum convite aceito ainda.'
+        : 'Nenhum convite recusado.';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -87,8 +92,11 @@ export default function ConvitesTabScreen() {
         {/* Radial glow */}
         <View
           style={{
-            position: 'absolute', top: -30, right: -60,
-            width: '70%', height: '200%',
+            position: 'absolute',
+            top: -30,
+            right: -60,
+            width: '70%',
+            height: '200%',
             opacity: 0.4,
             backgroundColor: 'hsl(320, 90%, 62%)',
             borderRadius: 999,
@@ -223,7 +231,13 @@ export default function ConvitesTabScreen() {
         />
       ) : filtered.length === 0 ? (
         <ScrollView
-          contentContainerStyle={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 14 }}
+          contentContainerStyle={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            gap: 14,
+          }}
           refreshControl={
             <RefreshControl
               refreshing={isFetching}
@@ -246,8 +260,18 @@ export default function ConvitesTabScreen() {
             <Mail size={40} color={colors.mutedForeground} strokeWidth={1.8} />
           </View>
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground }}>Nenhum convite</Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground, marginTop: 6, lineHeight: 20, textAlign: 'center' }}>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: colors.foreground }}>
+              Nenhum convite
+            </Text>
+            <Text
+              style={{
+                fontSize: 13,
+                color: colors.mutedForeground,
+                marginTop: 6,
+                lineHeight: 20,
+                textAlign: 'center',
+              }}
+            >
               {emptyText}
             </Text>
           </View>
@@ -287,12 +311,17 @@ export default function ConvitesTabScreen() {
                 accessibilityRole="button"
               >
                 <Text
-                  style={{ fontSize: 15, fontWeight: '700', color: colors.foreground, lineHeight: 20 }}
+                  style={{
+                    fontSize: 15,
+                    fontWeight: '700',
+                    color: colors.foreground,
+                    lineHeight: 20,
+                  }}
                 >
                   {item.quiz_title}
                 </Text>
               </Pressable>
-              {(item.quiz_banca_name || item.quiz_cargo) ? (
+              {item.quiz_banca_name || item.quiz_cargo ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
                   {item.quiz_banca_name ? (
                     <View
@@ -303,7 +332,9 @@ export default function ConvitesTabScreen() {
                         paddingVertical: 3,
                       }}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>
+                      <Text
+                        style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}
+                      >
                         {item.quiz_banca_name}
                       </Text>
                     </View>
@@ -317,7 +348,9 @@ export default function ConvitesTabScreen() {
                         paddingVertical: 3,
                       }}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}>
+                      <Text
+                        style={{ fontSize: 11, fontWeight: '600', color: colors.mutedForeground }}
+                      >
                         {item.quiz_cargo}
                       </Text>
                     </View>
@@ -325,7 +358,10 @@ export default function ConvitesTabScreen() {
                 </View>
               ) : null}
               <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-                Convidado por <Text style={{ fontWeight: '600', color: colors.foreground }}>{item.creator_name}</Text>
+                Convidado por{' '}
+                <Text style={{ fontWeight: '600', color: colors.foreground }}>
+                  {item.creator_name}
+                </Text>
               </Text>
               <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
                 {formatRelative(item.created_at)}
@@ -336,7 +372,11 @@ export default function ConvitesTabScreen() {
                   <View style={{ flex: 1 }}>
                     <Pressable
                       onPress={() =>
-                        respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'accept' })
+                        respondMutation.mutate({
+                          quizId: item.quiz_id,
+                          inviteId: item.id,
+                          action: 'accept',
+                        })
                       }
                       accessibilityRole="button"
                       accessibilityLabel="Aceitar convite"
@@ -357,7 +397,9 @@ export default function ConvitesTabScreen() {
                         }}
                       >
                         <Check size={15} color="#fff" strokeWidth={2.4} />
-                        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Aceitar</Text>
+                        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>
+                          Aceitar
+                        </Text>
                       </LinearGradient>
                     </Pressable>
                   </View>
@@ -365,7 +407,11 @@ export default function ConvitesTabScreen() {
                   <View style={{ flex: 1 }}>
                     <Pressable
                       onPress={() =>
-                        respondMutation.mutate({ quizId: item.quiz_id, inviteId: item.id, action: 'decline' })
+                        respondMutation.mutate({
+                          quizId: item.quiz_id,
+                          inviteId: item.id,
+                          action: 'decline',
+                        })
                       }
                       accessibilityRole="button"
                       accessibilityLabel="Recusar convite"
@@ -386,7 +432,9 @@ export default function ConvitesTabScreen() {
                         }}
                       >
                         <X size={15} color="#fff" strokeWidth={2.4} />
-                        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>Recusar</Text>
+                        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>
+                          Recusar
+                        </Text>
                       </LinearGradient>
                     </Pressable>
                   </View>

@@ -1,11 +1,18 @@
-import {
-  View, Text, ScrollView, Pressable,
-} from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  CheckCircle2, Clock, Target, TrendingUp, FileText, Trophy,
-  Sparkles, ChevronRight, Home, XCircle, AlertCircle,
+  CheckCircle2,
+  Clock,
+  Target,
+  TrendingUp,
+  FileText,
+  Trophy,
+  Sparkles,
+  ChevronRight,
+  Home,
+  XCircle,
+  AlertCircle,
 } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +20,12 @@ import { BackButton } from '@/components/layout/BackButton';
 import { useQuery } from '@tanstack/react-query';
 import { SimuladosAPI } from '@/api/simulados';
 
-const GRAD_DEEP = ['hsl(252,72%,30%)', 'hsl(272,68%,40%)', 'hsl(300,74%,48%)', 'hsl(322,82%,56%)'] as const;
+const GRAD_DEEP = [
+  'hsl(252,72%,30%)',
+  'hsl(272,68%,40%)',
+  'hsl(300,74%,48%)',
+  'hsl(322,82%,56%)',
+] as const;
 
 function pctColor(pct: number): string {
   if (pct >= 70) return '#22c55e';
@@ -63,7 +75,15 @@ export default function SimuladoConcluidoScreen() {
     enabled: !!id,
   });
 
-  const actions: { key: ActionKey; label: string; desc: string; icon: React.ElementType; color: string; bg: string; href: string }[] = [
+  const actions: {
+    key: ActionKey;
+    label: string;
+    desc: string;
+    icon: React.ElementType;
+    color: string;
+    bg: string;
+    href: string;
+  }[] = [
     {
       key: 'gabarito',
       label: 'Ver gabarito',
@@ -112,43 +132,76 @@ export default function SimuladoConcluidoScreen() {
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
             <BackButton variant="gradient" fallbackHref="/(tabs)/simulados" onPress={goHome} />
-            <Text style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }} numberOfLines={1}>
+            <Text
+              style={{ fontSize: 18, fontWeight: '800', color: 'white', letterSpacing: -0.2 }}
+              numberOfLines={1}
+            >
               Simulado concluído
             </Text>
           </View>
 
           {/* Hero comemoração */}
           <View style={{ alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 4 }}>
-            <View style={{
-              width: 88, height: 88, borderRadius: 44,
-              backgroundColor: 'rgba(255,255,255,0.18)',
-              borderWidth: 3, borderColor: 'rgba(255,255,255,0.30)',
-              alignItems: 'center', justifyContent: 'center',
-            }}>
+            <View
+              style={{
+                width: 88,
+                height: 88,
+                borderRadius: 44,
+                backgroundColor: 'rgba(255,255,255,0.18)',
+                borderWidth: 3,
+                borderColor: 'rgba(255,255,255,0.30)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <CheckCircle2 size={44} color="#fff" strokeWidth={2.4} />
             </View>
             <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', letterSpacing: -0.3 }}>
               Parabéns!
             </Text>
-            <Text style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)', textAlign: 'center', lineHeight: 20 }}>
+            <Text
+              style={{
+                fontSize: 14,
+                color: 'rgba(255,255,255,0.78)',
+                textAlign: 'center',
+                lineHeight: 20,
+              }}
+            >
               Você concluiu o simulado{quiz?.title ? ` “${quiz.title}”` : ''}.
             </Text>
           </View>
 
           {/* Nota em destaque */}
-          <View style={{
-            marginTop: 18, backgroundColor: 'rgba(0,0,0,0.20)',
-            borderRadius: 18, paddingHorizontal: 20, paddingVertical: 16,
-            alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
-          }}>
-            <Text style={{ fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.72)', letterSpacing: 1 }}>
+          <View
+            style={{
+              marginTop: 18,
+              backgroundColor: 'rgba(0,0,0,0.20)',
+              borderRadius: 18,
+              paddingHorizontal: 20,
+              paddingVertical: 16,
+              alignItems: 'center',
+              gap: 6,
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.12)',
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: '700',
+                color: 'rgba(255,255,255,0.72)',
+                letterSpacing: 1,
+              }}
+            >
               SUA NOTA
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#fff', letterSpacing: -1 }}>
                 {pct.toFixed(0)}
               </Text>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: 'rgba(255,255,255,0.78)' }}>%</Text>
+              <Text style={{ fontSize: 22, fontWeight: '800', color: 'rgba(255,255,255,0.78)' }}>
+                %
+              </Text>
             </View>
             <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
               {correctCount} de {totalQuestions} questões corretas
@@ -157,10 +210,14 @@ export default function SimuladoConcluidoScreen() {
         </LinearGradient>
 
         {/* Stats grid */}
-        <View style={{
-          paddingHorizontal: 16, marginTop: 16,
-          flexDirection: 'row', gap: 10,
-        }}>
+        <View
+          style={{
+            paddingHorizontal: 16,
+            marginTop: 16,
+            flexDirection: 'row',
+            gap: 10,
+          }}
+        >
           <StatCard
             icon={<Target size={18} color={accent} strokeWidth={2.4} />}
             bg={`${accent}18`}
@@ -193,20 +250,57 @@ export default function SimuladoConcluidoScreen() {
 
         {/* Progresso visual */}
         <View style={{ paddingHorizontal: 16, marginTop: 18 }}>
-          <View style={{
-            backgroundColor: colors.card, borderRadius: 14, padding: 14,
-            borderWidth: 1, borderColor: colors.border, gap: 10,
-          }}>
+          <View
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 14,
+              padding: 14,
+              borderWidth: 1,
+              borderColor: colors.border,
+              gap: 10,
+            }}
+          >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <TrendingUp size={15} color={colors.mutedForeground} />
-              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: '700',
+                  color: colors.mutedForeground,
+                  letterSpacing: 0.8,
+                  textTransform: 'uppercase',
+                }}
+              >
                 Distribuição das respostas
               </Text>
             </View>
-            <View style={{ height: 12, borderRadius: 6, overflow: 'hidden', flexDirection: 'row', backgroundColor: colors.muted }}>
-              <View style={{ width: `${totalQuestions ? (correctCount / totalQuestions) * 100 : 0}%`, backgroundColor: accent }} />
-              <View style={{ width: `${totalQuestions ? (wrongCount / totalQuestions) * 100 : 0}%`, backgroundColor: '#ef4444' }} />
-              <View style={{ width: `${totalQuestions ? (unansweredCount / totalQuestions) * 100 : 0}%`, backgroundColor: '#f59e0b' }} />
+            <View
+              style={{
+                height: 12,
+                borderRadius: 6,
+                overflow: 'hidden',
+                flexDirection: 'row',
+                backgroundColor: colors.muted,
+              }}
+            >
+              <View
+                style={{
+                  width: `${totalQuestions ? (correctCount / totalQuestions) * 100 : 0}%`,
+                  backgroundColor: accent,
+                }}
+              />
+              <View
+                style={{
+                  width: `${totalQuestions ? (wrongCount / totalQuestions) * 100 : 0}%`,
+                  backgroundColor: '#ef4444',
+                }}
+              />
+              <View
+                style={{
+                  width: `${totalQuestions ? (unansweredCount / totalQuestions) * 100 : 0}%`,
+                  backgroundColor: '#f59e0b',
+                }}
+              />
             </View>
             <View style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap' }}>
               <Legend color={accent} label={`Acertos (${correctCount})`} />
@@ -218,7 +312,15 @@ export default function SimuladoConcluidoScreen() {
 
         {/* Próximos passos / ações */}
         <View style={{ paddingHorizontal: 16, marginTop: 24, gap: 10 }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.mutedForeground, letterSpacing: 0.8, textTransform: 'uppercase' }}>
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              color: colors.mutedForeground,
+              letterSpacing: 0.8,
+              textTransform: 'uppercase',
+            }}
+          >
             Próximos passos
           </Text>
 
@@ -229,19 +331,31 @@ export default function SimuladoConcluidoScreen() {
                 key={a.key}
                 onPress={() => router.push(a.href as any)}
                 style={({ pressed }) => ({
-                  flexDirection: 'row', alignItems: 'center', gap: 12,
-                  paddingHorizontal: 14, paddingVertical: 14,
-                  borderRadius: 14, borderWidth: 1, borderColor: colors.border,
-                  backgroundColor: colors.card, opacity: pressed ? 0.85 : 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  paddingHorizontal: 14,
+                  paddingVertical: 14,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  backgroundColor: colors.card,
+                  opacity: pressed ? 0.85 : 1,
                 })}
                 accessibilityRole="button"
                 accessibilityLabel={a.label}
               >
-                <View style={{
-                  width: 42, height: 42, borderRadius: 12,
-                  backgroundColor: a.bg, alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
+                <View
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 12,
+                    backgroundColor: a.bg,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
                   <Icon size={20} color={a.color} strokeWidth={2.2} />
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
@@ -265,10 +379,16 @@ export default function SimuladoConcluidoScreen() {
             accessibilityRole="button"
             accessibilityLabel="Ir para o início"
             style={({ pressed }) => ({
-              flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-              paddingVertical: 14, borderRadius: 14,
-              borderWidth: 1, borderColor: colors.border,
-              backgroundColor: colors.muted, opacity: pressed ? 0.8 : 1,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              paddingVertical: 14,
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: colors.border,
+              backgroundColor: colors.muted,
+              opacity: pressed ? 0.8 : 1,
             })}
           >
             <Home size={18} color={colors.foreground} strokeWidth={2.2} />
@@ -283,7 +403,11 @@ export default function SimuladoConcluidoScreen() {
 }
 
 function StatCard({
-  icon, value, label, bg, color,
+  icon,
+  value,
+  label,
+  bg,
+  color,
 }: {
   icon: React.ReactNode;
   value: string;
@@ -292,14 +416,24 @@ function StatCard({
   color: string;
 }) {
   return (
-    <View style={{
-      flex: 1, gap: 6, paddingVertical: 12, paddingHorizontal: 10,
-      borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)',
-      backgroundColor: bg, alignItems: 'center',
-    }}>
+    <View
+      style={{
+        flex: 1,
+        gap: 6,
+        paddingVertical: 12,
+        paddingHorizontal: 10,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(0,0,0,0.05)',
+        backgroundColor: bg,
+        alignItems: 'center',
+      }}
+    >
       {icon}
       <Text style={{ fontSize: 17, fontWeight: '800', color }}>{value}</Text>
-      <Text style={{ fontSize: 11, fontWeight: '600', color, textAlign: 'center', letterSpacing: 0.2 }}>
+      <Text
+        style={{ fontSize: 11, fontWeight: '600', color, textAlign: 'center', letterSpacing: 0.2 }}
+      >
         {label}
       </Text>
     </View>

@@ -4,10 +4,4 @@ export { ParticipationAPI } from './participation';
 export { NotificationsAPI } from './notifications';
 export { CatalogAPI } from './catalog';
 export { ProfileAPI } from './profile';
-export {
-  login,
-  register,
-  forgotPassword,
-  resetPassword,
-  logout,
-} from './auth';
+export { login, register, forgotPassword, resetPassword, logout } from './auth';
