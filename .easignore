@@ -19,8 +19,7 @@ ios/DerivedData/
 __tests__/
 coverage/
 
-# Protótipos e docs
-prototipo/
+# Docs
 *.md
 !README.md
 
