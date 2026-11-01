@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { User, Profile, UserRole, MeResponse } from '@/types/auth';
 import { apiRequest } from '@/api/client';
 import CookieManager from '@react-native-cookies/cookies';
+import { resetFreePlanBannerDismissal } from '@/services/freePlanBanner';
 
 interface AuthStore {
   user: User | null;
@@ -49,7 +50,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
     }
   },
 
-  setAuth: (user, profile, roles, me) =>
+  // Chamado apenas no login (e-mail/senha, cadastro, Google): novo login,
+  // então o aviso do plano gratuito volta a aparecer uma vez.
+  setAuth: (user, profile, roles, me) => {
+    resetFreePlanBannerDismissal();
     set({
       user,
       profile,
@@ -60,12 +64,14 @@ export const useAuthStore = create<AuthStore>((set) => ({
       hasPlatformAccess: me?.has_platform_access ?? true,
       hasActiveSubscription: me?.has_active_subscription ?? false,
       signupPlan: me?.signup_plan ?? null,
-    }),
+    });
+  },
 
   clearAuth: async () => {
     try {
       await CookieManager.clearAll();
     } catch {}
+    await resetFreePlanBannerDismissal();
     set({
       user: null,
       profile: null,
