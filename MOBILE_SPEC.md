@@ -38,17 +38,17 @@ O Quizzical Brain Builder é uma plataforma de simulados para concursos público
 
 ### Funcionalidades Principais
 
-| Feature | Descrição |
-|---------|-----------|
-| Autenticação | Login email/senha + Google OAuth, JWT via cookies HttpOnly |
-| Simulados | CRUD, criação manual, criação com IA, participação, ranking, gabarito |
-| Banco de Perguntas | CRUD de questões com opções, importação via IA (PDF/DOCX) |
-| Meus Simulados | Lista de simulados próprios + incorporados por atalho |
-| Notificações | In-app, convites, alertas de encerramento |
-| Convites | Envio/recebimento de convites por e-mail |
-| Perfil | Dados pessoais, formações, certificações, idiomas |
-| Admin | CRUD de disciplinas, naturezas, tags, bancas, usuários, avisos |
-| Feedback IA | Chat pós-simulado com análise de desempenho |
+| Feature            | Descrição                                                             |
+| ------------------ | --------------------------------------------------------------------- |
+| Autenticação       | Login email/senha + Google OAuth, JWT via cookies HttpOnly            |
+| Simulados          | CRUD, criação manual, criação com IA, participação, ranking, gabarito |
+| Banco de Perguntas | CRUD de questões com opções, importação via IA (PDF/DOCX)             |
+| Meus Simulados     | Lista de simulados próprios + incorporados por atalho                 |
+| Notificações       | In-app, convites, alertas de encerramento                             |
+| Convites           | Envio/recebimento de convites por e-mail                              |
+| Perfil             | Dados pessoais, formações, certificações, idiomas                     |
+| Admin              | CRUD de disciplinas, naturezas, tags, bancas, usuários, avisos        |
+| Feedback IA        | Chat pós-simulado com análise de desempenho                           |
 
 ### URLs do Backend
 
@@ -123,50 +123,50 @@ Importar EXATAMENTE estas cores do design web (variáveis CSS mapeadas para Reac
 // src/constants/colors.ts
 export const Colors = {
   light: {
-    primary:          '#6366f1',   // indigo-500 (cor principal do sistema)
-    primaryForeground:'#ffffff',
-    secondary:        '#f1f5f9',   // slate-100
+    primary: '#6366f1', // indigo-500 (cor principal do sistema)
+    primaryForeground: '#ffffff',
+    secondary: '#f1f5f9', // slate-100
     secondaryForeground: '#0f172a',
-    accent:           '#8b5cf6',   // violet-500
+    accent: '#8b5cf6', // violet-500
     accentForeground: '#ffffff',
-    background:       '#ffffff',
-    foreground:       '#0f172a',   // slate-900
-    card:             '#ffffff',
-    cardForeground:   '#0f172a',
-    border:           '#e2e8f0',   // slate-200
-    input:            '#e2e8f0',
-    muted:            '#f8fafc',   // slate-50
-    mutedForeground:  '#64748b',   // slate-500
-    destructive:      '#ef4444',   // red-500
+    background: '#ffffff',
+    foreground: '#0f172a', // slate-900
+    card: '#ffffff',
+    cardForeground: '#0f172a',
+    border: '#e2e8f0', // slate-200
+    input: '#e2e8f0',
+    muted: '#f8fafc', // slate-50
+    mutedForeground: '#64748b', // slate-500
+    destructive: '#ef4444', // red-500
     destructiveForeground: '#ffffff',
-    success:          '#22c55e',   // green-500
-    warning:          '#f59e0b',   // amber-500
-    correct:          '#22c55e',
-    incorrect:        '#ef4444',
-    ring:             '#6366f1',
+    success: '#22c55e', // green-500
+    warning: '#f59e0b', // amber-500
+    correct: '#22c55e',
+    incorrect: '#ef4444',
+    ring: '#6366f1',
   },
   dark: {
-    primary:          '#818cf8',   // indigo-400
-    primaryForeground:'#1e1b4b',
-    secondary:        '#1e293b',   // slate-800
+    primary: '#818cf8', // indigo-400
+    primaryForeground: '#1e1b4b',
+    secondary: '#1e293b', // slate-800
     secondaryForeground: '#f8fafc',
-    accent:           '#a78bfa',   // violet-400
+    accent: '#a78bfa', // violet-400
     accentForeground: '#1e1b4b',
-    background:       '#0f172a',   // slate-900
-    foreground:       '#f8fafc',
-    card:             '#1e293b',   // slate-800
-    cardForeground:   '#f8fafc',
-    border:           '#334155',   // slate-700
-    input:            '#334155',
-    muted:            '#1e293b',
-    mutedForeground:  '#94a3b8',   // slate-400
-    destructive:      '#f87171',   // red-400
+    background: '#0f172a', // slate-900
+    foreground: '#f8fafc',
+    card: '#1e293b', // slate-800
+    cardForeground: '#f8fafc',
+    border: '#334155', // slate-700
+    input: '#334155',
+    muted: '#1e293b',
+    mutedForeground: '#94a3b8', // slate-400
+    destructive: '#f87171', // red-400
     destructiveForeground: '#1e1b4b',
-    success:          '#4ade80',   // green-400
-    warning:          '#fbbf24',   // amber-400
-    correct:          '#4ade80',
-    incorrect:        '#f87171',
-    ring:             '#818cf8',
+    success: '#4ade80', // green-400
+    warning: '#fbbf24', // amber-400
+    correct: '#4ade80',
+    incorrect: '#f87171',
+    ring: '#818cf8',
   },
 };
 ```
@@ -177,23 +177,23 @@ export const Colors = {
 // src/constants/typography.ts
 export const Typography = {
   fontFamily: {
-    regular:  'System',
-    medium:   'System',
+    regular: 'System',
+    medium: 'System',
     semibold: 'System',
-    bold:     'System',
+    bold: 'System',
   },
   fontSize: {
-    xs:   11,
-    sm:   13,
+    xs: 11,
+    sm: 13,
     base: 15,
-    lg:   17,
-    xl:   19,
+    lg: 17,
+    xl: 19,
     '2xl': 23,
     '3xl': 29,
     '4xl': 36,
   },
   lineHeight: {
-    tight:  1.25,
+    tight: 1.25,
     normal: 1.5,
     relaxed: 1.75,
   },
@@ -206,10 +206,10 @@ export const Typography = {
 // src/constants/theme.ts
 export const Theme = {
   radius: {
-    sm:   6,
-    md:   8,
-    lg:   12,
-    xl:   16,
+    sm: 6,
+    md: 8,
+    lg: 12,
+    xl: 16,
     full: 9999,
   },
   shadow: {
@@ -379,17 +379,12 @@ O backend Django usa cookies HttpOnly (`access_token` + `refresh_token`). O paco
 import CookieManager from '@react-native-cookies/cookies';
 import { Platform } from 'react-native';
 
-const BASE_URL = __DEV__
-  ? 'http://localhost:8001/api'
-  : 'https://SEU_DOMINIO/api';
+const BASE_URL = __DEV__ ? 'http://localhost:8001/api' : 'https://SEU_DOMINIO/api';
 
 // Configurar cookie manager
 CookieManager.setFromResponse(BASE_URL, '');
 
-export async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const cookies = await CookieManager.get(BASE_URL);
   const cookieHeader = Object.entries(cookies)
     .map(([k, v]) => `${k}=${v.value}`)
@@ -399,9 +394,9 @@ export async function apiRequest<T>(
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      'Accept': 'application/json',
+      Accept: 'application/json',
       'X-Requested-With': 'XMLHttpRequest', // marca como AJAX (CSRF bypass em Django)
-      'Cookie': cookieHeader,
+      Cookie: cookieHeader,
       ...options.headers,
     },
     credentials: 'include',
@@ -423,7 +418,10 @@ export async function apiRequest<T>(
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
     super(message);
     this.name = 'ApiError';
   }
@@ -467,7 +465,7 @@ export function useAuth() {
     user,
     profile,
     roles,
-    isAdmin:   roles.includes('admin'),
+    isAdmin: roles.includes('admin'),
     isCreator: roles.includes('creator') || roles.includes('admin'),
     isParticipant: roles.includes('participant'),
   };
@@ -488,15 +486,17 @@ export const SimuladosAPI = {
   list: () => apiRequest('/simulados/'),
   meus: () => apiRequest('/simulados/meus/'),
   disponiveis: (params?: { q?: string; page?: number }) =>
-    apiRequest(`/simulados/?status=published&visibility=public&${new URLSearchParams(params as any)}`),
+    apiRequest(
+      `/simulados/?status=published&visibility=public&${new URLSearchParams(params as any)}`,
+    ),
   detail: (id: string) => apiRequest(`/simulados/${id}/`),
   stats: () => apiRequest('/simulados/stats/'),
-  create: (data: QuizCreatePayload) => apiRequest('/simulados/', { method: 'POST', body: JSON.stringify(data) }),
+  create: (data: QuizCreatePayload) =>
+    apiRequest('/simulados/', { method: 'POST', body: JSON.stringify(data) }),
   update: (id: string, data: Partial<QuizPatchPayload>) =>
     apiRequest(`/simulados/${id}/`, { method: 'PATCH', body: JSON.stringify(data) }),
   delete: (id: string) => apiRequest(`/simulados/${id}/`, { method: 'DELETE' }),
-  incorporate: (id: string) =>
-    apiRequest(`/simulados/${id}/incorporar/`, { method: 'POST' }),
+  incorporate: (id: string) => apiRequest(`/simulados/${id}/incorporar/`, { method: 'POST' }),
   removeIncorporated: (id: string) =>
     apiRequest(`/simulados/${id}/remover-incorporado/`, { method: 'DELETE' }),
   ranking: (id: string) => apiRequest(`/simulados/${id}/ranking/`),
@@ -538,6 +538,7 @@ const queryClient = new QueryClient({
 **Arquivo:** raiz do projeto
 
 **Comandos:**
+
 ```bash
 # Na raiz do repo (um nível acima de /front e /back)
 npx create-expo-app mobile --template expo-template-blank-typescript
@@ -557,6 +558,7 @@ npm install nativewind tailwindcss react-native-reanimated react-native-gesture-
 ```
 
 **Configurar `app.json`:**
+
 ```json
 {
   "expo": {
@@ -600,6 +602,7 @@ npm install nativewind tailwindcss react-native-reanimated react-native-gesture-
 ```
 
 **Configurar `tailwind.config.js`:**
+
 ```javascript
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -624,20 +627,19 @@ module.exports = {
 ```
 
 **Configurar `babel.config.js`:**
+
 ```javascript
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: [
-      ['babel-preset-expo', { jsxImportSource: 'nativewind' }],
-      'nativewind/babel',
-    ],
+    presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
     plugins: ['react-native-reanimated/plugin'],
   };
 };
 ```
 
 **Configurar `tsconfig.json`:**
+
 ```json
 {
   "extends": "expo/tsconfig.base",
@@ -708,11 +710,13 @@ export function useColorScheme() {
 ### Task 1.3 — Componentes UI Primitivos
 
 Criar os seguintes componentes em `src/components/ui/`. Todos devem:
+
 - Aceitar `className` prop (NativeWind)
 - Respeitar o tema atual (light/dark)
 - Seguir a mesma API e aparência dos componentes shadcn/ui do web
 
 **`src/components/ui/Button.tsx`**
+
 ```typescript
 import { Pressable, Text, ActivityIndicator, View } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -775,6 +779,7 @@ export function Button({
 ```
 
 **`src/components/ui/Input.tsx`**
+
 ```typescript
 import { TextInput, Text, View } from 'react-native';
 import { cn } from '@/utils/cn';
@@ -807,6 +812,7 @@ export function Input({ label, error, className, ...props }: InputProps) {
 ```
 
 **`src/components/ui/Card.tsx`**
+
 ```typescript
 import { View } from 'react-native';
 import { cn } from '@/utils/cn';
@@ -821,6 +827,7 @@ export function Card({ children, className }: { children: React.ReactNode; class
 ```
 
 **`src/components/ui/Badge.tsx`**
+
 ```typescript
 import { Text, View } from 'react-native';
 import { cn } from '@/utils/cn';
@@ -857,6 +864,7 @@ export function Badge({ children, variant = 'default', className }: {
 ```
 
 **`src/components/ui/Skeleton.tsx`**
+
 ```typescript
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { useEffect } from 'react';
@@ -873,10 +881,13 @@ export function Skeleton({ className }: { className?: string }) {
 ```
 
 **`src/utils/cn.ts`**
+
 ```typescript
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 ```
 
 ---
@@ -1007,7 +1018,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
   loadMe: async () => {
     try {
-      const data = await apiRequest<{ user: User; profile: Profile; roles: UserRole[] }>('/accounts/me/');
+      const data = await apiRequest<{ user: User; profile: Profile; roles: UserRole[] }>(
+        '/accounts/me/',
+      );
       set({ user: data.user, profile: data.profile, roles: data.roles, isLoading: false });
     } catch {
       set({ user: null, profile: null, roles: [], isLoading: false });
@@ -1159,13 +1172,13 @@ npx expo start
 
 **Erros comuns e soluções:**
 
-| Erro | Solução |
-|------|---------|
-| `Unable to resolve module @react-native-cookies/cookies` | `npx expo install @react-native-cookies/cookies` + rebuild |
-| `Cannot read property 'value' of undefined` em cookie parsing | Verificar se o backend está rodando e respondendo |
-| `nativewind: className is not working` | Verificar `babel.config.js` e `global.css` import no `_layout.tsx` |
-| `Cannot find module '@/*'` | Verificar `tsconfig.json` paths + `babel.config.js` |
-| `Reanimated plugin not found` | `plugins: ['react-native-reanimated/plugin']` deve ser o ÚLTIMO plugin no babel |
+| Erro                                                          | Solução                                                                         |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `Unable to resolve module @react-native-cookies/cookies`      | `npx expo install @react-native-cookies/cookies` + rebuild                      |
+| `Cannot read property 'value' of undefined` em cookie parsing | Verificar se o backend está rodando e respondendo                               |
+| `nativewind: className is not working`                        | Verificar `babel.config.js` e `global.css` import no `_layout.tsx`              |
+| `Cannot find module '@/*'`                                    | Verificar `tsconfig.json` paths + `babel.config.js`                             |
+| `Reanimated plugin not found`                                 | `plugins: ['react-native-reanimated/plugin']` deve ser o ÚLTIMO plugin no babel |
 
 ---
 
@@ -1331,16 +1344,18 @@ export default function LoginScreen() {
 Campos: nome, e-mail, senha, confirmação de senha.
 
 ```typescript
-const schema = z.object({
-  first_name: z.string().min(2, 'Nome muito curto'),
-  last_name:  z.string().min(2, 'Sobrenome muito curto'),
-  email:      z.string().email('E-mail inválido'),
-  password:   z.string().min(8, 'Mínimo 8 caracteres'),
-  confirm:    z.string(),
-}).refine((d) => d.password === d.confirm, {
-  message: 'Senhas não coincidem',
-  path: ['confirm'],
-});
+const schema = z
+  .object({
+    first_name: z.string().min(2, 'Nome muito curto'),
+    last_name: z.string().min(2, 'Sobrenome muito curto'),
+    email: z.string().email('E-mail inválido'),
+    password: z.string().min(8, 'Mínimo 8 caracteres'),
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, {
+    message: 'Senhas não coincidem',
+    path: ['confirm'],
+  });
 
 // POST /accounts/register/
 // Body: { email, password, first_name, last_name }
@@ -1435,12 +1450,12 @@ No `app/_layout.tsx`, ao abrir o app, chamar `loadMe()` que valida os cookies ex
 
 **Erros comuns:**
 
-| Erro | Solução |
-|------|---------|
-| 401 em todas as chamadas após login | Verificar se o CookieManager está configurado com a URL correta do backend |
-| Cookies não persistindo | `@react-native-cookies/cookies` requer build nativo; não funciona em Expo Go puro — usar `npx expo run:android` ou `npx expo run:ios` |
-| CSRF 403 em POST | Verificar que `X-Requested-With: XMLHttpRequest` está no header |
-| Formulário não valida | Verificar `zodResolver` e que o schema está correto |
+| Erro                                | Solução                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 401 em todas as chamadas após login | Verificar se o CookieManager está configurado com a URL correta do backend                                                            |
+| Cookies não persistindo             | `@react-native-cookies/cookies` requer build nativo; não funciona em Expo Go puro — usar `npx expo run:android` ou `npx expo run:ios` |
+| CSRF 403 em POST                    | Verificar que `X-Requested-With: XMLHttpRequest` está no header                                                                       |
+| Formulário não valida               | Verificar `zodResolver` e que o schema está correto                                                                                   |
 
 ---
 
@@ -1455,6 +1470,7 @@ No `app/_layout.tsx`, ao abrir o app, chamar `loadMe()` que valida os cookies ex
 **Arquivo:** `app/(tabs)/index.tsx`
 
 Exibir:
+
 - Saudação personalizada com nome do usuário
 - Cards de KPI: Total de simulados criados, participações, score médio
 - Botão "Criar Simulado" (se creator/admin)
@@ -1463,6 +1479,7 @@ Exibir:
 - Ações rápidas (admin)
 
 **API:**
+
 ```typescript
 // GET /api/simulados/stats/
 // Retorna: { total_quizzes, total_participations, total_questions, avg_score }
@@ -1471,6 +1488,7 @@ Exibir:
 ```
 
 **Layout:**
+
 ```typescript
 <SafeAreaView className="flex-1 bg-background">
   <ScrollView className="flex-1" contentContainerClassName="px-4 py-4 gap-4">
@@ -1585,7 +1603,9 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   unreadCount: 0,
 
   loadNotifications: async () => {
-    const data = await apiRequest<{ results: Notification[]; count: number }>('/simulados/notifications/');
+    const data = await apiRequest<{ results: Notification[]; count: number }>(
+      '/simulados/notifications/',
+    );
     const notifs = data.results ?? (data as any);
     set({
       notifications: notifs,
@@ -1596,7 +1616,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   markRead: async (id) => {
     await apiRequest(`/simulados/notifications/${id}/read/`, { method: 'POST' });
     set((s) => ({
-      notifications: s.notifications.map(n => n.id === id ? { ...n, is_read: true } : n),
+      notifications: s.notifications.map((n) => (n.id === id ? { ...n, is_read: true } : n)),
       unreadCount: Math.max(0, s.unreadCount - 1),
     }));
   },
@@ -1604,7 +1624,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   markAllRead: async () => {
     await apiRequest('/simulados/notifications/read-all/', { method: 'POST' });
     set((s) => ({
-      notifications: s.notifications.map(n => ({ ...n, is_read: true })),
+      notifications: s.notifications.map((n) => ({ ...n, is_read: true })),
       unreadCount: 0,
     }));
   },
@@ -1612,8 +1632,10 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   deleteNotification: async (id) => {
     await apiRequest(`/simulados/notifications/${id}/`, { method: 'DELETE' });
     set((s) => ({
-      notifications: s.notifications.filter(n => n.id !== id),
-      unreadCount: s.notifications.find(n => n.id === id && !n.is_read) ? s.unreadCount - 1 : s.unreadCount,
+      notifications: s.notifications.filter((n) => n.id !== id),
+      unreadCount: s.notifications.find((n) => n.id === id && !n.is_read)
+        ? s.unreadCount - 1
+        : s.unreadCount,
     }));
   },
 }));
@@ -1631,15 +1653,15 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
 
 // Tipos de notificação e ícones correspondentes:
 const typeIcons = {
-  quiz_invite:        { icon: Mail,    color: 'primary' },
-  invite_accepted:    { icon: Check,   color: 'success' },
-  invite_declined:    { icon: X,       color: 'destructive' },
-  quiz_finished:      { icon: Trophy,  color: 'warning' },
-  quiz_status:        { icon: Info,    color: 'primary' },
-  quiz_ending_72h:    { icon: Clock,   color: 'warning' },
-  quiz_ending_24h:    { icon: AlertTriangle, color: 'destructive' },
-  ranking_drop:       { icon: TrendingDown, color: 'destructive' },
-  performance_agent:  { icon: BarChart, color: 'primary' },
+  quiz_invite: { icon: Mail, color: 'primary' },
+  invite_accepted: { icon: Check, color: 'success' },
+  invite_declined: { icon: X, color: 'destructive' },
+  quiz_finished: { icon: Trophy, color: 'warning' },
+  quiz_status: { icon: Info, color: 'primary' },
+  quiz_ending_72h: { icon: Clock, color: 'warning' },
+  quiz_ending_24h: { icon: AlertTriangle, color: 'destructive' },
+  ranking_drop: { icon: TrendingDown, color: 'destructive' },
+  performance_agent: { icon: BarChart, color: 'primary' },
 };
 ```
 
@@ -1906,7 +1928,7 @@ interface ParticipationState {
   questions: QuestionPlay[];
   currentIndex: number;
   answers: Record<string, string>; // questionId → optionId
-  timeRemaining: number | null;    // segundos
+  timeRemaining: number | null; // segundos
   isFinishing: boolean;
 }
 
@@ -1938,6 +1960,7 @@ interface ParticipationState {
 ```
 
 **QuestionPlayCard:**
+
 ```typescript
 // Renderizar questão com:
 // - Numeração "Questão X de Y"
@@ -2209,7 +2232,7 @@ Formulário multi-step (wizard com 4 etapas):
 
 ### Task 7.1 — Criar Simulado com IA (Dialog/Sheet)
 
-**Arquivo:** `src/components/quiz/CreateQuizWithAiSheet.tsx`
+**Arquivo:** `app/criar-ia.tsx` (tela cheia; substituiu o antigo `CreateQuizWithAiSheet`, removido em 11/2026)
 
 ```typescript
 // Fluxo completo (idêntico ao web):
@@ -2249,7 +2272,7 @@ Formulário multi-step (wizard com 4 etapas):
 async function connectSSE(jobId: string, onEvent: (data: any) => void) {
   const response = await fetch(`${API_BASE}/simulados/ai/simulado/${jobId}/stream/`, {
     credentials: 'include',
-    headers: { 'Accept': 'text/event-stream', 'Cache-Control': 'no-cache' },
+    headers: { Accept: 'text/event-stream', 'Cache-Control': 'no-cache' },
   });
   const reader = response.body!.getReader();
   const decoder = new TextDecoder();
@@ -2297,11 +2320,13 @@ async function uploadEditalWithData(
     formData.append(key, value);
   }
   const cookies = await CookieManager.get(BASE_URL);
-  const cookieHeader = Object.entries(cookies).map(([k, v]) => `${k}=${v.value}`).join('; ');
+  const cookieHeader = Object.entries(cookies)
+    .map(([k, v]) => `${k}=${v.value}`)
+    .join('; ');
   return fetch(`${BASE_URL}/simulados/ai/simulado/gerar/`, {
     method: 'POST',
     headers: {
-      'Cookie': cookieHeader,
+      Cookie: cookieHeader,
       'X-Requested-With': 'XMLHttpRequest',
       // NÃO definir Content-Type — o fetch define automaticamente com boundary
     },
@@ -2325,12 +2350,12 @@ async function uploadEditalWithData(
 // - Cancelar (fecha o SSE, mas o job continua no servidor)
 
 const phaseIcons = {
-  starting:   { icon: Zap,      label: 'Iniciando análise' },
-  reading:    { icon: FileText, label: 'Lendo edital' },
-  searching:  { icon: Search,   label: 'Buscando questões' },
-  generating: { icon: Brain,    label: 'Gerando questões' },
-  assembling: { icon: Package,  label: 'Montando simulado' },
-  done:       { icon: Check,    label: 'Concluído!' },
+  starting: { icon: Zap, label: 'Iniciando análise' },
+  reading: { icon: FileText, label: 'Lendo edital' },
+  searching: { icon: Search, label: 'Buscando questões' },
+  generating: { icon: Brain, label: 'Gerando questões' },
+  assembling: { icon: Package, label: 'Montando simulado' },
+  done: { icon: Check, label: 'Concluído!' },
 };
 ```
 
@@ -2795,115 +2820,115 @@ npx expo build:android
 
 ### Accounts
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| POST | `/accounts/login/` | Não | Login com email/senha |
-| POST | `/accounts/register/` | Não | Registro |
-| POST | `/accounts/logout/` | Sim | Logout (limpa cookies) |
-| GET | `/accounts/me/` | Sim | Usuário + perfil + roles |
-| PATCH | `/accounts/profile/` | Sim | Atualizar perfil |
-| POST | `/accounts/forgot-password/` | Não | Solicitar reset |
-| POST | `/accounts/reset-password/` | Não | Confirmar reset com token |
-| GET/POST | `/accounts/me/academic/` | Sim | Formações |
-| PATCH/DELETE | `/accounts/me/academic/{id}/` | Sim | Editar/Excluir formação |
-| GET/POST | `/accounts/me/certifications/` | Sim | Certificações |
-| PATCH/DELETE | `/accounts/me/certifications/{id}/` | Sim | Editar/Excluir cert. |
-| GET/POST | `/accounts/me/languages/` | Sim | Idiomas |
-| PATCH/DELETE | `/accounts/me/languages/{id}/` | Sim | Editar/Excluir idioma |
-| GET/PATCH | `/accounts/me/professional-profile/` | Sim | Perfil profissional |
-| GET | `/accounts/users/` | Admin | Lista usuários |
-| PATCH | `/accounts/users/{id}/` | Admin | Editar usuário |
+| Método       | Endpoint                             | Auth  | Descrição                 |
+| ------------ | ------------------------------------ | ----- | ------------------------- |
+| POST         | `/accounts/login/`                   | Não   | Login com email/senha     |
+| POST         | `/accounts/register/`                | Não   | Registro                  |
+| POST         | `/accounts/logout/`                  | Sim   | Logout (limpa cookies)    |
+| GET          | `/accounts/me/`                      | Sim   | Usuário + perfil + roles  |
+| PATCH        | `/accounts/profile/`                 | Sim   | Atualizar perfil          |
+| POST         | `/accounts/forgot-password/`         | Não   | Solicitar reset           |
+| POST         | `/accounts/reset-password/`          | Não   | Confirmar reset com token |
+| GET/POST     | `/accounts/me/academic/`             | Sim   | Formações                 |
+| PATCH/DELETE | `/accounts/me/academic/{id}/`        | Sim   | Editar/Excluir formação   |
+| GET/POST     | `/accounts/me/certifications/`       | Sim   | Certificações             |
+| PATCH/DELETE | `/accounts/me/certifications/{id}/`  | Sim   | Editar/Excluir cert.      |
+| GET/POST     | `/accounts/me/languages/`            | Sim   | Idiomas                   |
+| PATCH/DELETE | `/accounts/me/languages/{id}/`       | Sim   | Editar/Excluir idioma     |
+| GET/PATCH    | `/accounts/me/professional-profile/` | Sim   | Perfil profissional       |
+| GET          | `/accounts/users/`                   | Admin | Lista usuários            |
+| PATCH        | `/accounts/users/{id}/`              | Admin | Editar usuário            |
 
 ### Simulados
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| GET | `/simulados/` | Sim | Listar simulados |
-| POST | `/simulados/` | Creator | Criar simulado |
-| GET | `/simulados/stats/` | Sim | Estatísticas globais |
-| POST | `/simulados/validate/` | Creator | Validar disponibilidade de questões |
-| GET | `/simulados/meus/` | Sim | Meus simulados (own + incorporated) |
-| GET | `/simulados/{id}/` | Sim | Detalhe do simulado |
-| PATCH | `/simulados/{id}/` | Creator | Editar simulado |
-| DELETE | `/simulados/{id}/` | Admin | Excluir simulado |
-| GET | `/simulados/{id}/og/` | Não | Open Graph metadata |
-| POST | `/simulados/{id}/incorporar/` | Sim | Incorporar simulado |
-| DELETE | `/simulados/{id}/remover-incorporado/` | Sim | Remover atalho |
+| Método | Endpoint                               | Auth    | Descrição                           |
+| ------ | -------------------------------------- | ------- | ----------------------------------- |
+| GET    | `/simulados/`                          | Sim     | Listar simulados                    |
+| POST   | `/simulados/`                          | Creator | Criar simulado                      |
+| GET    | `/simulados/stats/`                    | Sim     | Estatísticas globais                |
+| POST   | `/simulados/validate/`                 | Creator | Validar disponibilidade de questões |
+| GET    | `/simulados/meus/`                     | Sim     | Meus simulados (own + incorporated) |
+| GET    | `/simulados/{id}/`                     | Sim     | Detalhe do simulado                 |
+| PATCH  | `/simulados/{id}/`                     | Creator | Editar simulado                     |
+| DELETE | `/simulados/{id}/`                     | Admin   | Excluir simulado                    |
+| GET    | `/simulados/{id}/og/`                  | Não     | Open Graph metadata                 |
+| POST   | `/simulados/{id}/incorporar/`          | Sim     | Incorporar simulado                 |
+| DELETE | `/simulados/{id}/remover-incorporado/` | Sim     | Remover atalho                      |
 
 ### Participação
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| POST | `/simulados/{id}/participate/` | Sim | Iniciar participação |
-| POST | `/simulados/{id}/participate/{pid}/answer/` | Sim | Responder questão |
-| POST | `/simulados/{id}/participate/{pid}/finish/` | Sim | Finalizar |
-| GET | `/simulados/{id}/participate/{pid}/gabarito/` | Sim | Ver gabarito |
-| GET | `/simulados/{id}/ranking/` | Sim | Ranking |
-| GET | `/simulados/{id}/meu-desempenho/` | Sim | Performance do usuário |
-| POST | `/simulados/{id}/feedback/` | Sim | Chat feedback AI |
+| Método | Endpoint                                      | Auth | Descrição              |
+| ------ | --------------------------------------------- | ---- | ---------------------- |
+| POST   | `/simulados/{id}/participate/`                | Sim  | Iniciar participação   |
+| POST   | `/simulados/{id}/participate/{pid}/answer/`   | Sim  | Responder questão      |
+| POST   | `/simulados/{id}/participate/{pid}/finish/`   | Sim  | Finalizar              |
+| GET    | `/simulados/{id}/participate/{pid}/gabarito/` | Sim  | Ver gabarito           |
+| GET    | `/simulados/{id}/ranking/`                    | Sim  | Ranking                |
+| GET    | `/simulados/{id}/meu-desempenho/`             | Sim  | Performance do usuário |
+| POST   | `/simulados/{id}/feedback/`                   | Sim  | Chat feedback AI       |
 
 ### Convites e Notificações
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| GET | `/simulados/my-invites/` | Sim | Convites recebidos |
-| GET | `/simulados/my-sent-invites/` | Sim | Convites enviados |
-| GET/POST | `/simulados/{id}/invites/` | Creator | Lista/Enviar convites |
-| DELETE | `/simulados/{id}/invites/{iid}/` | Creator | Revogar convite |
-| POST | `/simulados/{id}/invites/{iid}/respond/` | Sim | Aceitar/Recusar |
-| GET | `/simulados/notifications/` | Sim | Notificações |
-| POST | `/simulados/notifications/read-all/` | Sim | Marcar todas lidas |
-| POST | `/simulados/notifications/{id}/read/` | Sim | Marcar uma lida |
-| DELETE | `/simulados/notifications/{id}/` | Sim | Excluir |
+| Método   | Endpoint                                 | Auth    | Descrição             |
+| -------- | ---------------------------------------- | ------- | --------------------- |
+| GET      | `/simulados/my-invites/`                 | Sim     | Convites recebidos    |
+| GET      | `/simulados/my-sent-invites/`            | Sim     | Convites enviados     |
+| GET/POST | `/simulados/{id}/invites/`               | Creator | Lista/Enviar convites |
+| DELETE   | `/simulados/{id}/invites/{iid}/`         | Creator | Revogar convite       |
+| POST     | `/simulados/{id}/invites/{iid}/respond/` | Sim     | Aceitar/Recusar       |
+| GET      | `/simulados/notifications/`              | Sim     | Notificações          |
+| POST     | `/simulados/notifications/read-all/`     | Sim     | Marcar todas lidas    |
+| POST     | `/simulados/notifications/{id}/read/`    | Sim     | Marcar uma lida       |
+| DELETE   | `/simulados/notifications/{id}/`         | Sim     | Excluir               |
 
 ### Questões
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| GET | `/simulados/questions/` | Sim | Listar questões |
-| POST | `/simulados/questions/` | Creator | Criar questão |
-| PATCH | `/simulados/questions/{id}/` | Creator | Editar questão |
-| DELETE | `/simulados/questions/{id}/` | Admin | Excluir questão |
-| POST | `/simulados/questions/ai/import/` | Admin | Importar via IA |
-| GET | `/simulados/questions/ai/import/{job_id}/status/` | Admin | Status do job |
-| POST | `/simulados/questions/ai/confirm/` | Admin | Confirmar importação |
-| POST | `/simulados/questions/ai/explain/` | Sim | Explicar resposta |
+| Método | Endpoint                                          | Auth    | Descrição            |
+| ------ | ------------------------------------------------- | ------- | -------------------- |
+| GET    | `/simulados/questions/`                           | Sim     | Listar questões      |
+| POST   | `/simulados/questions/`                           | Creator | Criar questão        |
+| PATCH  | `/simulados/questions/{id}/`                      | Creator | Editar questão       |
+| DELETE | `/simulados/questions/{id}/`                      | Admin   | Excluir questão      |
+| POST   | `/simulados/questions/ai/import/`                 | Admin   | Importar via IA      |
+| GET    | `/simulados/questions/ai/import/{job_id}/status/` | Admin   | Status do job        |
+| POST   | `/simulados/questions/ai/confirm/`                | Admin   | Confirmar importação |
+| POST   | `/simulados/questions/ai/explain/`                | Sim     | Explicar resposta    |
 
 ### Catálogo
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| GET | `/simulados/catalog/natures/` | Sim | Naturezas (?all=1 para admin) |
-| POST | `/simulados/catalog/natures/` | Admin | Criar natureza |
-| PATCH/DELETE | `/simulados/catalog/natures/{id}/` | Admin | Editar/Excluir |
-| GET | `/simulados/catalog/disciplines/` | Sim | Disciplinas |
-| POST | `/simulados/catalog/disciplines/` | Admin | Criar |
-| PATCH/DELETE | `/simulados/catalog/disciplines/{id}/` | Admin | Editar/Excluir |
-| GET | `/simulados/catalog/tags/` | Sim | Tags |
-| GET | `/simulados/catalog/bancas/` | Sim | Bancas |
-| GET | `/simulados/catalog/scoring-rules/` | Sim | Regras de pontuação |
+| Método       | Endpoint                               | Auth  | Descrição                     |
+| ------------ | -------------------------------------- | ----- | ----------------------------- |
+| GET          | `/simulados/catalog/natures/`          | Sim   | Naturezas (?all=1 para admin) |
+| POST         | `/simulados/catalog/natures/`          | Admin | Criar natureza                |
+| PATCH/DELETE | `/simulados/catalog/natures/{id}/`     | Admin | Editar/Excluir                |
+| GET          | `/simulados/catalog/disciplines/`      | Sim   | Disciplinas                   |
+| POST         | `/simulados/catalog/disciplines/`      | Admin | Criar                         |
+| PATCH/DELETE | `/simulados/catalog/disciplines/{id}/` | Admin | Editar/Excluir                |
+| GET          | `/simulados/catalog/tags/`             | Sim   | Tags                          |
+| GET          | `/simulados/catalog/bancas/`           | Sim   | Bancas                        |
+| GET          | `/simulados/catalog/scoring-rules/`    | Sim   | Regras de pontuação           |
 
 ### AI Simulado
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| POST | `/simulados/ai/simulado/cargos/` | Sim | Extrair cargos do edital |
-| POST | `/simulados/ai/simulado/cotas/` | Sim | Extrair cotas |
-| POST | `/simulados/ai/simulado/localidades/` | Sim | Extrair localidades |
-| POST | `/simulados/ai/simulado/gerar/` | Sim | Gerar simulado |
-| GET | `/simulados/ai/simulado/{job_id}/stream/` | Sim | SSE de progresso |
-| GET | `/simulados/ai/simulado/{job_id}/status/` | Sim | Status polling |
-| POST | `/simulados/ai/simulado/feedback/` | Sim | Feedback de questão gerada |
+| Método | Endpoint                                  | Auth | Descrição                  |
+| ------ | ----------------------------------------- | ---- | -------------------------- |
+| POST   | `/simulados/ai/simulado/cargos/`          | Sim  | Extrair cargos do edital   |
+| POST   | `/simulados/ai/simulado/cotas/`           | Sim  | Extrair cotas              |
+| POST   | `/simulados/ai/simulado/localidades/`     | Sim  | Extrair localidades        |
+| POST   | `/simulados/ai/simulado/gerar/`           | Sim  | Gerar simulado             |
+| GET    | `/simulados/ai/simulado/{job_id}/stream/` | Sim  | SSE de progresso           |
+| GET    | `/simulados/ai/simulado/{job_id}/status/` | Sim  | Status polling             |
+| POST   | `/simulados/ai/simulado/feedback/`        | Sim  | Feedback de questão gerada |
 
 ### Avisos Globais
 
-| Método | Endpoint | Auth | Descrição |
-|--------|----------|------|-----------|
-| GET | `/simulados/notices/` | Sim | Avisos ativos públicos |
-| GET | `/simulados/notices/admin/` | Admin | Lista admin |
-| POST | `/simulados/notices/` | Admin | Criar aviso |
-| PATCH/DELETE | `/simulados/notices/{id}/` | Admin | Editar/Excluir |
-| POST | `/simulados/notices/{id}/dismiss/` | Sim | Dispensar aviso |
+| Método       | Endpoint                           | Auth  | Descrição              |
+| ------------ | ---------------------------------- | ----- | ---------------------- |
+| GET          | `/simulados/notices/`              | Sim   | Avisos ativos públicos |
+| GET          | `/simulados/notices/admin/`        | Admin | Lista admin            |
+| POST         | `/simulados/notices/`              | Admin | Criar aviso            |
+| PATCH/DELETE | `/simulados/notices/{id}/`         | Admin | Editar/Excluir         |
+| POST         | `/simulados/notices/{id}/dismiss/` | Sim   | Dispensar aviso        |
 
 ---
 
@@ -2977,9 +3002,15 @@ export interface GabaritoItem {
 
 // src/types/notification.ts
 export type NotificationType =
-  | 'quiz_invite' | 'invite_accepted' | 'invite_declined'
-  | 'quiz_finished' | 'quiz_status' | 'quiz_ending_72h'
-  | 'quiz_ending_24h' | 'ranking_drop' | 'performance_agent';
+  | 'quiz_invite'
+  | 'invite_accepted'
+  | 'invite_declined'
+  | 'quiz_finished'
+  | 'quiz_status'
+  | 'quiz_ending_72h'
+  | 'quiz_ending_24h'
+  | 'ranking_drop'
+  | 'performance_agent';
 
 export interface AppNotification {
   id: string;
@@ -3132,6 +3163,7 @@ eas build --profile development --platform android
 ```
 
 Após o build (10-15 min na primeira vez):
+
 1. Baixar o APK gerado pelo link que aparece no terminal
 2. Instalar o APK no celular físico ou emulador Android
 3. Iniciar o servidor de desenvolvimento local:
@@ -3148,14 +3180,14 @@ A partir daí, qualquer mudança no código aparece instantaneamente via **hot r
 
 ### Comparativo de Opções de Teste
 
-| | Expo Go | `expo run:android` | EAS Build (nuvem) |
-|---|---|---|---|
-| Módulos nativos (cookies de auth) | Não | Sim | Sim |
-| Precisa instalar Android Studio? | Não | Sim | Não |
-| Precisa de internet para buildar? | Não | Não | Sim |
-| Tempo do primeiro build | Imediato | 5-10 min | 10-15 min |
-| Hot reload após build | Sim | Sim | Sim |
-| Recomendado para | Protótipos rápidos | Desenvolvimento local | **Desenvolvimento e produção** |
+|                                   | Expo Go            | `expo run:android`    | EAS Build (nuvem)              |
+| --------------------------------- | ------------------ | --------------------- | ------------------------------ |
+| Módulos nativos (cookies de auth) | Não                | Sim                   | Sim                            |
+| Precisa instalar Android Studio?  | Não                | Sim                   | Não                            |
+| Precisa de internet para buildar? | Não                | Não                   | Sim                            |
+| Tempo do primeiro build           | Imediato           | 5-10 min              | 10-15 min                      |
+| Hot reload após build             | Sim                | Sim                   | Sim                            |
+| Recomendado para                  | Protótipos rápidos | Desenvolvimento local | **Desenvolvimento e produção** |
 
 > **Atenção:** O Expo Go **não funciona** para este projeto porque o módulo `@react-native-cookies/cookies` é nativo e não é suportado pelo Expo Go padrão. Use EAS Build ou `expo run:android`.
 
@@ -3195,5 +3227,5 @@ eas submit --platform ios
 
 ---
 
-*Documento gerado em 2026-06-18. Versão 1.0*
-*Projeto: quizzical-brain-builder | Backend: Django REST Framework | Mobile: Expo React Native*
+_Documento gerado em 2026-06-18. Versão 1.0_
+_Projeto: quizzical-brain-builder | Backend: Django REST Framework | Mobile: Expo React Native_
