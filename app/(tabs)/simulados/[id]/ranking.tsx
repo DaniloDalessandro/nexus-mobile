@@ -242,8 +242,8 @@ export default function RankingScreen() {
           </View>
         )}
 
-        {/* Podium hero */}
-        {podium.length >= 2 && (
+        {/* Podium hero (a partir de 1 participante; cada posição só aparece se existir) */}
+        {podium.length >= 1 && (
           <LinearGradient
             colors={['hsl(240, 44%, 20%)', 'hsl(256, 42%, 28%)']}
             start={{ x: 0.16, y: 1 }}

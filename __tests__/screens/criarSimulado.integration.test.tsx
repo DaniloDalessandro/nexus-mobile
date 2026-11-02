@@ -39,11 +39,6 @@ jest.mock('expo-document-picker', () => ({
   getDocumentAsync: jest.fn(),
 }));
 
-// Stub do sheet de IA para não carregar dependências nativas
-jest.mock('@/components/quiz/CreateQuizWithAiSheet', () => ({
-  CreateQuizWithAiSheet: () => null,
-}));
-
 // Mock do Toast para evitar carregar react-native-flash-message (ESM)
 jest.mock('@/components/ui/Toast', () => ({
   toastSuccess: jest.fn(),

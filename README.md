@@ -54,7 +54,7 @@ mobile-brain-builder/
 │   │   ├── components/
 │   │   │   ├── ui/                   # Componentes primitivos (AppButton, AppInput, Card, etc.)
 │   │   │   ├── layout/               # Header, TabBar
-│   │   │   ├── quiz/                 # QuizCard, QuizActionsSheet, CreateQuizWithAiSheet, ShareSheet
+│   │   │   ├── quiz/                 # QuizCard, QuizActionsSheet, ShareSheet
 │   │   │   ├── studyPlan/            # GeneratePlanSheet
 │   │   │   └── notifications/        # NotificationItem
 │   ├── constants/
@@ -98,26 +98,26 @@ mobile-brain-builder/
 
 ## Stack Tecnológica
 
-| Categoria | Tecnologia | Versão |
-|-----------|-----------|--------|
-| Framework | React Native (Expo) | SDK 54 |
-| Roteamento | Expo Router | ~6.0 |
-| Estilização | NativeWind (TailwindCSS) | v4 |
-| State | Zustand + MMKV | ^4.5 / ^3.0 |
-| Cache/API | TanStack React Query | ^5.51 |
-| Formulários | React Hook Form + Zod | ^7.50 / ^3.22 |
-| Animações | Reanimated + Gesture Handler | ~4.1 / ~2.28 |
-| Listas | Shopify FlashList | 2.0.2 |
-| Sheets | Gorhom Bottom Sheet | ^5.2 |
-| Ícones | Lucide React Native | ^0.400 |
-| UI Kit | React Native Paper | ^5.15 |
-| Auth | JWT via Cookies HttpOnly | @react-native-cookies |
-| Segurança | Expo SecureStore | ~15.0 |
-| Push | Expo Notifications | ~0.32 |
-| Imagens | Expo Image | ~3.0 |
-| Toasts | React Native Flash Message | ^0.4.2 |
-| Datas | date-fns + ptBR | ^3.6 |
-| Docs/Print | Expo Print | ~15.0 |
+| Categoria   | Tecnologia                   | Versão                |
+| ----------- | ---------------------------- | --------------------- |
+| Framework   | React Native (Expo)          | SDK 54                |
+| Roteamento  | Expo Router                  | ~6.0                  |
+| Estilização | NativeWind (TailwindCSS)     | v4                    |
+| State       | Zustand + MMKV               | ^4.5 / ^3.0           |
+| Cache/API   | TanStack React Query         | ^5.51                 |
+| Formulários | React Hook Form + Zod        | ^7.50 / ^3.22         |
+| Animações   | Reanimated + Gesture Handler | ~4.1 / ~2.28          |
+| Listas      | Shopify FlashList            | 2.0.2                 |
+| Sheets      | Gorhom Bottom Sheet          | ^5.2                  |
+| Ícones      | Lucide React Native          | ^0.400                |
+| UI Kit      | React Native Paper           | ^5.15                 |
+| Auth        | JWT via Cookies HttpOnly     | @react-native-cookies |
+| Segurança   | Expo SecureStore             | ~15.0                 |
+| Push        | Expo Notifications           | ~0.32                 |
+| Imagens     | Expo Image                   | ~3.0                  |
+| Toasts      | React Native Flash Message   | ^0.4.2                |
+| Datas       | date-fns + ptBR              | ^3.6                  |
+| Docs/Print  | Expo Print                   | ~15.0                 |
 
 ---
 
@@ -170,12 +170,12 @@ EXPO_PUBLIC_APP_ENV=development
 
 O app suporta deep links via scheme `quizzical://`:
 
-| URL | Acao |
-|-----|------|
-| `quizzical://simulados/{id}` | Abre informacoes do simulado |
-| `quizzical://ranking/{id}` | Abre ranking do simulado |
-| `quizzical://convites` | Abre convites recebidos |
-| `quizzical://reset-password?token=xxx` | Reset de senha |
+| URL                                    | Acao                         |
+| -------------------------------------- | ---------------------------- |
+| `quizzical://simulados/{id}`           | Abre informacoes do simulado |
+| `quizzical://ranking/{id}`             | Abre ranking do simulado     |
+| `quizzical://convites`                 | Abre convites recebidos      |
+| `quizzical://reset-password?token=xxx` | Reset de senha               |
 
 ---
 
@@ -212,15 +212,15 @@ node scripts/generate-icons.js
 
 ## Scripts
 
-| Comando | Descricao |
-|---------|-----------|
-| `npm start` | Inicia Metro (dev client) |
-| `npm run android` | Build + run Android |
-| `npm run ios` | Build + run iOS |
-| `npm run tsc` | TypeScript type check |
-| `npm run lint` | ESLint |
-| `npm test` | Jest |
-| `npm run test:coverage` | Jest com cobertura |
+| Comando                 | Descricao                 |
+| ----------------------- | ------------------------- |
+| `npm start`             | Inicia Metro (dev client) |
+| `npm run android`       | Build + run Android       |
+| `npm run ios`           | Build + run iOS           |
+| `npm run tsc`           | TypeScript type check     |
+| `npm run lint`          | ESLint                    |
+| `npm test`              | Jest                      |
+| `npm run test:coverage` | Jest com cobertura        |
 
 ---
 
@@ -228,16 +228,16 @@ node scripts/generate-icons.js
 
 ### Cores
 
-| Token | Light | Dark |
-|-------|-------|------|
-| Primary | `#6366f1` | `#818cf8` |
-| Secondary | `#f1f5f9` | `#1e293b` |
-| Accent | `#8b5cf6` | `#a78bfa` |
-| Background | `#ffffff` | `#0f172a` |
-| Card | `#ffffff` | `#1e293b` |
-| Border | `#e2e8f0` | `#334155` |
-| Success | `#22c55e` | `#4ade80` |
-| Warning | `#f59e0b` | `#fbbf24` |
+| Token       | Light     | Dark      |
+| ----------- | --------- | --------- |
+| Primary     | `#6366f1` | `#818cf8` |
+| Secondary   | `#f1f5f9` | `#1e293b` |
+| Accent      | `#8b5cf6` | `#a78bfa` |
+| Background  | `#ffffff` | `#0f172a` |
+| Card        | `#ffffff` | `#1e293b` |
+| Border      | `#e2e8f0` | `#334155` |
+| Success     | `#22c55e` | `#4ade80` |
+| Warning     | `#f59e0b` | `#fbbf24` |
 | Destructive | `#ef4444` | `#f87171` |
 
 ### Espacamento (8pt grid)
@@ -246,16 +246,16 @@ node scripts/generate-icons.js
 
 ### Tipografia
 
-| Escala | Tamanho | Uso |
-|--------|---------|-----|
-| xs | 11 | Caption |
-| sm | 13 | Texto pequeno |
-| base | 15 | Corpo |
-| lg | 17 | Subtitulo |
-| xl | 19 | Titulo de secao |
-| 2xl | 23 | Heading |
-| 3xl | 29 | Titulo de pagina |
-| 4xl | 36 | Display |
+| Escala | Tamanho | Uso              |
+| ------ | ------- | ---------------- |
+| xs     | 11      | Caption          |
+| sm     | 13      | Texto pequeno    |
+| base   | 15      | Corpo            |
+| lg     | 17      | Subtitulo        |
+| xl     | 19      | Titulo de secao  |
+| 2xl    | 23      | Heading          |
+| 3xl    | 29      | Titulo de pagina |
+| 4xl    | 36      | Display          |
 
 ### Bordas
 
@@ -292,15 +292,15 @@ node scripts/generate-icons.js
 
 ## Principais Modelos
 
-| Modelo | Descricao |
-|--------|-----------|
-| `MyQuiz` | Simulado (com metadados completos) |
-| `Question` / `QuestionPlay` | Questao (admin / modo prova) |
-| `ParticipationStart` / `FinishResponse` | Participacao em simulado |
-| `GabaritoAnswer` / `GabaritoResponse` | Item corrigido do gabarito |
-| `AppNotification` | Notificacao in-app |
-| `Discipline` / `QuizNature` / `Banca` | Catalogo |
-| `StudyPlan` | Plano de estudos gerado por IA |
+| Modelo                                  | Descricao                          |
+| --------------------------------------- | ---------------------------------- |
+| `MyQuiz`                                | Simulado (com metadados completos) |
+| `Question` / `QuestionPlay`             | Questao (admin / modo prova)       |
+| `ParticipationStart` / `FinishResponse` | Participacao em simulado           |
+| `GabaritoAnswer` / `GabaritoResponse`   | Item corrigido do gabarito         |
+| `AppNotification`                       | Notificacao in-app                 |
+| `Discipline` / `QuizNature` / `Banca`   | Catalogo                           |
+| `StudyPlan`                             | Plano de estudos gerado por IA     |
 
 Tipos TypeScript completos em `src/types/`. Endpoints da API documentados em `API_DOCS_MOBILE.md`.
 
@@ -308,16 +308,16 @@ Tipos TypeScript completos em `src/types/`. Endpoints da API documentados em `AP
 
 ## Troubleshooting
 
-| Erro | Solucao |
-|------|---------|
-| `Unable to resolve @react-native-cookies` | Rodar `npx expo prebuild --clean` |
-| Cookies nao persistem | Nao use Expo Go; use `expo run:android` |
-| CSRF 403 em POST | Verificar `X-Requested-With` header no `client.ts` |
-| 401 em todas as chamadas | Backend offline ou URL errada no `.env` |
-| Metro nao carrega | `npx expo start --clear` |
-| NativeWind nao funciona | Verificar `babel.config.js` e `metro.config.js` |
-| `Cannot find module '@/*'` | Verificar `tsconfig.json` paths |
-| FlashList vazio | Confirmar que `data` é array (nao `undefined`) |
+| Erro                                      | Solucao                                            |
+| ----------------------------------------- | -------------------------------------------------- |
+| `Unable to resolve @react-native-cookies` | Rodar `npx expo prebuild --clean`                  |
+| Cookies nao persistem                     | Nao use Expo Go; use `expo run:android`            |
+| CSRF 403 em POST                          | Verificar `X-Requested-With` header no `client.ts` |
+| 401 em todas as chamadas                  | Backend offline ou URL errada no `.env`            |
+| Metro nao carrega                         | `npx expo start --clear`                           |
+| NativeWind nao funciona                   | Verificar `babel.config.js` e `metro.config.js`    |
+| `Cannot find module '@/*'`                | Verificar `tsconfig.json` paths                    |
+| FlashList vazio                           | Confirmar que `data` é array (nao `undefined`)     |
 
 ---
 
@@ -338,4 +338,4 @@ Proprietario — Todos os direitos reservados.
 
 ---
 
-*Built with Expo SDK 54 • React Native 0.81 • TypeScript 5.3*
+_Built with Expo SDK 54 • React Native 0.81 • TypeScript 5.3_
