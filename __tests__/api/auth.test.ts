@@ -42,7 +42,15 @@ function mockOk(data: unknown, status = 200) {
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const authModule = require('@/api/auth') as typeof import('@/api/auth');
-const { login, register, forgotPassword, resetPassword, changePassword, logout } = authModule;
+const {
+  login,
+  register,
+  forgotPassword,
+  resetPassword,
+  changePassword,
+  logout,
+  logoutAllSessions,
+} = authModule;
 
 beforeEach(() => {
   mockFetch.mockReset();
@@ -199,6 +207,26 @@ describe('logout', () => {
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
     // O erro de rede é propagado, mas o finally garante que clearAuth seja chamado
     await expect(logout()).rejects.toThrow('Network error');
+    expect(mockClearAuth).toHaveBeenCalled();
+  });
+});
+
+describe('logoutAllSessions', () => {
+  it('faz POST /accounts/logout-all/ e depois o logout local', async () => {
+    mockOk({ detail: 'Sessões encerradas' });
+    mockOk({ detail: 'Logout realizado' });
+    await logoutAllSessions();
+    expect(mockFetch.mock.calls[0][0]).toContain('/accounts/logout-all/');
+    expect(mockFetch.mock.calls[0][1].method).toBe('POST');
+    expect(mockFetch.mock.calls[1][0]).toContain('/accounts/logout/');
+    expect(mockClearAuth).toHaveBeenCalled();
+  });
+
+  it('se o servidor não tiver a rota, ainda faz o logout local', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('404'));
+    mockOk({ detail: 'Logout realizado' });
+    await logoutAllSessions();
+    expect(mockFetch.mock.calls[1][0]).toContain('/accounts/logout/');
     expect(mockClearAuth).toHaveBeenCalled();
   });
 });

@@ -106,6 +106,20 @@ export async function logout() {
   }
 }
 
+/**
+ * Encerra a sessão em todos os dispositivos: o backend invalida todos os refresh
+ * tokens do usuário. Nos outros aparelhos a saída acontece quando o access token
+ * expira (até 1 hora). Se o servidor ainda não tiver a rota, faz o logout comum.
+ */
+export async function logoutAllSessions() {
+  try {
+    await apiRequest('/accounts/logout-all/', { method: 'POST' });
+  } catch {
+    // Servidor sem a rota (versão antiga) ou falha de rede: segue com o logout local.
+  }
+  await logout();
+}
+
 export async function googleLogin(accessToken: string) {
   const baseUrl = getBaseUrl();
   const response = await fetch(`${baseUrl}/accounts/auth/google/credential/`, {
