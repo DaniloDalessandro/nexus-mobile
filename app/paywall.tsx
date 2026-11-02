@@ -170,8 +170,16 @@ export default function PaywallScreen() {
 
     setLoading(true);
     try {
-      await purchasePackage(pkg);
-      await loadMe(); // Atualiza has_platform_access no store
+      const { synced } = await purchasePackage(pkg);
+      await loadMe(); // backend decide o acesso (has_active_subscription)
+      if (!synced) {
+        // Pago na loja, mas o servidor ainda não confirmou (fora do ar, chave ausente...).
+        // O app tenta de novo sozinho ao abrir; "Restaurar compras" também resolve.
+        Alert.alert(
+          'Compra recebida',
+          'Seu pagamento foi aprovado pela loja. A liberação do plano pode levar alguns minutos. Se não aparecer, toque em "Restaurar compras".',
+        );
+      }
       router.replace('/(tabs)');
     } catch (e: any) {
       if (e?.userCancelled) return; // usuário cancelou — silencioso
@@ -184,8 +192,15 @@ export default function PaywallScreen() {
   const handleRestore = async () => {
     setLoading(true);
     try {
-      await restorePurchases();
+      const { synced } = await restorePurchases();
       await loadMe();
+      if (!synced) {
+        Alert.alert(
+          'Nenhuma assinatura ativa',
+          'Não encontramos assinatura ativa nesta conta da loja, ou o servidor não conseguiu confirmar agora. Tente novamente em alguns minutos.',
+        );
+        return;
+      }
       router.replace('/(tabs)');
     } catch {
       Alert.alert('Erro', 'Não foi possível restaurar as compras.');
