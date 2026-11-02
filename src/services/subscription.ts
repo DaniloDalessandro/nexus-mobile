@@ -4,12 +4,16 @@
  *
  * Product IDs devem ser criados no Google Play Console → Monetizar → Assinaturas
  * e espelhados aqui e no RevenueCat dashboard.
+ *
+ * Quem decide se o usuário é assinante é o BACKEND (has_active_subscription do /me).
+ * Depois de comprar ou restaurar, o app pede ao backend para conferir no RevenueCat
+ * (POST /accounts/subscription/verify/); o backend consulta o RevenueCat pelo id do
+ * usuário — por isso o app precisa fazer Purchases.logIn com o MESMO id do backend.
  */
 import Purchases, { PurchasesPackage, CustomerInfo, LOG_LEVEL } from 'react-native-purchases';
 import { Platform } from 'react-native';
 import { apiRequest } from '@/api/client';
 
-// Chaves do RevenueCat — substitua após criar conta em revenuecat.com
 const RC_GOOGLE_KEY = process.env.EXPO_PUBLIC_RC_GOOGLE_KEY ?? 'goog_SUBSTITUIR_PELA_SUA_CHAVE';
 
 export const ENTITLEMENT_PRO = 'pro_access';
@@ -23,16 +27,25 @@ export const PRODUCT_IDS = {
 export type PlanType = keyof typeof PRODUCT_IDS | 'free';
 
 let _configured = false;
+let _currentUserId: string | null = null;
 
+/**
+ * Configura o RevenueCat e identifica o usuário. Pode ser chamada de novo quando
+ * outra pessoa entrar no mesmo aparelho: troca o usuário com logIn.
+ */
 export async function configureRevenueCat(userId?: string) {
-  if (_configured) return;
   if (Platform.OS !== 'android') return;
 
-  if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.DEBUG);
-  await Purchases.configure({ apiKey: RC_GOOGLE_KEY });
+  if (!_configured) {
+    if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+    await Purchases.configure({ apiKey: RC_GOOGLE_KEY });
+    _configured = true;
+  }
 
-  if (userId) await Purchases.logIn(userId);
-  _configured = true;
+  if (userId && userId !== _currentUserId) {
+    await Purchases.logIn(userId);
+    _currentUserId = userId;
+  }
 }
 
 export async function getAvailablePackages(): Promise<PurchasesPackage[]> {
@@ -44,19 +57,36 @@ export async function getAvailablePackages(): Promise<PurchasesPackage[]> {
   }
 }
 
-export async function purchasePackage(pkg: PurchasesPackage): Promise<CustomerInfo> {
-  const { customerInfo } = await Purchases.purchasePackage(pkg);
+/**
+ * Pede ao backend para conferir a assinatura no RevenueCat.
+ * Retorna true se o backend passou a reconhecer a assinatura.
+ */
+export async function syncSubscriptionWithBackend(): Promise<boolean> {
   try {
-    await apiRequest('/accounts/subscription/verify/', {
-      method: 'POST',
-      body: JSON.stringify({ purchase_token: pkg.product.identifier, platform: 'android' }),
-    });
-  } catch {}
-  return customerInfo;
+    const res = await apiRequest<{ has_active_subscription: boolean }>(
+      '/accounts/subscription/verify/',
+      { method: 'POST' },
+    );
+    return !!res?.has_active_subscription;
+  } catch {
+    return false;
+  }
 }
 
-export async function restorePurchases(): Promise<CustomerInfo> {
-  return Purchases.restorePurchases();
+/** Compra o pacote na loja e sincroniza com o backend. */
+export async function purchasePackage(
+  pkg: PurchasesPackage,
+): Promise<{ customerInfo: CustomerInfo; synced: boolean }> {
+  const { customerInfo } = await Purchases.purchasePackage(pkg);
+  const synced = await syncSubscriptionWithBackend();
+  return { customerInfo, synced };
+}
+
+/** Restaura compras da loja e sincroniza com o backend. */
+export async function restorePurchases(): Promise<{ customerInfo: CustomerInfo; synced: boolean }> {
+  const customerInfo = await Purchases.restorePurchases();
+  const synced = await syncSubscriptionWithBackend();
+  return { customerInfo, synced };
 }
 
 export async function hasProAccess(): Promise<boolean> {
@@ -68,15 +98,30 @@ export async function hasProAccess(): Promise<boolean> {
   }
 }
 
-export async function identifyUser(userId: string) {
-  try {
-    if (!_configured) await configureRevenueCat(userId);
-    else await Purchases.logIn(userId);
-  } catch {}
+/**
+ * Se a loja diz que o usuário é assinante mas o backend não, sincroniza.
+ * Conserta quem comprou quando a verificação ainda não existia no backend.
+ * Retorna true quando houve sincronização com sucesso.
+ */
+export async function reconcileSubscription(backendHasSubscription: boolean): Promise<boolean> {
+  if (Platform.OS !== 'android' || backendHasSubscription) return false;
+  if (!(await hasProAccess())) return false;
+  return syncSubscriptionWithBackend();
 }
 
+/** Desassocia o usuário do RevenueCat (chamar no logout). */
 export async function logoutRevenueCat() {
+  _currentUserId = null;
+  if (!_configured) return;
   try {
     await Purchases.logOut();
-  } catch {}
+  } catch {
+    // logOut falha se o usuário atual já for anônimo — sem problema
+  }
+}
+
+/** Só para testes. */
+export function __resetRevenueCatStateForTests() {
+  _configured = false;
+  _currentUserId = null;
 }

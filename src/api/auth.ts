@@ -2,6 +2,7 @@ import { apiRequest, getBaseUrl, ApiError } from './client';
 import CookieManager from '@react-native-cookies/cookies';
 import { useAuthStore } from '@/store/authStore';
 import { MeResponse } from '@/types/auth';
+import { logoutRevenueCat } from '@/services/subscription';
 
 export async function login(email: string, password: string) {
   // Use plain fetch without credentials:include to avoid OkHttp body-drop bug on Android
@@ -103,6 +104,9 @@ export async function logout() {
       await CookieManager.clearAll();
     } catch {}
     await useAuthStore.getState().clearAuth();
+    // Desassocia o usuário do RevenueCat: a próxima conta a entrar neste aparelho
+    // não pode herdar as compras desta.
+    await logoutRevenueCat();
   }
 }
 
@@ -171,4 +175,5 @@ export async function deleteAccount(reason: DeletionReason, reasonDetail?: strin
     await CookieManager.clearAll();
   } catch {}
   await useAuthStore.getState().clearAuth();
+  await logoutRevenueCat();
 }

@@ -11,7 +11,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useSubscription } from '@/hooks/useSubscription';
-import { configureRevenueCat } from '@/services/subscription';
+import { configureRevenueCat, reconcileSubscription } from '@/services/subscription';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { PaperProvider, Portal } from 'react-native-paper';
@@ -68,11 +68,25 @@ function AppProviders({ children }: { children: React.ReactNode }) {
   // Push notifications (só ativa após login)
   usePushNotifications();
 
-  // Inicializa RevenueCat quando o usuário estiver logado
+  // Inicializa RevenueCat quando o usuário estiver logado e, se a loja disser que ele
+  // é assinante mas o backend não, sincroniza (conserta compras feitas antes da verificação).
   useEffect(() => {
-    if (user?.id) {
-      configureRevenueCat(String(user.id));
-    }
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        await configureRevenueCat(String(user.id));
+        const hasSub = useAuthStore.getState().hasActiveSubscription;
+        if (!cancelled && (await reconcileSubscription(hasSub))) {
+          await useAuthStore.getState().loadMe();
+        }
+      } catch {
+        // RevenueCat indisponível (ex.: emulador sem Play Store) — segue sem assinatura da loja
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id]);
 
   // trialExpiredNoPlan sempre false — plano gratuito é permanente, sem redirecionamento forçado

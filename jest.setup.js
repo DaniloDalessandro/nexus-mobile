@@ -2,6 +2,21 @@
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
+// RevenueCat (módulo nativo): mock com métodos espiáveis por teste
+jest.mock('react-native-purchases', () => {
+  const Purchases = {
+    configure: jest.fn(async () => {}),
+    setLogLevel: jest.fn(),
+    logIn: jest.fn(async () => ({ customerInfo: {}, created: false })),
+    logOut: jest.fn(async () => ({})),
+    getOfferings: jest.fn(async () => ({ current: null })),
+    purchasePackage: jest.fn(async () => ({ customerInfo: {} })),
+    restorePurchases: jest.fn(async () => ({})),
+    getCustomerInfo: jest.fn(async () => ({ entitlements: { active: {} } })),
+  };
+  return { __esModule: true, default: Purchases, LOG_LEVEL: { DEBUG: 'DEBUG' } };
+});
+
 // SecureStore em memória (usado pelo aviso do plano gratuito via authStore)
 jest.mock('expo-secure-store', () => {
   const store = new Map();
