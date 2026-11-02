@@ -9,6 +9,7 @@ import {
   SectionListRenderItemInfo,
 } from 'react-native';
 import { router } from 'expo-router';
+import Constants from 'expo-constants';
 import { useState, useMemo, useCallback } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -37,6 +38,9 @@ import { ProfileSkeleton } from '@/components/ui/Skeletons';
 import { logout } from '@/api/auth';
 import { getApiHost } from '@/api/client';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// Versão do app (app.json → expo.version), embutida no build.
+const APP_VERSION = Constants.expoConfig?.version ?? '—';
 
 const GRAD_DEEP = [
   'hsl(252, 72%, 30%)',
@@ -110,7 +114,7 @@ function ItemRow({
       case 'version':
         return (
           <Text style={{ fontSize: 13, color: colors.mutedForeground, fontWeight: '500' }}>
-            1.0.0
+            {APP_VERSION}
           </Text>
         );
       case 'none':
