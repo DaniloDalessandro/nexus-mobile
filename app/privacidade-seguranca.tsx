@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Switch, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Linking } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -7,7 +7,6 @@ import {
   ChevronDown,
   ChevronRight,
   Shield,
-  Lock,
   Key,
   Bell,
   Smartphone,
@@ -16,11 +15,10 @@ import {
   FileText,
   CheckCircle2,
   AlertTriangle,
-  Eye,
 } from 'lucide-react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { useAuth } from '@/hooks/useAuth';
-import { logout } from '@/api/auth';
+import { logoutAllSessions } from '@/api/auth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/layout/BackButton';
 import { AppDialog } from '@/components/ui/AppDialog';
@@ -49,10 +47,7 @@ export default function PrivacidadeSegurancaScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [expanded, setExpanded] = useState<string | null>('senha');
-  const [twoFA, setTwoFA] = useState(false);
-  const [biometria, setBiometria] = useState(false);
   const [logoutDialog, setLogoutDialog] = useState(false);
-  const [twoFADialog, setTwoFADialog] = useState<boolean | null>(null);
 
   const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id));
 
@@ -83,35 +78,6 @@ export default function PrivacidadeSegurancaScreen() {
         label: 'Trocar minha senha',
         onPress: () => router.push('/trocar-senha'),
       },
-    },
-    {
-      id: 'autenticacao',
-      icon: Lock,
-      color: '#4338ca',
-      bg: 'rgba(67,56,202,0.10)',
-      title: 'Autenticação em duas etapas (2FA)',
-      subtitle: 'Camada extra de proteção no seu login.',
-      paragraphs: [
-        'A autenticação em duas etapas exige, além da senha, uma verificação adicional (código por app ou SMS) no momento do login, dificultando acessos não autorizados.',
-      ],
-      bullets: twoFA
-        ? ['2FA ativado. Você será solicitado a confirmar o código no próximo login.']
-        : ['2FA desativado. Recomendamos ativar para reforçar a segurança da conta.'],
-    },
-    {
-      id: 'biometria',
-      icon: Eye,
-      color: '#16a34a',
-      bg: 'rgba(22,163,74,0.10)',
-      title: 'Login por biometria',
-      subtitle: 'Use Face ID ou impressão digital para entrar mais rápido.',
-      paragraphs: [
-        'Permite abrir o aplicativo usando biometria do dispositivo, sem digitar a senha toda vez. Suas impressões digitais não saem do aparelho.',
-      ],
-      bullets: [
-        'A biometria é processada localmente pelo sistema operacional.',
-        'Você pode desativar a qualquer momento neste menu.',
-      ],
     },
     {
       id: 'sessoes',
@@ -284,248 +250,153 @@ export default function PrivacidadeSegurancaScreen() {
             </View>
           </View>
 
-          {/* Controles rápidos - 2FA */}
-          <View>
-            {/* 2FA switch row */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 12,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                borderRadius: 14,
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: colors.card,
-              }}
-            >
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  backgroundColor: 'rgba(67,56,202,0.10)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Lock size={17} color="#4338ca" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>
-                  Autenticação em 2 etapas
-                </Text>
-                <Text style={{ fontSize: 11, color: colors.mutedForeground, marginTop: 1 }}>
-                  {twoFA ? 'Ativada' : 'Desativada'}
-                </Text>
-              </View>
-              <Switch
-                value={twoFA}
-                onValueChange={(v) => {
-                  setTwoFA(v);
-                  setTwoFADialog(v);
-                }}
-                trackColor={{ false: colors.muted, true: '#4338ca' }}
-                thumbColor="white"
-              />
-            </View>
-
-            {/* Biometria switch row */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 12,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                marginTop: 8,
-                borderRadius: 14,
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: colors.card,
-              }}
-            >
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  backgroundColor: 'rgba(22,163,74,0.10)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Eye size={17} color="#16a34a" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: colors.foreground }}>
-                  Login por biometria
-                </Text>
-                <Text style={{ fontSize: 11, color: colors.mutedForeground, marginTop: 1 }}>
-                  {biometria ? 'Ativada' : 'Desativada'}
-                </Text>
-              </View>
-              <Switch
-                value={biometria}
-                onValueChange={setBiometria}
-                trackColor={{ false: colors.muted, true: '#16a34a' }}
-                thumbColor="white"
-              />
-            </View>
-          </View>
-
           {/* Seções em acordeão */}
-          {SECTIONS.filter((s) => s.id !== 'autenticacao' && s.id !== 'biometria').map(
-            (section) => {
-              const Icon = section.icon;
-              const isOpen = expanded === section.id;
-              return (
-                <View
-                  key={section.id}
-                  style={{
-                    borderRadius: 14,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    overflow: 'hidden',
-                    backgroundColor: colors.card,
-                  }}
-                >
-                  <TouchableOpacity onPress={() => toggle(section.id)} activeOpacity={0.8}>
+          {SECTIONS.map((section) => {
+            const Icon = section.icon;
+            const isOpen = expanded === section.id;
+            return (
+              <View
+                key={section.id}
+                style={{
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  overflow: 'hidden',
+                  backgroundColor: colors.card,
+                }}
+              >
+                <TouchableOpacity onPress={() => toggle(section.id)} activeOpacity={0.8}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      paddingHorizontal: 16,
+                      paddingVertical: 14,
+                      gap: 10,
+                    }}
+                  >
                     <View
                       style={{
-                        flexDirection: 'row',
+                        width: 36,
+                        height: 36,
+                        borderRadius: 10,
+                        backgroundColor: section.bg,
                         alignItems: 'center',
-                        paddingHorizontal: 16,
-                        paddingVertical: 14,
-                        gap: 10,
+                        justifyContent: 'center',
                       }}
                     >
-                      <View
+                      <Icon size={17} color={section.color} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text
                         style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 10,
-                          backgroundColor: section.bg,
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          fontSize: 14,
+                          fontWeight: '700',
+                          color: colors.foreground,
+                          lineHeight: 18,
                         }}
                       >
-                        <Icon size={17} color={section.color} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text
-                          style={{
-                            fontSize: 14,
-                            fontWeight: '700',
-                            color: colors.foreground,
-                            lineHeight: 18,
-                          }}
-                        >
-                          {section.title}
+                        {section.title}
+                      </Text>
+                      {section.subtitle && (
+                        <Text style={{ fontSize: 11, color: colors.mutedForeground, marginTop: 1 }}>
+                          {section.subtitle}
                         </Text>
-                        {section.subtitle && (
-                          <Text
-                            style={{ fontSize: 11, color: colors.mutedForeground, marginTop: 1 }}
+                      )}
+                    </View>
+                    {isOpen ? (
+                      <ChevronDown size={16} color={colors.mutedForeground} />
+                    ) : (
+                      <ChevronLeft
+                        size={16}
+                        color={colors.mutedForeground}
+                        style={{ transform: [{ rotate: '-90deg' }] }}
+                      />
+                    )}
+                  </View>
+                </TouchableOpacity>
+                {isOpen && (
+                  <View
+                    style={{
+                      borderTopWidth: 1,
+                      borderTopColor: colors.border,
+                      paddingHorizontal: 16,
+                      paddingVertical: 16,
+                    }}
+                  >
+                    {section.paragraphs.map((p, i) => (
+                      <Text
+                        key={i}
+                        style={{
+                          fontSize: 13,
+                          color: colors.mutedForeground,
+                          lineHeight: 20,
+                          marginBottom: 10,
+                        }}
+                      >
+                        {p}
+                      </Text>
+                    ))}
+                    {section.bullets && (
+                      <View style={{ gap: 6, marginTop: 4 }}>
+                        {section.bullets.map((b, i) => (
+                          <View
+                            key={i}
+                            style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}
                           >
-                            {section.subtitle}
-                          </Text>
-                        )}
-                      </View>
-                      {isOpen ? (
-                        <ChevronDown size={16} color={colors.mutedForeground} />
-                      ) : (
-                        <ChevronLeft
-                          size={16}
-                          color={colors.mutedForeground}
-                          style={{ transform: [{ rotate: '-90deg' }] }}
-                        />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                  {isOpen && (
-                    <View
-                      style={{
-                        borderTopWidth: 1,
-                        borderTopColor: colors.border,
-                        paddingHorizontal: 16,
-                        paddingVertical: 16,
-                      }}
-                    >
-                      {section.paragraphs.map((p, i) => (
-                        <Text
-                          key={i}
-                          style={{
-                            fontSize: 13,
-                            color: colors.mutedForeground,
-                            lineHeight: 20,
-                            marginBottom: 10,
-                          }}
-                        >
-                          {p}
-                        </Text>
-                      ))}
-                      {section.bullets && (
-                        <View style={{ gap: 6, marginTop: 4 }}>
-                          {section.bullets.map((b, i) => (
-                            <View
-                              key={i}
-                              style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}
+                            <Text
+                              style={{
+                                color: section.color,
+                                fontWeight: '800',
+                                fontSize: 13,
+                                lineHeight: 18,
+                              }}
                             >
-                              <Text
-                                style={{
-                                  color: section.color,
-                                  fontWeight: '800',
-                                  fontSize: 13,
-                                  lineHeight: 18,
-                                }}
-                              >
-                                •
-                              </Text>
-                              <Text
-                                style={{
-                                  flex: 1,
-                                  fontSize: 13,
-                                  color: colors.mutedForeground,
-                                  lineHeight: 20,
-                                }}
-                              >
-                                {b}
-                              </Text>
-                            </View>
-                          ))}
-                        </View>
-                      )}
-                      {section.cta && (
-                        <TouchableOpacity
-                          onPress={section.cta.onPress}
-                          activeOpacity={0.8}
-                          style={{
-                            marginTop: 14,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 6,
-                            paddingHorizontal: 14,
-                            paddingVertical: 10,
-                            borderRadius: 10,
-                            borderWidth: 1,
-                            borderColor: section.color + '40',
-                            backgroundColor: section.bg,
-                            alignSelf: 'flex-start',
-                          }}
-                        >
-                          <Text style={{ fontSize: 13, fontWeight: '700', color: section.color }}>
-                            {section.cta.label}
-                          </Text>
-                          <ChevronRight size={14} color={section.color} />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-                </View>
-              );
-            },
-          )}
+                              •
+                            </Text>
+                            <Text
+                              style={{
+                                flex: 1,
+                                fontSize: 13,
+                                color: colors.mutedForeground,
+                                lineHeight: 20,
+                              }}
+                            >
+                              {b}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                    {section.cta && (
+                      <TouchableOpacity
+                        onPress={section.cta.onPress}
+                        activeOpacity={0.8}
+                        style={{
+                          marginTop: 14,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          paddingHorizontal: 14,
+                          paddingVertical: 10,
+                          borderRadius: 10,
+                          borderWidth: 1,
+                          borderColor: section.color + '40',
+                          backgroundColor: section.bg,
+                          alignSelf: 'flex-start',
+                        }}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '700', color: section.color }}>
+                          {section.cta.label}
+                        </Text>
+                        <ChevronRight size={14} color={section.color} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </View>
+            );
+          })}
 
           {/* Cartão de alerta de segurança - primeira verificação */}
           <View
@@ -565,7 +436,7 @@ export default function PrivacidadeSegurancaScreen() {
                   marginTop: 4,
                 }}
               >
-                Ative a 2FA, mantenha seu e-mail verificado e troque a senha a cada 90 dias. Nunca
+                Mantenha seu e-mail verificado e troque a senha se suspeitar de uso indevido. Nunca
                 reutilize a senha do NexusAI em outros serviços.
               </Text>
             </View>
@@ -576,27 +447,16 @@ export default function PrivacidadeSegurancaScreen() {
       <AppDialog
         visible={logoutDialog}
         title="Encerrar todas as sessões?"
-        message="Você será desconectado deste dispositivo e dos demais dispositivos que estiverem logados com a sua conta."
+        message="Você será desconectado deste e de todos os outros dispositivos conectados à sua conta. Nos outros aparelhos, a saída pode levar até 1 hora."
         confirmLabel="Encerrar"
         cancelLabel="Cancelar"
         destructive
         onConfirm={async () => {
           setLogoutDialog(false);
-          await logout();
+          await logoutAllSessions();
           router.replace('/(auth)/login');
         }}
         onDismiss={() => setLogoutDialog(false)}
-      />
-      <AppDialog
-        visible={twoFADialog !== null}
-        title={twoFADialog ? '2FA ativado' : '2FA desativado'}
-        message={
-          twoFADialog
-            ? 'Recomendamos configurar um app autenticador no próximo login.'
-            : 'Sua conta fica mais vulnerável sem 2FA.'
-        }
-        confirmLabel="OK"
-        onConfirm={() => setTwoFADialog(null)}
       />
     </>
   );

@@ -32,7 +32,7 @@ import { ProfileAPI, AvatarItem } from '@/api/profile';
 import { maskCPF, maskPhone } from '@/utils/format';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
 import { AppDialog } from '@/components/ui/AppDialog';
-import { AcademicFormation, Certification, Language, ProfessionalProfile } from '@/types/catalog';
+import { AcademicFormation, Certification, Language } from '@/types/catalog';
 
 interface FormValues {
   first_name: string;
@@ -128,7 +128,6 @@ export default function EditarPerfilScreen() {
   const [showAcademic, setShowAcademic] = useState(false);
   const [showCertifications, setShowCertifications] = useState(false);
   const [showLanguages, setShowLanguages] = useState(false);
-  const [showProfessional, setShowProfessional] = useState(false);
 
   // Academic modal
   const [academicModal, setAcademicModal] = useState(false);
@@ -212,12 +211,6 @@ export default function EditarPerfilScreen() {
     queryKey: ['languages'],
     queryFn: ProfileAPI.languages.list,
     enabled: showLanguages,
-  });
-
-  const { data: professional, refetch: refetchProfessional } = useQuery({
-    queryKey: ['professional'],
-    queryFn: ProfileAPI.professional.get,
-    enabled: showProfessional,
   });
 
   // Avatar catalog query (lazy — only fetched when modal opens)
@@ -335,21 +328,6 @@ export default function EditarPerfilScreen() {
     },
     onError: (err: any) => toastError('Erro', err.message),
   });
-
-  // Mutations - professional
-  const updateProfessional = useMutation({
-    mutationFn: (d: Partial<ProfessionalProfile>) => ProfileAPI.professional.update(d),
-    onSuccess: () => {
-      toastSuccess('Perfil profissional atualizado');
-      refetchProfessional();
-    },
-    onError: (err: any) => toastError('Erro', err.message),
-  });
-
-  const [profArea, setProfArea] = useState(professional?.main_area ?? '');
-  const [profRole, setProfRole] = useState(professional?.current_position ?? '');
-  const [profYears, setProfYears] = useState(professional?.years_experience?.toString() ?? '');
-  const [profSpec, setProfSpec] = useState(professional?.specialization_area ?? '');
 
   const onSubmit = (data: FormValues) => updateMutation.mutate(data);
 
@@ -746,46 +724,6 @@ export default function EditarPerfilScreen() {
                     )}
                   </>
                 )}
-              </View>
-            )}
-          </Card>
-
-          {/* Perfil Profissional */}
-          <Card className="gap-3">
-            <SectionHeader
-              title="Perfil Profissional"
-              expanded={showProfessional}
-              onToggle={() => setShowProfessional((v) => !v)}
-              onAdd={() => setShowProfessional(true)}
-            />
-            {showProfessional && (
-              <View className="gap-3">
-                <AppInput label="Área principal" value={profArea} onChangeText={setProfArea} />
-                <AppInput label="Cargo atual" value={profRole} onChangeText={setProfRole} />
-                <AppInput
-                  label="Anos de experiência"
-                  keyboardType="numeric"
-                  value={profYears}
-                  onChangeText={setProfYears}
-                />
-                <AppInput
-                  label="Área de especialização"
-                  value={profSpec}
-                  onChangeText={setProfSpec}
-                />
-                <AppButton
-                  onPress={() =>
-                    updateProfessional.mutate({
-                      main_area: profArea || undefined,
-                      current_position: profRole || undefined,
-                      years_experience: profYears ? Number(profYears) : undefined,
-                      specialization_area: profSpec || undefined,
-                    })
-                  }
-                  loading={updateProfessional.isPending}
-                >
-                  Salvar perfil profissional
-                </AppButton>
               </View>
             )}
           </Card>
