@@ -1,6 +1,6 @@
 import { apiRequest } from './client';
 import { Profile } from '@/types/auth';
-import { AcademicFormation, Certification, Language, ProfessionalProfile } from '@/types/catalog';
+import { AcademicFormation, Certification, Language } from '@/types/catalog';
 
 export interface AvatarItem {
   id: string;
@@ -69,19 +69,5 @@ export const ProfileAPI = {
         body: JSON.stringify(data),
       }),
     delete: (id: string) => apiRequest<void>(`/accounts/me/languages/${id}/`, { method: 'DELETE' }),
-  },
-
-  professional: {
-    get: () => apiRequest<ProfessionalProfile>('/accounts/me/professional/'),
-    update: (data: Partial<ProfessionalProfile>) =>
-      apiRequest<ProfessionalProfile>('/accounts/me/professional/', {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      }),
-    create: (data: Partial<ProfessionalProfile>) =>
-      apiRequest<ProfessionalProfile>('/accounts/me/professional/', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      }),
   },
 };

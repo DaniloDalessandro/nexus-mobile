@@ -3,8 +3,7 @@
  * Cobre: update, getAvatars, updateAvatar,
  *        academic.list/create/update/delete,
  *        certifications.list/create/update/delete,
- *        languages.list/create/update/delete,
- *        professional.get/update/create
+ *        languages.list/create/update/delete
  */
 
 const mockFetch = jest.fn();
@@ -298,46 +297,6 @@ describe('ProfileAPI.languages.delete', () => {
     await ProfileAPI.languages.delete('lng-002');
     expect(mockFetch.mock.calls[0][0]).toContain('/accounts/me/languages/lng-002/');
     expect(mockFetch.mock.calls[0][1].method).toBe('DELETE');
-  });
-});
-
-// ─── professional ─────────────────────────────────────────────────────────────
-
-describe('ProfileAPI.professional.get', () => {
-  it('faz GET /accounts/me/professional/', async () => {
-    mockOk({ main_area: 'Direito', current_position: 'Analista', years_experience: 5 });
-    const result = await ProfileAPI.professional.get();
-    expect(mockFetch.mock.calls[0][0]).toContain('/accounts/me/professional/');
-    expect(result.current_position).toBe('Analista');
-    expect(result.years_experience).toBe(5);
-  });
-});
-
-describe('ProfileAPI.professional.create', () => {
-  it('faz POST /accounts/me/professional/', async () => {
-    mockOk({ main_area: 'Tecnologia', current_position: 'Dev', years_experience: 3 }, 201);
-    await ProfileAPI.professional.create({
-      main_area: 'Tecnologia',
-      current_position: 'Dev',
-      years_experience: 3,
-    });
-    expect(mockFetch.mock.calls[0][0]).toContain('/accounts/me/professional/');
-    expect(mockFetch.mock.calls[0][1].method).toBe('POST');
-    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
-    expect(body.main_area).toBe('Tecnologia');
-    expect(body.years_experience).toBe(3);
-  });
-});
-
-describe('ProfileAPI.professional.update', () => {
-  it('faz PATCH /accounts/me/professional/', async () => {
-    mockOk({ main_area: 'Direito', current_position: 'Juiz', years_experience: 10 });
-    await ProfileAPI.professional.update({ current_position: 'Juiz', years_experience: 10 });
-    expect(mockFetch.mock.calls[0][0]).toContain('/accounts/me/professional/');
-    expect(mockFetch.mock.calls[0][1].method).toBe('PATCH');
-    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
-    expect(body.current_position).toBe('Juiz');
-    expect(body.years_experience).toBe(10);
   });
 });
 

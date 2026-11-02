@@ -9,7 +9,6 @@ import {
   AcademicFormation,
   Certification,
   Language,
-  ProfessionalProfile,
 } from '@/types/catalog';
 import { AppNotification, NotificationsResponse } from '@/types/notification';
 import { ParticipationStart, GabaritoResponse, FinishResponse } from '@/types/participation';
@@ -1352,10 +1351,3 @@ export const fakeLanguages: Language[] = [
     speaking_level: 'basico',
   },
 ];
-
-export const fakeProfessional: ProfessionalProfile = {
-  main_area: 'Direito Administrativo',
-  current_position: 'Analista Judiciário',
-  years_experience: 5,
-  specialization_area: 'Direito Publico',
-};

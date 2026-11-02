@@ -86,10 +86,3 @@ export interface Language {
   writing_level: 'basico' | 'intermediario' | 'avancado' | 'fluente' | 'nativo';
   speaking_level: 'basico' | 'intermediario' | 'avancado' | 'fluente' | 'nativo';
 }
-
-export interface ProfessionalProfile {
-  main_area?: string;
-  current_position?: string;
-  years_experience?: number;
-  specialization_area?: string;
-}
