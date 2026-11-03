@@ -9,13 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-02
+
+Android `versionCode` 4 (`runtimeVersion` 1.3.0). Requires backend v1.6.0 or later.
+
 ### Added
 
+- **In-app purchases count on the backend**: after a purchase or restore, the app calls `POST /accounts/subscription/verify/`, so the subscription is recognized on the website and the server. The RevenueCat user is switched on login and cleared on logout and account deletion (#7).
+- **"Encerrar todas as sessões"** really signs out every device (`POST /accounts/logout-all/`) (#6).
 - **Free-plan banner** above the tab bar, shown once per login (#1).
 - Tests for `notificationStore` actions, `themeStore`, `ErrorBoundary`, `Toast` and `Skeletons`; coverage now above the 60% threshold (#2).
 
+### Removed
+
+- 2FA, biometrics and "Perfil profissional" screens, which had no backend behind them (#6).
+- Unused "Criar quiz com IA" sheet (#5).
+
 ### Fixed
 
+- Ranking podium shows with a single participant; menu shows the real app version (#5).
 - Components created during render in `QuizCard`, `CreateQuizWithAiSheet` and the Help screen were re-mounted on every render and lost their internal state (#2).
 - `trocar-senha` uses `useWatch` (React Compiler compatible) (#2).
 
