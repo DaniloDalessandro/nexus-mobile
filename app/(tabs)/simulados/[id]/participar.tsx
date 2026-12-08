@@ -19,6 +19,9 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { secondsToTimer } from '@/utils/date';
 import { QuestionPlay } from '@/types/question';
 import { toastError, toastSuccess } from '@/components/ui/Toast';
+import { AppButton } from '@/components/ui/AppButton';
+import { SIMULADOS_SUBSCRIPTION_REQUIRED } from '@/constants/subscription';
+import { useAuthStore } from '@/store/authStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const GRAD_DEEP = ['hsl(260, 100%, 40%)', 'hsl(280, 100%, 50%)', 'hsl(320, 100%, 60%)'] as const;
@@ -32,6 +35,7 @@ export default function ParticiparScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useColorScheme();
   const insets = useSafeAreaInsets();
+  const requiresSubscription = useAuthStore((s) => s.canAccessSimulados === false);
 
   const [participationId, setParticipationId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<QuestionPlay[]>([]);
@@ -47,25 +51,24 @@ export default function ParticiparScreen() {
     enabled: !!id,
   });
 
-  const startMutation = useMutation({
+  const {
+    mutate: startAttempt,
+    error: startError,
+    isPending: isStarting,
+  } = useMutation({
     mutationFn: () => ParticipationAPI.start(id!),
     onSuccess: (data) => {
       setParticipationId(data.participation_id);
       setQuestions(data.questions);
     },
-    onError: (err: any) => {
-      if (err?.status === 403) {
-        router.push('/paywall' as any);
-        return;
-      }
-      toastError('Erro ao iniciar', err.message);
-    },
+    onError: (err) => toastError('Erro ao iniciar', err.message),
   });
 
   useEffect(() => {
-    startMutation.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+    if (id && !requiresSubscription && !participationId) {
+      startAttempt();
+    }
+  }, [id, requiresSubscription, participationId, startAttempt]);
 
   const handleFinish = async () => {
     if (!participationId || finishing) return;
@@ -103,6 +106,7 @@ export default function ParticiparScreen() {
   }, [participationId, quiz?.time_limit_minutes]);
 
   useEffect(() => {
+    if (!participationId) return;
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
       Alert.alert('Sair da prova?', 'Seu progresso será mantido mas o timer continuará correndo.', [
         { text: 'Continuar', style: 'cancel' },
@@ -111,7 +115,7 @@ export default function ParticiparScreen() {
       return true;
     });
     return () => handler.remove();
-  }, []);
+  }, [participationId]);
 
   const handleSelect = async (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
@@ -132,7 +136,12 @@ export default function ParticiparScreen() {
     ]);
   };
 
-  if (startMutation.isError) {
+  const startErrorMessage =
+    requiresSubscription && !participationId
+      ? SIMULADOS_SUBSCRIPTION_REQUIRED
+      : startError?.message;
+
+  if (startErrorMessage) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <LinearGradient
@@ -169,27 +178,23 @@ export default function ParticiparScreen() {
             Não foi possível iniciar a prova
           </Text>
           <Text style={{ color: colors.mutedForeground, fontSize: 14, textAlign: 'center' }}>
-            {(startMutation.error as any)?.message ?? 'Ocorreu um erro inesperado.'}
+            {startErrorMessage}
           </Text>
-          <Pressable
-            onPress={() => router.back()}
-            style={({ pressed }) => ({
-              marginTop: 8,
-              paddingHorizontal: 28,
-              paddingVertical: 13,
-              borderRadius: 14,
-              backgroundColor: PRIMARY,
-              opacity: pressed ? 0.8 : 1,
-            })}
+          <AppButton
+            fullWidth={false}
+            onPress={() => {
+              if (router.canGoBack()) router.back();
+              else router.replace('/simulados');
+            }}
           >
-            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Voltar</Text>
-          </Pressable>
+            Voltar
+          </AppButton>
         </View>
       </View>
     );
   }
 
-  if (startMutation.isPending || questions.length === 0) {
+  if (isStarting || questions.length === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <LinearGradient

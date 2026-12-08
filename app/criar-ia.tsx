@@ -28,6 +28,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { AppButton } from '@/components/ui/AppButton';
+import { SIMULADOS_SUBSCRIPTION_REQUIRED } from '@/constants/subscription';
+import { useAuthStore } from '@/store/authStore';
 import { Header } from '@/components/layout/Header';
 import { toastError } from '@/components/ui/Toast';
 import { AppDialog } from '@/components/ui/AppDialog';
@@ -253,6 +255,7 @@ function CargoBadge({
 
 // ── Screen ─────────────────────────────────────────────────────────────────────
 export default function CriarIaScreen() {
+  const requiresSubscription = useAuthStore((s) => s.canAccessSimulados === false);
   const { colors, isDark } = useColorScheme();
 
   const [exitDialog, setExitDialog] = useState(false);
@@ -316,6 +319,7 @@ export default function CriarIaScreen() {
 
   // ── Step handlers ────────────────────────────────────────────────────────────
   const pickPdf = async () => {
+    if (requiresSubscription) return toastError('Erro ao criar', SIMULADOS_SUBSCRIPTION_REQUIRED);
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: 'application/pdf',
@@ -393,6 +397,7 @@ export default function CriarIaScreen() {
   const handleAttemptsNext = () => setStep('timelimit');
 
   const handleGenerate = async () => {
+    if (requiresSubscription) return toastError('Erro ao criar', SIMULADOS_SUBSCRIPTION_REQUIRED);
     if (!pdfFile) return;
     setStep('generating');
     setProgress(0);

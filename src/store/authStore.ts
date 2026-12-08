@@ -13,6 +13,7 @@ interface AuthStore {
   trialDaysRemaining: number;
   hasPlatformAccess: boolean;
   hasActiveSubscription: boolean;
+  canAccessSimulados: boolean | null;
   signupPlan: string | null;
   loadMe: () => Promise<void>;
   setAuth: (user: User, profile: Profile, roles: UserRole[], me?: MeResponse) => void;
@@ -28,6 +29,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   trialDaysRemaining: 0,
   hasPlatformAccess: true,
   hasActiveSubscription: false,
+  canAccessSimulados: null,
   signupPlan: null,
 
   loadMe: async () => {
@@ -43,10 +45,18 @@ export const useAuthStore = create<AuthStore>((set) => ({
         trialDaysRemaining: data.trial_days_remaining ?? 0,
         hasPlatformAccess: data.has_platform_access ?? true,
         hasActiveSubscription: data.has_active_subscription ?? false,
+        canAccessSimulados: data.can_access_simulados ?? null,
         signupPlan: data.signup_plan ?? null,
       });
     } catch {
-      set({ user: null, profile: null, roles: [], isLoading: false });
+      set({
+        user: null,
+        profile: null,
+        roles: [],
+        isLoading: false,
+        hasActiveSubscription: false,
+        canAccessSimulados: null,
+      });
     }
   },
 
@@ -63,6 +73,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       trialDaysRemaining: me?.trial_days_remaining ?? 0,
       hasPlatformAccess: me?.has_platform_access ?? true,
       hasActiveSubscription: me?.has_active_subscription ?? false,
+      canAccessSimulados: me?.can_access_simulados ?? null,
       signupPlan: me?.signup_plan ?? null,
     });
   },
@@ -81,6 +92,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       trialDaysRemaining: 0,
       hasPlatformAccess: true,
       hasActiveSubscription: false,
+      canAccessSimulados: null,
       signupPlan: null,
     });
   },
