@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -28,10 +28,12 @@ import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { AppButton } from '@/components/ui/AppButton';
+import { SIMULADOS_SUBSCRIPTION_REQUIRED } from '@/constants/subscription';
+import { useAuthStore } from '@/store/authStore';
 import { Header } from '@/components/layout/Header';
 import { toastError } from '@/components/ui/Toast';
 import { AppDialog } from '@/components/ui/AppDialog';
-import { uploadMultipart, apiStream } from '@/api/client';
+import { uploadMultipart, apiRequest } from '@/api/client';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 type Step =
@@ -253,6 +255,7 @@ function CargoBadge({
 
 // ── Screen ─────────────────────────────────────────────────────────────────────
 export default function CriarIaScreen() {
+  const requiresSubscription = useAuthStore((s) => s.canAccessSimulados === false);
   const { colors, isDark } = useColorScheme();
 
   const [exitDialog, setExitDialog] = useState(false);
@@ -277,7 +280,17 @@ export default function CriarIaScreen() {
   const [quizId, setQuizId] = useState('');
   const [doneReport, setDoneReport] = useState<DoneReport | null>(null);
 
+  // Acompanhamento do job por consulta periódica ao status (mesma regra do web):
+  // SSE prendia um worker do backend o job inteiro e o fetch do React Native não lê stream.
+  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopPolling = useCallback(() => {
+    if (pollRef.current) clearTimeout(pollRef.current);
+    pollRef.current = null;
+  }, []);
+  useEffect(() => stopPolling, [stopPolling]);
+
   const reset = useCallback(() => {
+    stopPolling();
     setStep('upload');
     setLoading(false);
     setProgress(0);
@@ -297,7 +310,7 @@ export default function CriarIaScreen() {
     setTimelimit(null);
     setQuizId('');
     setDoneReport(null);
-  }, []);
+  }, [stopPolling]);
 
   // Intercept Android back button during generation
   useFocusEffect(
@@ -316,6 +329,7 @@ export default function CriarIaScreen() {
 
   // ── Step handlers ────────────────────────────────────────────────────────────
   const pickPdf = async () => {
+    if (requiresSubscription) return toastError('Erro ao criar', SIMULADOS_SUBSCRIPTION_REQUIRED);
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: 'application/pdf',
@@ -393,6 +407,7 @@ export default function CriarIaScreen() {
   const handleAttemptsNext = () => setStep('timelimit');
 
   const handleGenerate = async () => {
+    if (requiresSubscription) return toastError('Erro ao criar', SIMULADOS_SUBSCRIPTION_REQUIRED);
     if (!pdfFile) return;
     setStep('generating');
     setProgress(0);
@@ -416,27 +431,56 @@ export default function CriarIaScreen() {
     try {
       const data = await uploadMultipart('/simulados/ai/simulado/gerar/', pdfFile, fields);
       const jobId = data.job_id;
-      await apiStream(`/simulados/ai/simulado/${jobId}/stream/`, (event) => {
-        if (event.progress != null) {
-          const pct = typeof event.progress === 'number' ? event.progress : 0;
-          setProgress(pct);
-          setCurrentPhase(Math.min(Math.floor(pct * PHASES.length), PHASES.length - 1));
+      stopPolling();
+
+      const poll = async () => {
+        try {
+          const job = await apiRequest<any>(`/simulados/ai/simulado/${jobId}/status/`);
+          // O backend envia o progresso de 0 a 100; a tela trabalha de 0 a 1
+          if (typeof job?.progress === 'number') {
+            const pct = Math.max(
+              0,
+              Math.min(1, job.progress > 1 ? job.progress / 100 : job.progress),
+            );
+            setProgress(pct);
+            setCurrentPhase(Math.min(Math.floor(pct * PHASES.length), PHASES.length - 1));
+          }
+          if (job?.message) setProgressMsg(job.message);
+
+          if (job?.status === 'done') {
+            const report = job.result ?? {};
+            const id = job.simulado_id ?? report.simulado_id ?? job.quiz_id;
+            if (!id) throw new Error('Simulado gerado sem identificador');
+            setProgress(1);
+            setQuizId(String(id));
+            setDoneReport({
+              total_questions: report.total_questoes ?? report.total_questions,
+              generated_count: report.total_geradas ?? report.generated_count,
+              adherence_percentage: report.aderencia_pct ?? report.adherence_percentage,
+              banca: report.banca,
+            });
+            setStep('done');
+          } else if (job?.status === 'error') {
+            setErrorMsg(job.error ?? job.message ?? 'Erro ao gerar simulado');
+            setStep('error');
+          } else {
+            pollRef.current = setTimeout(poll, 2500);
+          }
+        } catch (err: any) {
+          // Permissão negada ou job inexistente não se resolvem tentando de novo
+          if (
+            err?.status === 403 ||
+            err?.status === 404 ||
+            err?.message === 'Simulado gerado sem identificador'
+          ) {
+            setErrorMsg(err.message ?? 'Erro ao gerar simulado');
+            setStep('error');
+            return;
+          }
+          pollRef.current = setTimeout(poll, 3500);
         }
-        if (event.message) setProgressMsg(event.message);
-        if (event.status === 'done' && event.quiz_id) {
-          setQuizId(event.quiz_id);
-          setDoneReport({
-            total_questions: event.total_questions ?? event.report?.total_questions,
-            generated_count: event.generated_count ?? event.report?.generated_count,
-            adherence_percentage: event.adherence_percentage ?? event.report?.adherence_percentage,
-            banca: event.banca ?? event.report?.banca,
-          });
-          setStep('done');
-        } else if (event.status === 'error') {
-          setErrorMsg(event.message ?? 'Erro ao gerar simulado');
-          setStep('error');
-        }
-      });
+      };
+      poll();
     } catch (e: any) {
       setErrorMsg(e.message ?? 'Erro ao gerar simulado');
       setStep('error');

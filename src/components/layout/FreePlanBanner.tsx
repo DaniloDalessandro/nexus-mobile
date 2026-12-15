@@ -9,13 +9,15 @@ import { dismissFreePlanBanner, isFreePlanBannerDismissed } from '@/services/fre
 const BRAND = '#6b38f2';
 
 /**
- * Aviso para usuários no plano gratuito (sem assinatura ativa), exibido logo
+ * Aviso para usuários no plano gratuito sem acesso a simulados, exibido logo
  * acima da barra de abas. Aparece uma vez por login: depois de fechado, só
  * volta no próximo login (ver services/freePlanBanner.ts).
  */
 export function FreePlanBanner() {
   const user = useAuthStore((s) => s.user);
-  const hasActiveSubscription = useAuthStore((s) => s.hasActiveSubscription);
+  const hasSimuladoAccess = useAuthStore(
+    (s) => s.canAccessSimulados === true || s.hasActiveSubscription || s.roles.includes('admin'),
+  );
   const { colors } = useColorScheme();
   const userId = user?.id ? String(user.id) : null;
   // Resultado da verificação, sempre atrelado ao usuário a que se refere
@@ -34,7 +36,7 @@ export function FreePlanBanner() {
 
   // null = ainda não verificado para este usuário (evita o aviso "piscar")
   const dismissed = checked && checked.userId === userId ? checked.dismissed : null;
-  if (!userId || hasActiveSubscription || dismissed !== false) return null;
+  if (!userId || hasSimuladoAccess || dismissed !== false) return null;
 
   const handleClose = () => {
     setChecked({ userId, dismissed: true });

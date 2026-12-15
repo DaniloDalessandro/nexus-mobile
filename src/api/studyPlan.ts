@@ -36,7 +36,7 @@ async function uploadEdital(file: {
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    throw new Error(err?.detail || JSON.stringify(err));
+    throw new Error(err?.detail || err?.error || JSON.stringify(err));
   }
   return response.json();
 }

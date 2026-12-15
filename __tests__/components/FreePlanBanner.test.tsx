@@ -18,12 +18,13 @@ const settle = () =>
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
 
-const loginAs = async (id: string, hasActiveSubscription = false) => {
+const loginAs = async (id: string, hasActiveSubscription = false, canAccessSimulados?: boolean) => {
   await act(async () => {
     useAuthStore
       .getState()
       .setAuth({ id, email: `${id}@teste.com`, username: id }, null as never, [], {
         has_active_subscription: hasActiveSubscription,
+        can_access_simulados: canAccessSimulados,
       } as never);
   });
 };
@@ -71,6 +72,12 @@ describe('FreePlanBanner — aparece uma vez por login', () => {
 
   it('não mostra para quem tem assinatura ativa', async () => {
     await loginAs('u1', true);
+    const screen = await mount();
+    expect(screen.queryByTestId(BANNER)).toBeNull();
+  });
+
+  it('não mostra para quem tem acesso a simulados mesmo sem assinatura', async () => {
+    await loginAs('u1', false, true);
     const screen = await mount();
     expect(screen.queryByTestId(BANNER)).toBeNull();
   });

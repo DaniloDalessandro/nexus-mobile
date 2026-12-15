@@ -23,6 +23,8 @@ import { CatalogAPI } from '@/api/catalog';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import type { QuizCreatePayload, Locality } from '@/types/quiz';
 import { toastSuccess, toastError } from '@/components/ui/Toast';
+import { SIMULADOS_SUBSCRIPTION_REQUIRED } from '@/constants/subscription';
+import { useAuthStore } from '@/store/authStore';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -163,6 +165,7 @@ function TogglePair<T extends string>({
 
 export default function CriarSimuladoScreen() {
   const { colors } = useColorScheme();
+  const requiresSubscription = useAuthStore((s) => s.canAccessSimulados === false);
 
   // Disciplines state
   const [disciplines, setDisciplines] = useState<
@@ -283,16 +286,11 @@ export default function CriarSimuladoScreen() {
       toastSuccess('Simulado criado!');
       router.replace(('/simulados/' + quiz.id + '/informacoes') as any);
     },
-    onError: (err: any) => {
-      if (err?.status === 403) {
-        router.push('/paywall' as any);
-        return;
-      }
-      toastError('Erro ao criar', err.message);
-    },
+    onError: (err) => toastError('Erro ao criar', err.message),
   });
 
   const onSubmit = (data: any) => {
+    if (requiresSubscription) return toastError('Erro ao criar', SIMULADOS_SUBSCRIPTION_REQUIRED);
     if (!data.title?.trim()) return toastError('Campo obrigatório', 'Informe o título');
     if (!data.nature) return toastError('Campo obrigatório', 'Selecione a natureza');
     if (disciplines.length === 0)
